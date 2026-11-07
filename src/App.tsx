@@ -23,8 +23,6 @@ import ExamOrUniRouter from './components/ExamOrUniRouter';
 import MasterConcoursPage from './pages/MasterConcoursPage';
 import ExamGuidePage from './pages/ExamGuidePage';
 import StudocuAlternativePage from './pages/StudocuAlternativePage';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -81,8 +79,6 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
-      <Analytics />
-      <SpeedInsights />
     </BrowserRouter>
   );
 }
