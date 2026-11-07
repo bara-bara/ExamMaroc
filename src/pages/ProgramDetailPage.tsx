@@ -8,6 +8,9 @@ import ExamCard from '../components/ExamCard';
 import AdSlot from '../components/AdSlot';
 import SEO from '../components/SEO';
 
+import NotFoundPage from './NotFoundPage';
+import { formatProgramName, formatUniversityWithPreposition } from '../utils/textFormatters';
+
 const SEMESTERS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
 
 export default function ProgramDetailPage() {
@@ -60,43 +63,58 @@ export default function ProgramDetailPage() {
     );
   }
 
+  // Return real 404 page for unknown university or program
   if (!university || !program) {
-    return (
-      <div className="container-academic py-16 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-          <AlertCircle className="h-8 w-8" />
-        </div>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-slate-900">
-          الشعبة غير موجودة
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          قد يكون الرابط غير صحيح أو تم تحديثه.
-        </p>
-        <Link
-          to="/universites"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-        >
-          <span>تصفح الجامعات</span>
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-      </div>
-    );
+    return <NotFoundPage />;
   }
+
+  const cleanProg = formatProgramName(program.name_ar);
+  const uniPhrase = formatUniversityWithPreposition(university.name_ar, 'بـ');
+
+  const programFaqs = [
+    {
+      question: `أين أجد نماذج امتحانات ${cleanProg} ${uniPhrase} مع التصحيح؟`,
+      answer: `يوفر موقع ExamMaroc أرشيفاً يضم ${exams.length} نموذج امتحان لشعبة ${cleanProg} في ${university.name_ar} للفصول من S1 إلى S6 بصيغة PDF مجانية مع عناصر الإجابة والحلول المعتمدة.`,
+    },
+    {
+      question: `هل تتوفر امتحانات الدورة العادية والاستدراكية لشعبة ${cleanProg}؟`,
+      answer: `نعم، تغطي المنصة نماذج امتحانات الدورة العادية (Session Normale) والدورة الاستدراكية (Session Rattrapage) للسنوات الأخيرة مع الحلول المعتمدة.`,
+    },
+    {
+      question: `كيف أحمّل نماذج امتحانات ${cleanProg} بصيغة PDF مجاناً؟`,
+      answer: `يمكنك اختيار الفصل الدراسي المطلوب (S1 إلى S6) والضغط على أي امتحان لتحميله مباشرة بصيغة PDF أو استعراض أوراق الامتحان المصورة مجاناً وبدون تسجيل.`,
+    },
+  ];
 
   return (
     <>
       <SEO
-        title={`امتحانات شعبة ${program.name_fr} (${program.name_ar}) - ${university.name_ar} [PDF مع التصحيح] | ExamMaroc`}
+        title={`امتحانات ${cleanProg} (${program.name_fr}) - ${university.name_ar} [مع التصحيح PDF] | ExamMaroc`}
         description={
-          `نماذج امتحانات شعبة ${program.name_fr} (${program.name_ar}) بجامعة ${university.name_ar} للفصول S1 إلى S6. تحميل مباشر بصيغة PDF مع عناصر الإجابة والحلول المعتمدة مجاناً.`
+          `نماذج امتحانات ${cleanProg} (${program.name_fr}) ${uniPhrase} للفصول S1 إلى S6. تحميل مباشر بصيغة PDF مجاناً مع عناصر الإجابة والتصحيح الرسمي للدورة العادية والاستدراكية.`
         }
         canonical={`https://www.exammaroc.online/universites/${university.slug}/${program.slug}`}
         breadcrumbs={[
           { name: 'الرئيسية', url: '/' },
           { name: 'الجامعات', url: '/universites' },
           { name: university.name_ar, url: `/universites/${university.slug}` },
-          { name: program.name_fr, url: `/universites/${university.slug}/${program.slug}` },
+          { name: cleanProg, url: `/universites/${university.slug}/${program.slug}` },
         ]}
+        faqs={programFaqs}
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'EducationalOccupationalProgram',
+          name: cleanProg,
+          alternateName: program.name_fr,
+          description: program.description || `برنامج وامتحانات ${cleanProg} ${uniPhrase}`,
+          url: `https://www.exammaroc.online/universites/${university.slug}/${program.slug}`,
+          provider: {
+            '@type': 'EducationalOrganization',
+            name: university.name_ar,
+            url: `https://www.exammaroc.online/universites/${university.slug}`,
+          },
+          educationalCredentialAwarded: program.cycle || 'Licence Fondamentale',
+        }}
       />
 
       <div className="container-academic py-8">
@@ -105,7 +123,7 @@ export default function ProgramDetailPage() {
             { label: 'الرئيسية', to: '/' },
             { label: 'الجامعات', to: '/universites' },
             { label: university.name_ar, to: `/universites/${university.slug}` },
-            { label: program.name_fr },
+            { label: cleanProg },
           ]}
         />
 
@@ -113,16 +131,16 @@ export default function ProgramDetailPage() {
         <header className="mt-4 mb-8 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm">
           <div className="space-y-2">
             <span className="chip bg-purple-50 text-purple-700 font-semibold mb-1">
-              شعبة ومسلك دراسي
+              شعبة ومسلك دراسي جامعي
             </span>
-            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-slate-900">
-              {program.name_fr}
+            <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+              امتحانات {cleanProg} – {university.name_ar}
             </h1>
-            <p className="text-lg text-slate-500 font-medium">
-              {program.name_ar} · {university.name_ar}
+            <p className="text-sm sm:text-base text-slate-500 font-semibold">
+              {program.name_fr} · {university.name_fr}
             </p>
             {program.description && (
-              <p className="pt-2 text-sm text-slate-600 leading-relaxed max-w-3xl">
+              <p className="pt-2 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
                 {program.description}
               </p>
             )}
@@ -182,6 +200,34 @@ export default function ProgramDetailPage() {
               ))}
             </div>
           )}
+        </section>
+
+        {/* FAQ Section */}
+        <section className="mt-12 rounded-3xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 space-y-4">
+          <div className="space-y-1">
+            <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
+              الأسئلة الشائعة حول امتحانات {cleanProg}
+            </h2>
+            <p className="text-xs text-slate-500">
+              إرشادات التحميل ونظام الامتحانات وعناصر الإجابة والتصحيح لطلبة {university.name_ar}.
+            </p>
+          </div>
+
+          <div className="space-y-2.5 pt-2">
+            {programFaqs.map((faq, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
+              >
+                <h3 className="font-heading font-bold text-sm text-slate-900 mb-1.5">
+                  {faq.question}
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
         </section>
       </div>
     </>

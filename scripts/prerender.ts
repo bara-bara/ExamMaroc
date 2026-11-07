@@ -12,6 +12,14 @@ import {
   Subject,
   Exam
 } from '../src/data/initialData';
+import {
+  ensureExamPrefix,
+  buildDownloadActionTitle,
+  formatFacultyWithPreposition,
+  formatUniversityWithPreposition,
+  formatProgramName,
+  detectExamFileType,
+} from '../src/utils/textFormatters';
 
 const BASE_URL = 'https://www.exammaroc.online';
 const distDir = path.resolve('dist');
@@ -318,15 +326,6 @@ const hubs = [
     `
   },
   {
-    path: 'facultes',
-    title: 'كليات المغرب - دليل الشُعب والمسالك ونماذج الامتحانات | ExamMaroc',
-    description: 'كليات المغرب: كليات الحقوق والاقتصاد والعلوم الإنسانية والعلوم الدقيقة مع نماذج الامتحانات الرسمية والتصحيح بصيغة PDF.',
-    h1: 'كليات ومعاهد المملكة المغربية - الامتحانات والمسالك',
-    priority: '0.9',
-    changefreq: 'weekly',
-    body: `<p style="margin: 1.5rem 0;">استكشف جميع كليات المغرب وحمّل النماذج المعتمدة لجميع الفصول.</p>`
-  },
-  {
     path: 'latest-exams',
     title: 'أحدث نماذج الامتحانات الجامعية المضافة 2026 | ExamMaroc',
     description: 'تابع آخر نماذج الامتحانات الجامعية المضافة حديثاً لموسم 2025/2026 مع التصحيح للدورة العادية والاستدراكية بصيغة PDF.',
@@ -350,6 +349,59 @@ const hubs = [
             <p style="font-size: 0.85rem; color: #64748b;">${escapeHtml(s.name_fr)} — ${escapeHtml(s.semester || '')}</p>
           </div>
         `).join('')}
+      </section>
+    `
+  },
+  {
+    path: 'examens-master-maroc',
+    title: 'نماذج امتحانات ولوج الماستر بالجامعات المغربية مع التصحيح PDF | ExamMaroc',
+    description: 'تحميل نماذج امتحانات مباريات ولوج الماستر بالجامعات المغربية (FSJES، FLSH، FS) بصيغة PDF مجاناً مع التصحيحات النموذجية ومنهجية اجتياز الاختبارات الكتابية والشفوية.',
+    h1: 'نماذج امتحانات ولوج الماستر بالجامعات المغربية مع عناصر الإجابة',
+    priority: '0.9',
+    changefreq: 'weekly',
+    body: `
+      <section style="margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">🎓 أرشيف مباريات ولوج الماستر بالمغرب</h2>
+        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">نماذج مواضيع مباريات سلك الماستر والماستر المتخصص في كليات الحقوق والاقتصاد والعلوم والآداب لجامعة محمد الخامس، الحسن الثاني، القاضي عياض، ابن زهر وباقي الجامعات المغربية.</p>
+        <div style="margin-top: 1.5rem;">
+          <a href="/examens?q=ماستر" style="display: inline-block; padding: 0.75rem 1.5rem; background: #2563eb; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">تصفح جميع امتحانات الماستر &larr;</a>
+        </div>
+      </section>
+    `
+  },
+  {
+    path: 'guide-convocation-examens',
+    title: 'دليل استدعاء الامتحانات وجداول المراقبة بالجامعات المغربية 2026 | ExamMaroc',
+    description: 'دليل شامل لكيفية سحب استدعاء امتحانات الجامعات المغربية (Apogée / ENT)، جداول المراقبة للدورة العادية والاستدراكية والوثائق المطلوبة لدخول قاعات الاختبار.',
+    h1: 'دليل استدعاء الامتحانات وجداول المراقبة بالجامعات المغربية 2026',
+    priority: '0.9',
+    changefreq: 'weekly',
+    body: `
+      <section style="margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">📋 خطوات سحب وطباعة الاستدعاء الفردي للامتحانات</h2>
+        <ul style="list-style: disc; margin-right: 1.5rem; color: #475569; font-size: 0.95rem; line-height: 1.8;">
+          <li>الدخول للبوابة الرقمية للطالب (ENT أو Apogée) الخاصة بكليتك وجامعتك.</li>
+          <li>إدخال الرقم الوطني للطالب (CNE/مسار) ورقم التعريف الخاص بك.</li>
+          <li>تحميل استدعاء الامتحان والتأكد من أرقام القاعات والمدرجات والمقاعد.</li>
+          <li>طباعة الاستدعاء وإحضاره مرفقاً ببطاقة الطالب والبطاقة الوطنية للتعريف (CNIE).</li>
+        </ul>
+      </section>
+    `
+  },
+  {
+    path: 'studocu-maroc',
+    title: 'بديل Studocu المغربي المجاني 100% | امتحانات جامعية وحلول PDF بدون اشتراك',
+    description: 'البديل المغربي الأول لمنصة Studocu: تصفح ونزّل آلاف نماذج امتحانات كليات المغرب (FSJES, FST, FLSH) مع التصحيح المعتمد بصيغة PDF مجاناً دون دفع أو رفع وثائق.',
+    h1: 'أفضل بديل مجاني لمنصة Studocu في الجامعات المغربية',
+    priority: '0.9',
+    changefreq: 'weekly',
+    body: `
+      <section style="margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">🌟 لماذا ExamMaroc بديل مثالي مجاني؟</h2>
+        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">على عكس المنصات التي تفرض اشتراكات شهرية مدفوعة بالعملة الصعبة أو تعتيم الصفحات (Blur)، يوفر ExamMaroc وصولاً كاملاً ومجانياً لجميع نماذج الامتحانات الرسمية وعناصر الإجابة المعتمدة بصيغة PDF نقية وقابلة للتحميل والطباعة مباشرة وبدون تسجيل.</p>
+        <div style="margin-top: 1.5rem;">
+          <a href="/examens" style="display: inline-block; padding: 0.75rem 1.5rem; background: #059669; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">تصفح بنك الامتحانات المجاني بالكامل &larr;</a>
+        </div>
       </section>
     `
   }
@@ -503,13 +555,160 @@ for (const uni of INITIAL_UNIVERSITIES) {
   writePage(`universites/${uni.slug}`, html);
   recordUrl(url, '0.95', 'daily');
 
-  // Dedicated special landing routes for Ibn Zohr
+  // Dedicated special landing routes for Ibn Zohr (retained for backward URL compatibility but not duplicated in sitemap)
   if (uni.slug === 'ibn-zohr') {
     writePage('examens-ibn-zohr', html);
     writePage('guide-examens-ibn-zohr', html);
-    recordUrl(`${BASE_URL}/examens-ibn-zohr`, '0.95', 'daily');
-    recordUrl(`${BASE_URL}/guide-examens-ibn-zohr`, '0.9', 'weekly');
   }
+}
+
+// -------------------------------------------------------------
+// 2.5 ALL 43 PROGRAMS & FILIERES (High Intent Moroccan Search Pages)
+// -------------------------------------------------------------
+console.log(`Starting pre-rendering for all ${INITIAL_PROGRAMS.length} university programs...`);
+
+for (const prog of INITIAL_PROGRAMS) {
+  const uni = uniMap.get(prog.university_id);
+  if (!uni) continue;
+  const fac = facMap.get(prog.faculty_id || '');
+  const progExams = INITIAL_EXAMS.filter(e => e.program_id === prog.id);
+  const cleanProg = formatProgramName(prog.name_ar);
+  const uniPhrase = formatUniversityWithPreposition(uni.name_ar, 'بـ');
+
+  const relPath = `universites/${uni.slug}/${prog.slug}`;
+  const url = `${BASE_URL}/${relPath}`;
+
+  const title = `امتحانات ${cleanProg} (${prog.name_fr}) - ${uni.name_ar} مع التصحيح PDF | ExamMaroc`;
+  const description = `نماذج امتحانات ${cleanProg} (${prog.name_fr}) ${uniPhrase} للفصول من S1 إلى S6 بصيغة PDF مجاناً مع عناصر الإجابة والحلول المعتمدة للدورة العادية والاستدراكية.`;
+  const h1 = `امتحانات ${cleanProg} (${prog.name_fr}) – ${uni.name_ar}`;
+
+  const faqs = [
+    {
+      q: `أين أجد نماذج امتحانات ${cleanProg} ${uniPhrase} مع التصحيح؟`,
+      a: `يوفر موقع ExamMaroc أرشيفاً يضم ${progExams.length} نموذج امتحان لشعبة ${cleanProg} في ${uni.name_ar} للفصول من S1 إلى S6 بصيغة PDF مجاناً مع عناصر الإجابة والتصحيح.`
+    },
+    {
+      q: `هل تتوفر امتحانات الدورة العادية والاستدراكية؟`,
+      a: `نعم، تغطي المنصة نماذج امتحانات الدورة العادية (Session Normale) والدورة الاستدراكية (Session Rattrapage) للسنوات الأخيرة مع الحلول المعتمدة.`
+    },
+    {
+      q: `كيف أحمّل نماذج امتحانات ${cleanProg}؟`,
+      a: `يمكنك اختيار الفصل الدراسي المطلوب (S1-S6) والضغط على أي امتحان لتحميله مباشرة بصيغة PDF أو استعراض أوراق الامتحان المصورة مجاناً وبدون تسجيل.`
+    }
+  ];
+
+  const bodyHtml = `
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem; margin-bottom: 2rem;">
+      <span style="display: inline-block; padding: 0.25rem 0.75rem; background: #f3e8ff; color: #7e22ce; border-radius: 0.5rem; font-weight: 700; font-size: 0.85rem; margin-bottom: 0.75rem;">شعبة ومسلك جامعي</span>
+      <h2 style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem;">${escapeHtml(cleanProg)} (${escapeHtml(prog.name_fr)})</h2>
+      <p style="font-size: 1rem; color: #64748b; margin-bottom: 1rem;">${escapeHtml(uni.name_ar)}${fac ? ` · ${escapeHtml(fac.name_ar)}` : ''}</p>
+      ${prog.description ? `<p style="font-size: 0.95rem; color: #475569; line-height: 1.7;">${escapeHtml(prog.description)}</p>` : ''}
+    </div>
+
+    <!-- Quick Semester Links -->
+    <div style="margin-bottom: 2rem;">
+      <h3 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin-bottom: 0.75rem;">تصفح امتحانات الشعبة حسب الفصل الدراسي:</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        ${['S1', 'S2', 'S3', 'S4', 'S5', 'S6'].map(sem => {
+          const semExams = progExams.filter(e => e.semester === sem);
+          return `
+            <a href="/examens?semester=${sem}" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; background: white; border: 1px solid #cbd5e1; border-radius: 0.5rem; font-weight: 700; color: #2563eb; text-decoration: none; font-size: 0.9rem;">
+              <span>الفصل ${sem}</span>
+              <span style="font-size: 0.75rem; padding: 0.1rem 0.4rem; background: #eff6ff; border-radius: 0.25rem;">${semExams.length} نماذج</span>
+            </a>
+          `;
+        }).join('')}
+      </div>
+    </div>
+
+    <!-- Program Exams Grid -->
+    <section style="margin-bottom: 2.5rem;">
+      <h3 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">أحدث نماذج امتحانات الشعبة المتوفرة (${progExams.length} نموذج):</h3>
+      ${progExams.length === 0 ? `
+        <div style="padding: 2rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem; text-align: center; color: #64748b;">
+          <p>نماذج امتحانات هذه الشعبة قيد التوثيق والإضافة المستمرة.</p>
+        </div>
+      ` : `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
+          ${progExams.slice(0, 18).map(e => `
+            <div style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: white;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.5rem; background: #eff6ff; color: #2563eb; border-radius: 0.25rem;">${escapeHtml(e.semester)}</span>
+                <span style="font-size: 0.75rem; color: #64748b;">${e.year} (${e.session === 'normale' ? 'دورة عادية' : 'استدراك'})</span>
+              </div>
+              <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
+                <a href="/examens/${e.slug}" style="color: #1e293b; text-decoration: none;">${escapeHtml(e.title)}</a>
+              </h4>
+              <a href="/examens/${e.slug}" style="font-size: 0.85rem; color: #2563eb; font-weight: 600; text-decoration: none;">تحميل النموذج PDF &larr;</a>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </section>
+
+    <!-- Program FAQs -->
+    <section style="background: #f8fafc; padding: 1.5rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
+      <h3 style="font-size: 1.2rem; font-weight: 700; color: #0f172a; margin-bottom: 1rem;">الأسئلة الشائعة حول امتحانات ${escapeHtml(cleanProg)}</h3>
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        ${faqs.map(f => `
+          <div style="background: white; padding: 1rem; border-radius: 0.5rem; border: 1px solid #e2e8f0;">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.25rem;">${escapeHtml(f.q)}</h4>
+            <p style="font-size: 0.9rem; color: #475569; line-height: 1.6;">${escapeHtml(f.a)}</p>
+          </div>
+        `).join('')}
+      </div>
+    </section>
+  `;
+
+  const schemas: any[] = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'EducationalOccupationalProgram',
+      'name': cleanProg,
+      'alternateName': prog.name_fr,
+      'description': description,
+      'url': url,
+      'provider': {
+        '@type': 'EducationalOrganization',
+        'name': uni.name_ar,
+        'url': `${BASE_URL}/universites/${uni.slug}`
+      },
+      'educationalCredentialAwarded': prog.cycle || 'Licence Fondamentale'
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      'mainEntity': faqs.map(f => ({
+        '@type': 'Question',
+        'name': f.q,
+        'acceptedAnswer': {
+          '@type': 'Answer',
+          'text': f.a
+        }
+      }))
+    }
+  ];
+
+  const breadcrumbs = [
+    { name: 'الرئيسية', url: `${BASE_URL}/` },
+    { name: 'الجامعات المغربية', url: `${BASE_URL}/universites` },
+    { name: uni.name_ar, url: `${BASE_URL}/universites/${uni.slug}` },
+    { name: cleanProg, url }
+  ];
+
+  const html = generateHtml({
+    relativePath: relPath,
+    url,
+    title,
+    description,
+    h1,
+    breadcrumbs,
+    schemas,
+    bodyHtml
+  });
+
+  writePage(relPath, html);
+  recordUrl(url, '0.9', 'weekly');
 }
 
 // -------------------------------------------------------------
@@ -523,17 +722,28 @@ for (const exam of INITIAL_EXAMS) {
   const prog = progMap.get(exam.program_id || '');
   const sub = subMap.get(exam.subject_id || '');
 
+  const fileInfo = detectExamFileType(exam);
+  const cleanActionTitle = buildDownloadActionTitle(exam.title);
+  const cleanExamTitle = ensureExamPrefix(exam.title);
+  const facPhrase = fac ? formatFacultyWithPreposition(fac.name_ar, 'بـ') : '';
+  const progPhrase = prog ? formatProgramName(prog.name_ar) : '';
+
   const sessionName = exam.session === 'normale' ? 'دورة عادية' : 'دورة استدراكية';
   const url = `${BASE_URL}/examens/${exam.slug}`;
 
-  const title = `امتحان ${exam.title} (${sessionName}) ${exam.year} PDF مع التصحيح | ExamMaroc`;
-  const description = `تحميل نموذج امتحان ${exam.title} (${sessionName}) لسنة ${exam.year} بصيغة PDF مجاناً. ${
+  const title = exam.correction_type === 'officiel'
+    ? `${cleanActionTitle} مع التصحيح النموذجي الرسمي [${fileInfo.isImages ? 'أوراق مصورة JPG' : 'PDF'}] | ExamMaroc`
+    : `${cleanActionTitle} (${sessionName}) ${exam.year} [${fileInfo.isImages ? 'أوراق مصورة JPG' : 'PDF'}] | ExamMaroc`;
+
+  const description = `${cleanActionTitle} (${sessionName}) لسنة ${exam.year} ${
+    fileInfo.isImages ? 'بأوراق مصورة واضحة وعالية الدقة (JPG)' : 'بصيغة PDF'
+  } مجاناً. ${
     exam.has_correction
       ? 'يتضمن عناصر الإجابة الرسمية وسلّم التنقيط المعتمد للمراجعة والتحضير للدورة العادية والاستدراكية.'
       : 'نسخة واضحة قابلة للتحميل والطباعة للمراجعة والتحضير لاجتياز اختبارات الكلية.'
-  } مخصص لطلبة ${uni ? uni.name_ar : 'الجامعات المغربية'}${fac ? ` بكلية ${fac.name_ar}` : ''}.`;
+  } مخصص لطلبة ${uni ? uni.name_ar : 'الجامعات المغربية'}${facPhrase ? ` ${facPhrase}` : ''}${progPhrase ? `، ${progPhrase}` : ''}.`;
 
-  const h1 = `امتحان ${exam.title} - ${sessionName} ${exam.year}`;
+  const h1 = `${cleanActionTitle} - ${sessionName} ${exam.year}`;
 
   const breadcrumbs = [
     { name: 'الرئيسية', url: `${BASE_URL}/` },
@@ -542,22 +752,24 @@ for (const exam of INITIAL_EXAMS) {
   if (uni) {
     breadcrumbs.push({ name: uni.name_ar, url: `${BASE_URL}/universites/${uni.slug}` });
   }
-  breadcrumbs.push({ name: exam.title, url });
+  breadcrumbs.push({ name: cleanExamTitle, url });
 
   const faqs = [
     {
-      q: `كيف يمكنني تحميل امتحان ${exam.title} بصيغة PDF؟`,
-      a: `يمكنك تحميل هذا النموذج مباشرة بصيغة PDF مجاناً عبر الرابط المباشر في المنصة دون الحاجة لإنشاء حساب أو انتظار.`
+      q: `كيف يمكنني تحميل ${cleanExamTitle}؟`,
+      a: fileInfo.isImages
+        ? `يمكنك استعراض وتحميل أوراق الامتحان المصورة بدقة عالية بالضغط على زر التحميل المباشر أو استعراض كل ورقة ملء الشاشة.`
+        : `يمكنك تحميل هذا النموذج مباشرة بصيغة PDF مجاناً عبر الرابط المباشر في المنصة دون الحاجة لإنشاء حساب أو انتظار.`
     },
     {
       q: `هل يتوفر هذا الامتحان على عناصر الإجابة والتصحيح؟`,
       a: exam.has_correction
-        ? `نعم، يتضمن هذا النموذج التصحيح المعتمد وسلم التنقيط لمساعدتك في فهم صياغة الأجوبة النموذجية.`
+        ? `نعم، يتضمن هذا النموذج عناصر الإجابة المعتمدة لمساعدتك في فهم صياغة الأجوبة النموذجية.`
         : `هذا الملف يتضمن نص أسئلة الامتحان الأصلي، وتتوفر نماذج مصححة أخرى لنفس المادة في قسم الامتحانات المصححة.`
     },
     {
       q: `ما هي الشعبة والكلية الخاصة بهذا الامتحان؟`,
-      a: `هذا الامتحان موجه لطلبة ${uni ? uni.name_ar : 'الجامعة'}${fac ? ` بكلية ${fac.name_ar}` : ''}${prog ? `، شعبة ${prog.name_ar}` : ''} للفصل الدراسي ${exam.semester}.`
+      a: `هذا الامتحان موجه لطلبة ${uni ? uni.name_ar : 'الجامعة'}${facPhrase ? ` ${facPhrase}` : ''}${progPhrase ? `، ${progPhrase}` : ''} للفصل الدراسي ${exam.semester}.`
     }
   ];
 
@@ -566,11 +778,11 @@ for (const exam of INITIAL_EXAMS) {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
       '@id': `${url}#learning-resource`,
-      'name': exam.title,
+      'name': cleanExamTitle,
       'description': description,
       'educationalLevel': 'Higher Education / الجامعة المغربية',
       'learningResourceType': 'Exam Paper',
-      'encodingFormat': 'application/pdf',
+      'encodingFormat': fileInfo.mimeType || 'application/pdf',
       'isAccessibleForFree': true,
       'datePublished': `${exam.year}-01-15`,
       'url': url,
@@ -619,7 +831,7 @@ for (const exam of INITIAL_EXAMS) {
         </div>
         <div>
           <span style="font-size: 0.8rem; color: #64748b; display: block;">الشعبة / المسلك</span>
-          <strong style="color: #0f172a;">${escapeHtml(prog?.name_ar || 'الإجازة الأساسية')}</strong>
+          <strong style="color: #0f172a;">${escapeHtml(progPhrase || 'الإجازة الأساسية')}</strong>
         </div>
         <div>
           <span style="font-size: 0.8rem; color: #64748b; display: block;">المادة / الوحدة</span>
@@ -628,10 +840,14 @@ for (const exam of INITIAL_EXAMS) {
       </div>
 
       <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.75rem; padding: 1.5rem; text-align: center; margin: 2rem 0;">
-        <h2 style="font-size: 1.25rem; font-weight: bold; color: #166534; margin-bottom: 0.5rem;">تحميل نموذج الامتحان بصيغة PDF مجاناً</h2>
-        <p style="color: #15803d; font-size: 0.95rem; margin-bottom: 1.25rem;">ملف واضح وجاهز للمراجعة والطباعة برابط مباشر آمن</p>
+        <h2 style="font-size: 1.25rem; font-weight: bold; color: #166534; margin-bottom: 0.5rem;">
+          ${fileInfo.isImages ? 'تحميل أوراق الامتحان المصورة (JPG) مجاناً' : 'تحميل نموذج الامتحان بصيغة PDF مجاناً'}
+        </h2>
+        <p style="color: #15803d; font-size: 0.95rem; margin-bottom: 1.25rem;">
+          ${fileInfo.isImages ? 'أوراق مصورة واضحة وعالية الدقة جاهزة للمراجعة والطباعة' : 'ملف واضح وجاهز للمراجعة والطباعة برابط مباشر آمن'}
+        </p>
         <a href="${exam.source_url || '#'}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #16a34a; color: white; font-weight: bold; padding: 0.85rem 2rem; border-radius: 0.5rem; text-decoration: none; font-size: 1.05rem;">
-          📥 تحميل الامتحان PDF الآن
+          ${fileInfo.isImages ? '📥 تحميل أوراق الامتحان (JPG) الآن' : '📥 تحميل الامتحان PDF الآن'}
         </a>
       </div>
 

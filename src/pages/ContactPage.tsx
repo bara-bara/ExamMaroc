@@ -75,23 +75,39 @@ export default function ContactPage() {
         </div>
 
         {submitted ? (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900 flex items-start gap-3">
-            <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0 mt-0.5" />
-            <div>
-              <h3 className="font-bold text-base mb-1">شكرًا لك! تم استلام رسالتك.</h3>
-              <p className="text-emerald-800">
-                سنقوم بمراجعة طلبك أو ملاحظتك والرد عليك في أقرب وقت ممكن عبر البريد الإلكتروني.
-              </p>
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950 space-y-3">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="h-5 w-5 text-amber-600 shrink-0" />
+              <h3 className="font-bold text-base">تم تجهيز نص رسالتك</h3>
+            </div>
+            <p className="text-xs text-amber-900 leading-relaxed">
+              تنبيه صادق: هذه المنصة غير متصلة بخادم إرسال آلي خلفي حتى الآن، لذا لم يتم إرسال الرسالة لأي بريد إلكتروني. لضمان وصول استفسارك أو نموذج الامتحان فورياً لمشرفي المنصة، يرجى الضغط على الزر أدناه لإرسال نص رسالتك مباشرة عبر تطبيق واتساب:
+            </p>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <a
+                href={`https://wa.me/212626551379?text=${encodeURIComponent(
+                  `السلام عليكم، رسالة من موقع ExamMaroc:\nالاسم: ${formData.name}\nالبريد: ${formData.email}\nالموضوع: ${formData.subject}\nالرسالة: ${formData.message}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+              >
+                <Send className="h-4 w-4" />
+                <span>إرسال نص الرسالة عبر واتساب الآن</span>
+              </a>
               <button
                 onClick={() => setSubmitted(false)}
-                className="mt-4 text-xs font-bold text-emerald-700 underline"
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2"
               >
-                إرسال رسالة أخرى
+                تعديل الرسالة
               </button>
             </div>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="card-academic p-6 sm:p-8 space-y-4 bg-white">
+            <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs text-blue-900 leading-relaxed">
+              <strong>توضيح تقني:</strong> نظراً لعدم ربط استمارة الموقع بخادم خلفي لاستقبال المراسلات بعد، فإن إرسال الرسالة سيتيح لك تحويلها مباشرة إلى رقم الواتساب المعتمد لضمان وصولها والرد عليها دون وسيط.
+            </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">
                 الاسم الكامل *

@@ -29,6 +29,7 @@ import Breadcrumbs from '../components/Breadcrumbs';
 import ExamCard from '../components/ExamCard';
 import AdSlot from '../components/AdSlot';
 import SEO, { FAQItem } from '../components/SEO';
+import NotFoundPage from './NotFoundPage';
 
 interface UniversityDetailPageProps {
   defaultUniSlug?: string;
@@ -152,27 +153,9 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
     );
   }
 
+  // Return real 404 page if university does not exist
   if (!university) {
-    return (
-      <div className="container-academic py-16 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-          <AlertCircle className="h-8 w-8" />
-        </div>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-slate-900">
-          الجامعة غير موجودة
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          قد يكون الرابط غير صحيح أو تم تحديثه.
-        </p>
-        <Link
-          to="/universites"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-        >
-          <span>تصفح كل الجامعات</span>
-          <ArrowLeft className="h-4 w-4" />
-        </Link>
-      </div>
-    );
+    return <NotFoundPage />;
   }
 
   const pageTitle = isIbnZohr

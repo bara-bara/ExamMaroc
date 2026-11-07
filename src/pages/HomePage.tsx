@@ -25,13 +25,14 @@ import AdSlot from '../components/AdSlot';
 import SEO from '../components/SEO';
 
 const POPULAR_SEARCHES = [
+  'بديل Studocu المغربي',
   'امتحانات جامعة ابن زهر',
   'الالتزامات والعقود S2',
   'المدخل لدراسة القانون S1',
   'استدعاء امتحانات ابن زهر Apogee',
   'Microéconomie 1 S1',
-  'امتحانات كلية القانون ابن زهر',
   'Comptabilité Générale S1',
+  'امتحانات كلية القانون ابن زهر',
   'FSJES Agadir ابن زهر',
   'القانون الجنائي S2',
   'Reading Comprehension S1',
@@ -428,6 +429,29 @@ export default function HomePage() {
             className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-emerald-700 transition-colors"
           >
             <span>دخول قسم الامتحانات المصححة</span>
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+        </section>
+
+        {/* Banner: Studocu 100% Free Moroccan Alternative */}
+        <section className="rounded-2xl sm:rounded-3xl border-2 border-indigo-200/80 bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-950 p-5 sm:p-7 text-white flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 shadow-md relative overflow-hidden">
+          <div className="space-y-2 text-right relative z-10">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 px-3 py-0.5 text-[11px] sm:text-xs font-bold">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-400" />
+              بديل Studocu المجاني 100% في المغرب
+            </span>
+            <h2 className="font-heading text-lg sm:text-2xl font-black text-white leading-snug">
+              تصفح وحمّل نماذج امتحانات كليات المغرب مجاناً بدون اشتراك أو حجب
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+              لا داعي لدفع اشتراكات شهرية أو رفع وثائق خاصة كما في Studocu. نوفر لك معاينة كاملة للـ PDF وتحميلاً مباشراً في ثانية واحدة لجميع كليات الحقوق والاقتصاد والعلوم.
+            </p>
+          </div>
+          <Link
+            to="/studocu-maroc"
+            className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 px-5 py-3 text-xs sm:text-sm font-bold text-slate-950 transition-colors shadow-xs relative z-10"
+          >
+            <span>دخول بديل Studocu المجاني</span>
             <ArrowLeft className="h-4 w-4" />
           </Link>
         </section>

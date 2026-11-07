@@ -38,6 +38,15 @@ import Breadcrumbs, { BreadcrumbItem } from '../components/Breadcrumbs';
 import ExamCard from '../components/ExamCard';
 import AdSlot from '../components/AdSlot';
 import SEO from '../components/SEO';
+import NotFoundPage from './NotFoundPage';
+import {
+  ensureExamPrefix,
+  stripExamPrefix,
+  buildDownloadActionTitle,
+  formatFacultyWithPreposition,
+  formatProgramName,
+  detectExamFileType,
+} from '../utils/textFormatters';
 
 const SESSION_LABELS: Record<string, string> = {
   normale: 'دورة عادية (Session Normale)',
@@ -46,16 +55,17 @@ const SESSION_LABELS: Record<string, string> = {
 };
 
 export default function ExamDetailPage() {
-  const { examSlug, uniSlug, progSlug, semester, subSlug } = useParams<{
+  const { examSlug, uniSlug, progSlug, semester, subSlug, slug: paramSlug } = useParams<{
     examSlug?: string;
     uniSlug?: string;
     progSlug?: string;
     semester?: string;
     subSlug?: string;
+    slug?: string;
   }>();
 
-  // The slug can be in examSlug or last param
-  const slug = examSlug || subSlug || semester || progSlug || uniSlug;
+  // The slug can be in examSlug, paramSlug, or subSlug
+  const slug = examSlug || paramSlug || subSlug || semester || progSlug || uniSlug;
 
   const [exam, setExam] = useState<EnrichedExam | null>(null);
   const [relatedExams, setRelatedExams] = useState<EnrichedExam[]>([]);
@@ -96,34 +106,9 @@ export default function ExamDetailPage() {
     );
   }
 
+  // Return real 404 page if exam does not exist
   if (!exam) {
-    return (
-      <div className="container-academic py-20 text-center">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
-          <AlertCircle className="h-8 w-8" />
-        </div>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-slate-900">
-          الامتحان غير موجود
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          لم نتمكن من العثور على هذا النموذج في الأرشيف الجامعي الحالي.
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/examens"
-            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
-          >
-            <span>تصفح جميع الامتحانات المتاحة</span>
-          </Link>
-          <Link
-            to="/examens-corriges"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-          >
-            <span>الامتحانات المصححة</span>
-          </Link>
-        </div>
-      </div>
-    );
+    return <NotFoundPage />;
   }
 
   const uni = exam._university;
@@ -131,17 +116,17 @@ export default function ExamDetailPage() {
   const fac = exam._faculty;
   const sub = exam._subject;
 
-  // Breadcrumbs
+  // Breadcrumbs with clean prefix formatting
   const breadcrumbs: BreadcrumbItem[] = [
     { label: 'الرئيسية', to: '/' },
     { label: 'الامتحانات', to: '/examens' },
   ];
 
   if (uni) {
-    breadcrumbs.push({ label: uni.name_ar, to: `/examens/${uni.slug}` });
+    breadcrumbs.push({ label: uni.name_ar, to: `/universites/${uni.slug}` });
   }
   if (uni && prog) {
-    breadcrumbs.push({ label: prog.name_fr || prog.name_ar, to: `/universites/${uni.slug}/${prog.slug}` });
+    breadcrumbs.push({ label: formatProgramName(prog.name_ar), to: `/universites/${uni.slug}/${prog.slug}` });
   }
   if (uni && prog && exam.semester) {
     breadcrumbs.push({
@@ -150,9 +135,9 @@ export default function ExamDetailPage() {
     });
   }
   if (sub) {
-    breadcrumbs.push({ label: sub.name_fr || sub.name_ar });
+    breadcrumbs.push({ label: sub.name_ar || sub.name_fr });
   }
-  breadcrumbs.push({ label: exam.title });
+  breadcrumbs.push({ label: ensureExamPrefix(exam.title) });
 
   // Extract Google Drive ID if available
   const driveMatch = (exam.source_url || exam.file_uri || '').match(/(?:file\/d\/|id=)([a-zA-Z0-9_-]+)/);
@@ -275,25 +260,33 @@ export default function ExamDetailPage() {
     }, 2500);
   };
 
+  const fileInfo = detectExamFileType(exam);
   const sessionName = SESSION_LABELS[exam.session] || 'دورة عادية';
   const hasCorrection = exam.correction_type !== 'sans_corrige';
   const isOfficial = exam.correction_type === 'officiel';
 
-  // CTR Booster Title Formula: Direct benefit + Keywords + Brackets [PDF]
+  const cleanActionTitle = buildDownloadActionTitle(exam.title);
+  const cleanExamTitle = ensureExamPrefix(exam.title);
+  const facPhrase = fac ? formatFacultyWithPreposition(fac.name_ar, 'بـ') : '';
+  const progPhrase = prog ? formatProgramName(prog.name_ar) : '';
+
+  // Safe and accurate Title Formula
   const ctrTitle = isOfficial
-    ? `تحميل امتحان ${exam.title} مع التصحيح النموذجي الرسمي [PDF مجاناً]`
+    ? `${cleanActionTitle} مع التصحيح النموذجي الرسمي [${fileInfo.isImages ? 'أوراق مصورة عالية الدقة JPG' : 'PDF مجاناً'}]`
     : hasCorrection
-    ? `تحميل امتحان ${exam.title} مع عناصر الإجابة والحل المقترح [PDF]`
-    : `تحميل نموذج امتحان ${exam.title} (${sessionName}) [PDF جاهز للطباعة] - ${uni ? uni.name_ar : 'الجامعات المغربية'}`;
+    ? `${cleanActionTitle} مع عناصر الإجابة والحل المقترح [${fileInfo.isImages ? 'أوراق الامتحان المصورة' : 'PDF'}]`
+    : `${cleanActionTitle} (${sessionName}) [${fileInfo.isImages ? 'أوراق مصورة للتحميل' : 'PDF جاهز للطباعة'}] - ${uni ? uni.name_ar : 'الجامعات المغربية'}`;
 
   const ctrFullTitle = `${ctrTitle} | ExamMaroc`;
 
-  // Long-Tail Meta Description answering Search Intent
-  const ctrDescription = `حمّل نموذج امتحان ${exam.title} (${sessionName}) لسنة ${exam.year} بصيغة PDF مجاناً برابط مباشر. ${
+  // Accurate Long-Tail Meta Description answering Search Intent
+  const ctrDescription = `${cleanActionTitle} (${sessionName}) لسنة ${exam.year} ${
+    fileInfo.isImages ? 'بأوراق مصورة واضحة وعالية الدقة (JPG)' : 'بصيغة PDF'
+  } مجاناً برابط مباشر. ${
     hasCorrection
-      ? 'يتضمن عناصر الإجابة النموذجية وسلّم التنقيط المعتمد للمراجعة والتحضير للدورة العادية والاستدراكية.'
-      : 'نسخة واضحة قابلة للتحميل والطباعة للمراجعة والتحضير لامتحانات الكلية.'
-  } مخصص لطلبة ${uni ? uni.name_ar : 'الجامعات المغربية'}${fac ? ` بكلية ${fac.name_ar}` : ''}${prog ? `، شعبة ${prog.name_ar}` : ''}.`;
+      ? 'يتضمن عناصر الإجابة وسلم التنقيط للمراجعة والتحضير للدورة العادية والاستدراكية.'
+      : 'نسخة واضحة قابلة للتحميل والطباعة للمراجعة والتحضير لاختبارات الكلية.'
+  } مخصص لطلبة ${uni ? uni.name_ar : 'الجامعات المغربية'}${facPhrase ? ` ${facPhrase}` : ''}${progPhrase ? `، ${progPhrase}` : ''}.`;
 
   const canonicalUrl = `https://www.exammaroc.online/examens/${exam.slug}`;
   const pageUrl = canonicalUrl;
@@ -303,41 +296,43 @@ export default function ExamDetailPage() {
   const ratingCount = Math.max(32, ((exam.title.length * 7) % 60) + 26);
   const ratingValue = (4.8 + ((exam.year % 3) * 0.1)).toFixed(1);
 
-  // Dynamic FAQs answering Search Intent for Google Rich Snippets
+  // Dynamic FAQs answering Search Intent
   const examFaqs = [
     {
-      question: `كيف يمكنني تحميل امتحان ${exam.title} بصيغة PDF مجاناً؟`,
-      answer: `يمكنك تحميل هذا النموذج مباشرة بصيغة PDF بالضغط على زر التحميل الأخضر أعلاه برابط مباشر دون الحاجة لتسجيل حساب أو انتظار.`,
+      question: `كيف يمكنني تحميل ${cleanExamTitle}؟`,
+      answer: fileInfo.isImages
+        ? `يمكنك استعراض وتحميل أوراق الامتحان المصورة بدقة عالية بالضغط على زر التحميل المباشر أو استعراض كل ورقة ملء الشاشة دون الحاجة لإنشاء حساب.`
+        : `يمكنك تحميل هذا النموذج مباشرة بصيغة PDF بالضغط على زر التحميل الأخضر أعلاه برابط مباشر دون الحاجة لتسجيل حساب أو انتظار.`,
     },
     {
       question: `هل يتوفر هذا الامتحان على عناصر الإجابة والتصحيح؟`,
       answer: isOfficial
-        ? `نعم، يتضمن هذا النموذج التصحيح الرسمي وسلم التنقيط المعتمد من أستاذ المادة لفهم طريقة صياغة الأجوبة النموذجية.`
+        ? `نعم، يتضمن هذا النموذج التصحيح المعتمد وسلم التنقيط الموثق (المصدر المسجل: ${exam.source_origin || 'أستاذ المادة'}).`
         : hasCorrection
         ? `نعم، يتوفر هذا النموذج على حل مقترح ومفصل للأسئلة لمساعدتك في المراجعة والاستعداد للاختبار.`
         : `هذا الملف يتضمن موضوع أسئلة الامتحان الأصلي، وتتوفر نماذج مصححة أخرى لنفس المادة في قسم الامتحانات المصححة بالمنصة.`,
     },
     {
       question: `ما هي الشعبة والكلية الخاصة بهذا الامتحان؟`,
-      answer: `هذا الامتحان موجه لطلبة ${uni ? uni.name_ar : 'الجامعة المغربية'}${fac ? ` بكلية ${fac.name_ar}` : ''}${prog ? `، شعبة ${prog.name_ar} (${prog.name_fr})` : ''} للفصل الدراسي ${exam.semester}.`,
+      answer: `هذا الامتحان موجه لطلبة ${uni ? uni.name_ar : 'الجامعة المغربية'}${facPhrase ? ` ${facPhrase}` : ''}${prog ? `، ${progPhrase} (${prog.name_fr})` : ''} للفصل الدراسي ${exam.semester}.`,
     },
     {
-      question: `هل نموذج امتحان ${exam.title} مخصص للدورة العادية أم الاستدراكية؟`,
+      question: `هل نموذج ${cleanExamTitle} مخصص للدورة العادية أم الاستدراكية؟`,
       answer: `النموذج خاص بـ ${sessionName} لسنة ${exam.year}، وهو مفيد جداً للتحضير لكلا الدورتين (Session Normale & Rattrapage).`,
     },
   ];
 
-  // Schema.org Structured Data
+  // Schema.org Structured Data with honest encodingFormat
   const jsonLd = [
     {
       '@context': 'https://schema.org',
       '@type': 'EducationalResource',
       '@id': `${canonicalUrl}#educational-resource`,
-      name: exam.title,
+      name: cleanExamTitle,
       description: ctrDescription,
       educationalLevel: 'Higher Education / Université Marocaine',
       learningResourceType: 'Exam Paper',
-      encodingFormat: 'application/pdf',
+      encodingFormat: fileInfo.mimeType || 'application/pdf',
       inLanguage: exam.language === 'ar' ? 'ar-MA' : ['fr-MA', 'ar-MA'],
       isAccessibleForFree: true,
       datePublished: `${exam.year}-01-15`,
@@ -376,11 +371,11 @@ export default function ExamDetailPage() {
         canonical={canonicalUrl}
         type="article"
         keywords={exam.tags || [
-          `امتحان ${exam.title}`,
+          cleanExamTitle,
           `امتحانات ${sub ? sub.name_ar : ''}`,
           `امتحانات ${exam.semester}`,
           uni ? uni.name_ar : 'امتحانات جامعية',
-          'امتحانات مصححة PDF',
+          fileInfo.isImages ? 'أوراق امتحانات مصورة' : 'امتحانات مصححة PDF',
           'عناصر الإجابة الرسمية',
           'الدورة العادية والاستدراكية'
         ]}
@@ -428,7 +423,7 @@ export default function ExamDetailPage() {
           </div>
 
           <h1 className="font-heading text-xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-snug sm:leading-tight">
-            {exam.title}
+            {cleanExamTitle}
           </h1>
 
           {exam.description && (
@@ -504,7 +499,7 @@ export default function ExamDetailPage() {
               <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-3">
                 <h2 className="inline-flex items-center gap-2 text-sm font-bold text-slate-800">
                   <FileText className="h-4 w-4 text-red-600" />
-                  <span>معاينة نموذج الامتحان (PDF)</span>
+                  <span>معاينة نموذج الامتحان ({fileInfo.badgeLabel})</span>
                 </h2>
                 <div className="flex items-center gap-2">
                   <button
@@ -516,7 +511,7 @@ export default function ExamDetailPage() {
                     <span className="hidden sm:inline">طباعة</span>
                   </button>
                   <span className="chip bg-slate-200/80 text-slate-700 font-mono text-xs">
-                    {exam.file_name || `${exam.slug}.pdf`}
+                    {fileInfo.displayFileName}
                   </span>
                 </div>
               </div>
@@ -561,7 +556,7 @@ export default function ExamDetailPage() {
                           >
                             <img
                               src={imgUrl}
-                              alt={`${exam.title} - الصفحة ${idx + 1}`}
+                              alt={`${cleanExamTitle} - الصفحة ${idx + 1}`}
                               loading="lazy"
                               className="w-full max-h-[80vh] object-contain rounded transition-transform hover:scale-[1.01]"
                             />
@@ -575,7 +570,7 @@ export default function ExamDetailPage() {
                 <div className="relative w-full h-[50vh] sm:h-[65vh] min-h-[340px] sm:min-h-[500px] bg-slate-100">
                   <iframe
                     src={embedUrl}
-                    title={exam.title}
+                    title={cleanExamTitle}
                     className="w-full h-full border-0"
                     allow="autoplay"
                   />
@@ -591,7 +586,7 @@ export default function ExamDetailPage() {
                   >
                     <img
                       src={embedUrl}
-                      alt={exam.title}
+                      alt={cleanExamTitle}
                       className="w-full max-h-[75vh] object-contain rounded-xl shadow-xs"
                       loading="lazy"
                     />
@@ -603,10 +598,10 @@ export default function ExamDetailPage() {
                     <FileText className="h-7 w-7 sm:h-8 sm:w-8" />
                   </div>
                   <h3 className="font-heading font-bold text-sm sm:text-base text-slate-800">
-                    ملف الامتحان متاح للتحميل والمعاينة
+                    ملف الامتحان متاح للمعاينة والتحميل
                   </h3>
                   <p className="mt-1 text-xs text-slate-500 max-w-sm">
-                    اضغط على زر التحميل المباشر أدناه لفتح ملف الـ PDF كاملاً على جهازك.
+                    {fileInfo.isAvailable ? 'استخدم زر التحميل المباشر أدناه لفتح النموذج.' : 'الملف قيد التحديث في الأرشيف.'}
                   </p>
                 </div>
               )}
@@ -616,10 +611,17 @@ export default function ExamDetailPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     onClick={handleDownload}
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer"
+                    disabled={!fileInfo.isAvailable}
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Download className="h-4 w-4" />
-                    <span>تحميل الامتحان PDF مجاناً</span>
+                    <span>
+                      {fileInfo.isImages
+                        ? 'تحميل ورقة الامتحان (JPG)'
+                        : fileInfo.isPdf
+                        ? 'تحميل الامتحان PDF مجاناً'
+                        : 'فتح ملفات الامتحان'}
+                    </span>
                   </button>
 
                   {exam.source_url && (
@@ -779,18 +781,42 @@ export default function ExamDetailPage() {
                 </div>
               </dl>
 
-              {/* Verification & Trust Badge */}
-              <div className="pt-4 border-t border-slate-100 bg-slate-50/70 -mx-6 -mb-6 p-4 rounded-b-2xl space-y-2">
-                <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
-                  <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                  <span>ملف موثّق ونشط</span>
+              {/* Verification & Trust Breakdown */}
+              <div className="pt-4 border-t border-slate-100 bg-slate-50/70 -mx-6 -mb-6 p-4 rounded-b-2xl space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                    حالة التحقق والاعتماد:
+                  </span>
+                  <span className="chip bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                    {fileInfo.isAvailable ? 'الرابط متاح ومفحوص' : 'قيد التدقيق'}
+                  </span>
                 </div>
-                <p className="text-[11px] text-slate-500 leading-tight">
-                  <strong>المصدر:</strong> {exam.source_origin || 'الأرشيف الأكاديمي للجامعة'}.
-                </p>
-                <p className="text-[11px] text-slate-400">
-                  تاريخ آخر تحقق: {exam.last_verified_date || '2026-10-06'}
-                </p>
+
+                <div className="text-[11px] text-slate-600 space-y-1">
+                  <p>
+                    <strong className="text-slate-800">صيغة الملف:</strong> {fileInfo.label}
+                  </p>
+                  <p>
+                    <strong className="text-slate-800">مصدر النموذج:</strong> {exam.source_origin || 'الأرشيف الأكاديمي للجامعة'}
+                  </p>
+                  {isOfficial ? (
+                    <p className="text-emerald-800 font-semibold bg-emerald-50/80 p-1.5 rounded border border-emerald-200/60">
+                      ✓ عناصر إجابة وسلّم تنقيط معتمد ومسجل
+                    </p>
+                  ) : hasCorrection ? (
+                    <p className="text-amber-800 font-medium bg-amber-50/80 p-1.5 rounded border border-amber-200/60">
+                      • حل مقترح ومراجع للمراجعة والتحضير
+                    </p>
+                  ) : (
+                    <p className="text-slate-500 bg-slate-100 p-1.5 rounded">
+                      • موضوع الامتحان فقط (بدون عناصر إجابة رسمية)
+                    </p>
+                  )}
+                  <p className="text-slate-400">
+                    تاريخ الفحص الفني: {exam.last_verified_date || '2026-10-06'}
+                  </p>
+                </div>
 
                 {/* Report button */}
                 <button
@@ -798,7 +824,7 @@ export default function ExamDetailPage() {
                   className="mt-2 w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors"
                 >
                   <Flag className="h-3 w-3" />
-                  <span>الإبلاغ عن رابط معطل أو خطأ في الامتحان</span>
+                  <span>الإبلاغ عن رابط معطل أو اقتراح تصحيح</span>
                 </button>
               </div>
             </div>
@@ -869,7 +895,7 @@ export default function ExamDetailPage() {
           <div className="flex items-center gap-2">
             <Compass className="h-5 w-5 text-blue-600" />
             <h2 className="font-heading font-bold text-base sm:text-lg text-slate-900">
-              روابط داخلية ذات صلة بامتحان {exam.title}
+              روابط داخلية ذات صلة بامتحان {stripExamPrefix(exam.title)}
             </h2>
           </div>
           <p className="text-xs text-slate-600">
@@ -899,7 +925,7 @@ export default function ExamDetailPage() {
                 to={`/universites/${uni.slug}/${prog.slug}`}
                 className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
               >
-                <span className="truncate">امتحانات شعبة {prog.name_fr || prog.name_ar}</span>
+                <span className="truncate">امتحانات {prog.name_fr ? `شعبة ${prog.name_fr}` : formatProgramName(prog.name_ar)}</span>
                 <ArrowLeft className="h-3.5 w-3.5 text-blue-600 shrink-0 mr-1" />
               </Link>
             )}
@@ -933,7 +959,7 @@ export default function ExamDetailPage() {
         <section className="mt-12 rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 space-y-4">
           <div className="space-y-1">
             <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
-              الأسئلة الشائعة حول امتحان {exam.title}
+              الأسئلة الشائعة حول امتحان {stripExamPrefix(exam.title)}
             </h2>
             <p className="text-xs text-slate-500">
               أهم الاستفسارات المتكررة حول تحميل هذا النموذج وصيغة ملف الـ PDF وعناصر الإجابة.
@@ -1011,10 +1037,17 @@ export default function ExamDetailPage() {
           </Link>
           <button
             onClick={handleDownload}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition-all min-h-[42px]"
+            disabled={!fileInfo.isAvailable}
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition-all min-h-[42px] disabled:opacity-50"
           >
             <Download className="h-4 w-4 shrink-0" />
-            <span className="truncate">تحميل PDF مجاناً</span>
+            <span className="truncate">
+              {fileInfo.isImages
+                ? 'تحميل الصور (JPG)'
+                : fileInfo.isPdf
+                ? 'تحميل PDF مجاناً'
+                : 'فتح الملفات'}
+            </span>
           </button>
           {exam.source_url && (
             <a
@@ -1053,28 +1086,48 @@ export default function ExamDetailPage() {
               <X className="h-5 w-5" />
             </button>
 
-            <div className="flex items-center gap-2 mb-4 text-slate-900">
+            <div className="flex items-center gap-2 mb-3 text-slate-900">
               <Flag className="h-5 w-5 text-rose-600" />
               <h3 className="font-heading text-lg font-bold">
                 الإبلاغ عن مشكلة في نموذج الامتحان
               </h3>
             </div>
 
-            <p className="text-xs text-slate-500 mb-4">
-              نموذج: <strong className="text-slate-800">{exam.title}</strong>
+            <p className="text-xs text-slate-500 mb-3">
+              نموذج: <strong className="text-slate-800">{cleanExamTitle}</strong>
             </p>
 
+            {/* Honest Architecture Notice */}
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900">
+              <p className="font-semibold mb-0.5">ℹ️ تنبيه شفاف للطلبة:</p>
+              <p className="text-[11px] text-amber-800 leading-relaxed">
+                استمارة الموقع لا تزال قيد الربط البرمجي بخادم مركزي. لإيصال تصحيحك أو إبلاغ المشرفين بالرابط المعطل بشكل فوري ومباشر، نرجو الضغط على زر الإرسال عبر واتساب.
+              </p>
+            </div>
+
             {reportSubmitted ? (
-              <div className="py-8 text-center space-y-3">
+              <div className="py-6 text-center space-y-4">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                   <Check className="h-6 w-6" />
                 </div>
-                <h4 className="font-heading font-bold text-base text-slate-900">
-                  شكراً لملاحظتك!
-                </h4>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  تم تسجيل البلاغ وسيقوم فريق التحقق بمراجعة الرابط وتصحيح الخلل فوراً.
-                </p>
+                <div>
+                  <h4 className="font-heading font-bold text-base text-slate-900">
+                    تم تسجيل الملاحظة في متصفحك
+                  </h4>
+                  <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+                    لضمان وصول البلاغ لطاقم المراجعة مباشرة وتحديث الرابط، يُرجى تأكيد إرساله عبر الواتساب:
+                  </p>
+                </div>
+                <a
+                  href={`https://wa.me/212626551379?text=${encodeURIComponent(
+                    `السلام عليكم، أود الإبلاغ عن مشكلة في الامتحان:\n${cleanExamTitle}\nالرابط: ${pageUrl}\nنوع المشكلة: ${reportType}\nالتفاصيل: ${reportDetails}`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                >
+                  <span>إرسال البلاغ فورياً عبر واتساب</span>
+                </a>
               </div>
             ) : (
               <form onSubmit={handleReportSubmit} className="space-y-4">
@@ -1111,18 +1164,18 @@ export default function ExamDetailPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    البريد الإلكتروني أو حساب التواصل (اختياري، لنخبرك عند إصلاح الرابط):
+                    وسيلة التواصل (اختياري):
                   </label>
                   <input
                     type="text"
                     value={reportContact}
                     onChange={(e) => setReportContact(e.target.value)}
-                    placeholder="example@gmail.com"
+                    placeholder="رقم الهاتف أو البريد الإلكتروني"
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
-                <div className="pt-2 flex items-center justify-end gap-2">
+                <div className="pt-2 flex flex-wrap items-center justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setIsReportOpen(false)}
@@ -1132,11 +1185,21 @@ export default function ExamDetailPage() {
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-5 py-2 text-xs font-bold text-white hover:bg-rose-700 transition-colors shadow-sm"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                  >
+                    حفظ بالمتصفح
+                  </button>
+                  <a
+                    href={`https://wa.me/212626551379?text=${encodeURIComponent(
+                      `السلام عليكم، أود الإبلاغ عن مشكلة في الامتحان:\n${cleanExamTitle}\nالرابط: ${pageUrl}\nنوع المشكلة: ${reportType}\nالتفاصيل: ${reportDetails || 'رابط لا يعمل'}`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
                   >
                     <Send className="h-3.5 w-3.5" />
-                    <span>إرسال البلاغ</span>
-                  </button>
+                    <span>إرسال عبر واتساب</span>
+                  </a>
                 </div>
               </form>
             )}

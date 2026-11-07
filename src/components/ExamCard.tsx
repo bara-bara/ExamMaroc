@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Download, Eye, Calendar, School, Layers, CheckCircle2, Sparkles, ShieldCheck } from 'lucide-react';
+import { FileText, Download, Eye, Calendar, School, Layers, CheckCircle2, Sparkles, Image as ImageIcon } from 'lucide-react';
 import { EnrichedExam, StorageService } from '../services/storageService';
+import { detectExamFileType, ensureExamPrefix, formatProgramName } from '../utils/textFormatters';
 
 interface ExamCardProps {
   exam: EnrichedExam;
@@ -21,11 +22,9 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
   const sub = item._subject;
   const fac = item._faculty;
 
-  const detailUrl =
-    uni && prog && item.semester && sub
-      ? `/examens/${uni.slug}/${prog.slug}/${item.semester}/${sub.slug}/${item.slug}`
-      : `/examens/${item.slug}`;
-
+  // Use the canonical direct URL consistently across the application
+  const detailUrl = `/examens/${item.slug}`;
+  const fileInfo = detectExamFileType(item);
   const sessionLabel = SESSION_LABELS[item.session] || 'دورة عادية';
 
   const handleDownloadClick = () => {
@@ -39,19 +38,26 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
       className="card-academic p-3.5 sm:p-5 flex flex-col justify-between gap-3 group hover:border-blue-400 transition-all duration-200"
     >
       <div className="space-y-2.5">
-        {/* Header with Title and PDF Tag */}
+        {/* Header with Title and Accurate File Type Tag */}
         <div className="flex items-start justify-between gap-2">
           <Link
             to={detailUrl}
             itemProp="name"
             className="font-heading font-bold text-slate-900 group-hover:text-blue-600 line-clamp-2 leading-snug transition-colors text-xs sm:text-base"
           >
-            {item.title}
+            {ensureExamPrefix(item.title)}
           </Link>
-          <span className="chip bg-red-50 text-red-600 border border-red-200/60 shrink-0 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
-            <FileText className="h-3 w-3" />
-            PDF
-          </span>
+          {fileInfo.isImages ? (
+            <span className="chip bg-sky-50 text-sky-700 border border-sky-200/60 shrink-0 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
+              <ImageIcon className="h-3 w-3 text-sky-600" />
+              {fileInfo.badgeLabel}
+            </span>
+          ) : fileInfo.isPdf ? (
+            <span className="chip bg-red-50 text-red-600 border border-red-200/60 shrink-0 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
+              <FileText className="h-3 w-3" />
+              PDF
+            </span>
+          ) : null}
         </div>
 
         {/* Badges / Correction & Session & Semester */}
@@ -101,7 +107,7 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
           {prog && (
             <p className="flex items-center gap-1.5 truncate text-slate-600">
               <Layers className="h-3.5 w-3.5 text-purple-400 shrink-0" />
-              <span className="truncate">{prog.name_fr || prog.name_ar}</span>
+              <span className="truncate">{prog.name_fr ? `${prog.name_fr} (${formatProgramName(prog.name_ar)})` : formatProgramName(prog.name_ar)}</span>
             </p>
           )}
         </div>
@@ -131,16 +137,14 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
               className="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 py-1 font-bold text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-2xs h-8 sm:h-9 text-xs"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>تحميل PDF</span>
+              <span>{fileInfo.isImages ? 'تحميل الصور' : 'تحميل PDF'}</span>
             </a>
           ) : (
             <Link
               to={detailUrl}
-              onClick={handleDownloadClick}
-              className="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 py-1 font-bold text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-2xs h-8 sm:h-9 text-xs"
+              className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-600 hover:bg-slate-100 transition-colors h-8 sm:h-9 text-xs"
             >
-              <Download className="h-3.5 w-3.5" />
-              <span>تحميل PDF</span>
+              <span>تفاصيل النموذج</span>
             </Link>
           )}
         </div>

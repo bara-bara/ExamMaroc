@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import UniversitiesPage from './pages/UniversitiesPage';
@@ -19,6 +19,10 @@ import PrivacyPolicyPage from './pages/PrivacyPolicyPage';
 import TermsPage from './pages/TermsPage';
 import DmcaPage from './pages/DmcaPage';
 import NotFoundPage from './pages/NotFoundPage';
+import ExamOrUniRouter from './components/ExamOrUniRouter';
+import MasterConcoursPage from './pages/MasterConcoursPage';
+import ExamGuidePage from './pages/ExamGuidePage';
+import StudocuAlternativePage from './pages/StudocuAlternativePage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -42,22 +46,30 @@ export default function App() {
           <Route path="/universites/:uniSlug/:progSlug" element={<ProgramDetailPage />} />
           
           <Route path="/examens" element={<ExamsPage />} />
-          <Route path="/examens-ibn-zohr" element={<UniversityDetailPage defaultUniSlug="ibn-zohr" />} />
-          <Route path="/guide-examens-ibn-zohr" element={<UniversityDetailPage defaultUniSlug="ibn-zohr" />} />
+          {/* Canonical 301/permanent-style client redirects for duplicate URLs */}
+          <Route path="/examens-ibn-zohr" element={<Navigate to="/universites/ibn-zohr" replace />} />
+          <Route path="/guide-examens-ibn-zohr" element={<Navigate to="/universites/ibn-zohr" replace />} />
           <Route path="/examens-corriges" element={<CorrectedExamsPage />} />
           <Route path="/etablissements" element={<FacultiesPage />} />
-          <Route path="/facultes" element={<FacultiesPage />} />
+          <Route path="/facultes" element={<Navigate to="/etablissements" replace />} />
           <Route path="/gestion-examens" element={<AdminAuditPage />} />
           <Route path="/admin/audit" element={<AdminAuditPage />} />
 
-          <Route path="/examens/:uniSlug" element={<ExamsPage />} />
-          <Route path="/examens/:uniSlug/:progSlug/:semester" element={<ExamsPage />} />
-          <Route path="/examens/:uniSlug/:progSlug/:semester/:subSlug" element={<ExamsPage />} />
+          {/* Multi-segment academic paths */}
           <Route path="/examens/:uniSlug/:progSlug/:semester/:subSlug/:examSlug" element={<ExamDetailPage />} />
-          <Route path="/examens/:examSlug" element={<ExamDetailPage />} />
+          <Route path="/examens/:uniSlug/:progSlug/:semester/:subSlug" element={<ExamsPage />} />
+          <Route path="/examens/:uniSlug/:progSlug/:semester" element={<ExamsPage />} />
+          <Route path="/examens/:uniSlug/:progSlug" element={<ProgramDetailPage />} />
+          
+          {/* Canonical exam direct access & university fallback */}
+          <Route path="/examens/:slug" element={<ExamOrUniRouter />} />
           
           <Route path="/latest-exams" element={<LatestExamsPage />} />
           <Route path="/subjects" element={<SubjectsPage />} />
+          <Route path="/examens-master-maroc" element={<MasterConcoursPage />} />
+          <Route path="/concours-master" element={<Navigate to="/examens-master-maroc" replace />} />
+          <Route path="/guide-convocation-examens" element={<ExamGuidePage />} />
+          <Route path="/studocu-maroc" element={<StudocuAlternativePage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />

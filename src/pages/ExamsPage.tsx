@@ -20,6 +20,7 @@ import Breadcrumbs, { BreadcrumbItem } from '../components/Breadcrumbs';
 import ExamCard from '../components/ExamCard';
 import AdSlot from '../components/AdSlot';
 import SEO from '../components/SEO';
+import { formatProgramName } from '../utils/textFormatters';
 
 const PAGE_SIZE = 24;
 const SEMESTERS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
@@ -193,7 +194,7 @@ export default function ExamsPage() {
   const seoTitle = currentSub
     ? `امتحانات ${currentSub.name_ar} (${currentSub.name_fr}) ${selectedSemester ? `الفصل ${selectedSemester}` : ''} مع التصحيح [PDF مجاناً] | ExamMaroc`
     : selectedSemester && currentProg && currentUni
-    ? `امتحانات ${selectedSemester} شعبة ${currentProg.name_fr || currentProg.name_ar} – ${currentUni.name_ar} مع عناصر الإجابة [PDF] | ExamMaroc`
+    ? `امتحانات ${selectedSemester} ${currentProg.name_fr ? `شعبة ${currentProg.name_fr}` : formatProgramName(currentProg.name_ar)} – ${currentUni.name_ar} مع عناصر الإجابة [PDF] | ExamMaroc`
     : selectedSemester
     ? `امتحانات الفصل ${selectedSemester} لجميع كليات المغرب مع التصحيح النموذجي [PDF] | ExamMaroc`
     : currentUni
@@ -202,7 +203,7 @@ export default function ExamsPage() {
 
   const seoDescription = `بنك امتحانات جامعية سابقة بصيغة PDF ${
     currentUni ? `لجامعة ${currentUni.name_ar}` : 'لكافة الجامعات المغربية الـ 12'
-  } ${currentProg ? `شعبة ${currentProg.name_fr || currentProg.name_ar}` : ''} ${
+  } ${currentProg ? (currentProg.name_fr ? `شعبة ${currentProg.name_fr}` : formatProgramName(currentProg.name_ar)) : ''} ${
     selectedSemester ? `الفصل ${selectedSemester}` : ''
   } ${currentSub ? `مادة ${currentSub.name_ar} (${currentSub.name_fr})` : ''} مع عناصر الإجابة والتصحيح النموذجي للدورة العادية والاستدراكية بروابط تحميل سريعة.`;
 
