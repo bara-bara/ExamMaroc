@@ -23,6 +23,9 @@ import ExamOrUniRouter from './components/ExamOrUniRouter';
 import MasterConcoursPage from './pages/MasterConcoursPage';
 import ExamGuidePage from './pages/ExamGuidePage';
 import StudocuAlternativePage from './pages/StudocuAlternativePage';
+import SavedExamsPage from './pages/SavedExamsPage';
+import ConcoursRecrutementPage from './pages/ConcoursRecrutementPage';
+import CourseSummariesPage from './pages/CourseSummariesPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -68,6 +71,11 @@ export default function App() {
           <Route path="/subjects" element={<SubjectsPage />} />
           <Route path="/examens-master-maroc" element={<MasterConcoursPage />} />
           <Route path="/concours-master" element={<Navigate to="/examens-master-maroc" replace />} />
+          <Route path="/concours-recrutement-maroc" element={<ConcoursRecrutementPage />} />
+          <Route path="/resumes-cours" element={<CourseSummariesPage />} />
+          <Route path="/favoris" element={<SavedExamsPage />} />
+          <Route path="/saved-exams" element={<Navigate to="/favoris" replace />} />
+          <Route path="/bookmarks" element={<Navigate to="/favoris" replace />} />
           <Route path="/guide-convocation-examens" element={<ExamGuidePage />} />
           <Route path="/studocu-maroc" element={<StudocuAlternativePage />} />
           <Route path="/search" element={<SearchPage />} />

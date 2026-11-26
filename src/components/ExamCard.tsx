@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FileText, Download, Eye, Calendar, School, Layers, CheckCircle2, Sparkles, Image as ImageIcon } from 'lucide-react';
+import { FileText, Download, Eye, Calendar, School, Layers, CheckCircle2, Sparkles, Image as ImageIcon, Star } from 'lucide-react';
 import { EnrichedExam, StorageService } from '../services/storageService';
+import { BookmarkService } from '../services/bookmarkService';
 import { detectExamFileType, ensureExamPrefix, formatProgramName } from '../utils/textFormatters';
 
 interface ExamCardProps {
@@ -21,6 +22,22 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
   const prog = item._program;
   const sub = item._subject;
   const fac = item._faculty;
+
+  const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    setIsSaved(BookmarkService.isSaved(item.id));
+    const handleUpdate = () => setIsSaved(BookmarkService.isSaved(item.id));
+    window.addEventListener('exammaroc_bookmarks_updated', handleUpdate);
+    return () => window.removeEventListener('exammaroc_bookmarks_updated', handleUpdate);
+  }, [item.id]);
+
+  const handleToggleBookmark = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const next = BookmarkService.toggle(item.id);
+    setIsSaved(next);
+  };
 
   // Use the canonical direct URL consistently across the application
   const detailUrl = `/examens/${item.slug}`;
@@ -47,17 +64,41 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
           >
             {ensureExamPrefix(item.title)}
           </Link>
-          {fileInfo.isImages ? (
-            <span className="chip bg-sky-50 text-sky-700 border border-sky-200/60 shrink-0 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
-              <ImageIcon className="h-3 w-3 text-sky-600" />
-              {fileInfo.badgeLabel}
-            </span>
-          ) : fileInfo.isPdf ? (
-            <span className="chip bg-red-50 text-red-600 border border-red-200/60 shrink-0 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
-              <FileText className="h-3 w-3" />
-              PDF
-            </span>
-          ) : null}
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={handleToggleBookmark}
+              title={isSaved ? 'إزالة من المحفوظات' : 'حفظ في المفضلة'}
+              className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                isSaved
+                  ? 'bg-amber-50 border-amber-300 text-amber-500 shadow-2xs'
+                  : 'bg-white border-slate-200 text-slate-400 hover:text-amber-500 hover:border-amber-200'
+              }`}
+            >
+              <Star className={`h-3.5 w-3.5 ${isSaved ? 'fill-amber-400' : ''}`} />
+            </button>
+            {fileInfo.isImages ? (
+              <span className="chip bg-sky-50 text-sky-700 border border-sky-200/60 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
+                <ImageIcon className="h-3 w-3 text-sky-600" />
+                {fileInfo.badgeLabel}
+              </span>
+            ) : fileInfo.isDoc ? (
+              <span className="chip bg-indigo-50 text-indigo-700 border border-indigo-200/60 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
+                <FileText className="h-3 w-3 text-indigo-600" />
+                DOCX
+              </span>
+            ) : fileInfo.isFolder ? (
+              <span className="chip bg-amber-50 text-amber-800 border border-amber-200/60 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
+                <FileText className="h-3 w-3 text-amber-600" />
+                مجلد Drive
+              </span>
+            ) : fileInfo.isPdf ? (
+              <span className="chip bg-red-50 text-red-600 border border-red-200/60 font-bold gap-1 text-[10px] sm:text-[11px] px-1.5 py-0.5">
+                <FileText className="h-3 w-3" />
+                PDF
+              </span>
+            ) : null}
+          </div>
         </div>
 
         {/* Badges / Correction & Session & Semester */}
@@ -137,7 +178,15 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
               className="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-600 px-3 py-1 font-bold text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-2xs h-8 sm:h-9 text-xs"
             >
               <Download className="h-3.5 w-3.5" />
-              <span>{fileInfo.isImages ? 'تحميل الصور' : 'تحميل PDF'}</span>
+              <span>
+                {fileInfo.isImages
+                  ? 'تحميل الصور'
+                  : fileInfo.isDoc
+                  ? 'تحميل Word'
+                  : fileInfo.isFolder
+                  ? 'فتح المجلد'
+                  : 'تحميل PDF'}
+              </span>
             </a>
           ) : (
             <Link

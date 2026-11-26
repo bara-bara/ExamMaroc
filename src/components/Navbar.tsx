@@ -12,19 +12,22 @@ import {
   Phone,
   MessageCircle,
   ExternalLink,
-  ChevronLeft
+  ChevronLeft,
+  Star,
+  UploadCloud
 } from 'lucide-react';
 import { StorageService } from '../services/storageService';
+import { BookmarkService } from '../services/bookmarkService';
+import StudentContributionModal from './StudentContributionModal';
 
 const NAV_LINKS = [
   { to: '/', label: 'الرئيسية' },
-  { to: '/examens-corriges', label: 'الامتحانات المصححة', badge: 'جديد' },
-  { to: '/examens-master-maroc', label: 'مباريات الماستر', badge: 'هام' },
+  { to: '/resumes-cours', label: 'ملخصات الدروس', badge: 'جديد' },
+  { to: '/examens-corriges', label: 'الامتحانات المصححة' },
+  { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف', badge: 'هام' },
+  { to: '/examens-master-maroc', label: 'مباريات الماستر' },
   { to: '/examens', label: 'بنك الامتحانات' },
-  { to: '/universites', label: 'الجامعات الـ 12' },
-  { to: '/etablissements', label: 'الكليات والمؤسسات' },
-  { to: '/subjects', label: 'المواد' },
-  { to: '/gestion-examens', label: 'التدقيق والجودة' },
+  { to: '/universites', label: 'الجامعات' },
 ];
 
 const SEMESTERS = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
@@ -38,9 +41,19 @@ export default function Navbar({ onOpenMobileSearch }: NavbarProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showDropdown, setShowDropdown] = useState(false);
+  const [bookmarkCount, setBookmarkCount] = useState(0);
+  const [contributionOpen, setContributionOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
   const searchContainerRef = useRef<HTMLDivElement>(null);
+
+  // Sync bookmark count
+  useEffect(() => {
+    setBookmarkCount(BookmarkService.count());
+    const handleUpdate = () => setBookmarkCount(BookmarkService.count());
+    window.addEventListener('exammaroc_bookmarks_updated', handleUpdate);
+    return () => window.removeEventListener('exammaroc_bookmarks_updated', handleUpdate);
+  }, []);
 
   // Close menus on route change
   useEffect(() => {
@@ -197,6 +210,31 @@ export default function Navbar({ onOpenMobileSearch }: NavbarProps) {
 
           {/* Quick Action Icons & Mobile Controls */}
           <div className="flex items-center gap-1 sm:gap-2">
+            {/* Bookmarked / Saved Exams Button */}
+            <Link
+              to="/favoris"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/70 px-2.5 py-1.5 text-xs font-bold text-amber-800 hover:bg-amber-100 transition-colors shadow-2xs"
+              title="الامتحانات المحفوظة (المفضلة)"
+            >
+              <Star className="h-4 w-4 text-amber-500 fill-amber-400" />
+              <span className="hidden sm:inline">المفضلة</span>
+              {bookmarkCount > 0 && (
+                <span className="flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-amber-500 text-[10px] text-white font-black">
+                  {bookmarkCount}
+                </span>
+              )}
+            </Link>
+
+            {/* Student Contribution Button */}
+            <button
+              onClick={() => setContributionOpen(true)}
+              className="hidden lg:inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/70 px-2.5 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 transition-colors shadow-2xs cursor-pointer"
+              title="شارك بنموذج امتحان كليتك"
+            >
+              <UploadCloud className="h-4 w-4 text-blue-600" />
+              <span>ساهم بنموذج</span>
+            </button>
+
             {/* WhatsApp direct contact icon (always accessible) */}
             <a
               href="https://wa.me/212626551379"
@@ -301,6 +339,40 @@ export default function Navbar({ onOpenMobileSearch }: NavbarProps) {
               </div>
             </div>
 
+            {/* Mobile Saved Exams & Contribution */}
+            <div className="pt-3 border-t border-slate-100 flex flex-col gap-2">
+              <Link
+                to="/favoris"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900 hover:bg-amber-100 transition-colors"
+              >
+                <div className="flex items-center gap-2">
+                  <Star className="h-4 w-4 text-amber-500 fill-amber-400" />
+                  <span>الامتحانات المحفوظة (المفضلة)</span>
+                </div>
+                {bookmarkCount > 0 && (
+                  <span className="flex h-5 min-w-5 px-1.5 items-center justify-center rounded-full bg-amber-500 text-[10px] text-white font-black">
+                    {bookmarkCount}
+                  </span>
+                )}
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setContributionOpen(true);
+                }}
+                className="flex items-center justify-between p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-bold text-blue-900 hover:bg-blue-100 transition-colors cursor-pointer text-right w-full"
+              >
+                <div className="flex items-center gap-2">
+                  <UploadCloud className="h-4 w-4 text-blue-600" />
+                  <span>ساهم بنموذج امتحان كليتك</span>
+                </div>
+                <span className="text-[10px] text-blue-600 font-semibold">واتساب</span>
+              </button>
+            </div>
+
             {/* Direct WhatsApp Box in mobile menu */}
             <div className="pt-3 border-t border-slate-100">
               <a
@@ -319,6 +391,12 @@ export default function Navbar({ onOpenMobileSearch }: NavbarProps) {
           </div>
         )}
       </div>
+
+      {/* Student Contribution Modal */}
+      <StudentContributionModal
+        isOpen={contributionOpen}
+        onClose={() => setContributionOpen(false)}
+      />
     </header>
   );
 }

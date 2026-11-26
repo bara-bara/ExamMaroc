@@ -15,7 +15,9 @@ export interface SEOProps {
   description: string;
   canonical?: string;
   image?: string;
+  imageAlt?: string;
   type?: 'website' | 'article' | 'book';
+  noindex?: boolean;
   keywords?: string[];
   breadcrumbs?: BreadcrumbItem[];
   faqs?: FAQItem[];
@@ -27,7 +29,9 @@ export default function SEO({
   description,
   canonical,
   image = 'https://www.exammaroc.online/favicon.png',
+  imageAlt,
   type = 'website',
+  noindex = false,
   keywords,
   breadcrumbs,
   faqs,
@@ -51,7 +55,16 @@ export default function SEO({
       el.setAttribute('content', content);
     };
 
-    // 3. Set standard SEO and OpenGraph tags
+    // 3. Robots meta tag (explicitly toggle index vs noindex across SPA route transitions)
+    setMeta(
+      'name',
+      'robots',
+      noindex
+        ? 'noindex, follow'
+        : 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1'
+    );
+
+    // 4. Set standard SEO and OpenGraph tags
     setMeta('name', 'description', description);
     if (keywords && keywords.length > 0) {
       setMeta('name', 'keywords', keywords.join(', '));
@@ -62,21 +75,30 @@ export default function SEO({
     setMeta('property', 'og:type', type);
     setMeta('property', 'og:site_name', 'ExamMaroc');
     setMeta('property', 'og:locale', 'ar_MA');
-    if (image) setMeta('property', 'og:image', image);
+    setMeta('property', 'og:locale:alternate', 'fr_MA');
+    if (image) {
+      setMeta('property', 'og:image', image);
+      setMeta('property', 'og:image:alt', imageAlt || title);
+    }
 
-    const rawUrl = canonical || (typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/');
+    const rawUrl =
+      canonical ||
+      (typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/');
     const fullCanonical = rawUrl.startsWith('http')
       ? rawUrl.replace(/https?:\/\/[^/]+/, 'https://www.exammaroc.online')
-      : `https://www.exammaroc.online${rawUrl}`;
+      : `https://www.exammaroc.online${rawUrl.startsWith('/') ? '' : '/'}${rawUrl}`;
     setMeta('property', 'og:url', fullCanonical);
 
-    // 4. Twitter tags
+    // 5. Twitter tags
     setMeta('name', 'twitter:card', 'summary_large_image');
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
-    if (image) setMeta('name', 'twitter:image', image);
+    if (image) {
+      setMeta('name', 'twitter:image', image);
+      setMeta('name', 'twitter:image:alt', imageAlt || title);
+    }
 
-    // 5. Canonical Link
+    // 6. Canonical Link
     let linkCanonical = document.querySelector('link[rel="canonical"]');
     if (!linkCanonical) {
       linkCanonical = document.createElement('link');
@@ -85,22 +107,19 @@ export default function SEO({
     }
     linkCanonical.setAttribute('href', fullCanonical);
 
-    // 6. Assemble JSON-LD schemas
-    const schemas: object[] = [];
+    // 7. Assemble JSON-LD schemas (clean @graph without nested duplicate @context)
+    const rawSchemas: Record<string, any>[] = [];
 
-    // Custom or page-specific jsonLd
     if (jsonLd) {
       if (Array.isArray(jsonLd)) {
-        schemas.push(...jsonLd);
+        rawSchemas.push(...(jsonLd as Record<string, any>[]));
       } else {
-        schemas.push(jsonLd);
+        rawSchemas.push(jsonLd as Record<string, any>);
       }
     }
 
-    // Add BreadcrumbList schema if breadcrumbs are present
     if (breadcrumbs && breadcrumbs.length > 0) {
-      schemas.push({
-        '@context': 'https://schema.org',
+      rawSchemas.push({
         '@type': 'BreadcrumbList',
         itemListElement: breadcrumbs.map((b, idx) => ({
           '@type': 'ListItem',
@@ -113,10 +132,8 @@ export default function SEO({
       });
     }
 
-    // Add FAQPage schema if FAQs are provided
     if (faqs && faqs.length > 0) {
-      schemas.push({
-        '@context': 'https://schema.org',
+      rawSchemas.push({
         '@type': 'FAQPage',
         mainEntity: faqs.map((faq) => ({
           '@type': 'Question',
@@ -133,11 +150,24 @@ export default function SEO({
     const oldScript = document.getElementById('page-jsonld');
     if (oldScript) oldScript.remove();
 
-    if (schemas.length > 0) {
+    if (rawSchemas.length > 0) {
       const scriptTag = document.createElement('script');
       scriptTag.id = 'page-jsonld';
       scriptTag.type = 'application/ld+json';
-      scriptTag.textContent = JSON.stringify(schemas.length === 1 ? schemas[0] : { '@context': 'https://schema.org', '@graph': schemas });
+
+      if (rawSchemas.length === 1) {
+        const single = { '@context': 'https://schema.org', ...rawSchemas[0] };
+        scriptTag.textContent = JSON.stringify(single);
+      } else {
+        const graphItems = rawSchemas.map((item) => {
+          const { '@context': _ctx, ...rest } = item;
+          return rest;
+        });
+        scriptTag.textContent = JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': graphItems,
+        });
+      }
       document.head.appendChild(scriptTag);
     }
 
@@ -145,7 +175,7 @@ export default function SEO({
       const el = document.getElementById('page-jsonld');
       if (el) el.remove();
     };
-  }, [title, description, canonical, image, type, keywords, breadcrumbs, faqs, jsonLd]);
+  }, [title, description, canonical, image, imageAlt, type, noindex, keywords, breadcrumbs, faqs, jsonLd]);
 
   return null;
 }

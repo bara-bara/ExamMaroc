@@ -89,11 +89,14 @@ export default function ProgramDetailPage() {
   return (
     <>
       <SEO
-        title={`امتحانات ${cleanProg} (${program.name_fr}) - ${university.name_ar} [مع التصحيح PDF] | ExamMaroc`}
+        title={`امتحانات ${cleanProg} - ${university.name_ar} | ExamMaroc`}
         description={
-          `نماذج امتحانات ${cleanProg} (${program.name_fr}) ${uniPhrase} للفصول S1 إلى S6. تحميل مباشر بصيغة PDF مجاناً مع عناصر الإجابة والتصحيح الرسمي للدورة العادية والاستدراكية.`
+          exams.length > 0
+            ? `تصفح وحمّل ${exams.length} نموذج امتحان مفحوص لشعبة ${cleanProg} (${program.name_fr}) ${uniPhrase} للفصول S1-S6 مجاناً.`
+            : `دليل شعبة ${cleanProg} (${program.name_fr}) ${uniPhrase} للفصول S1 إلى S6.`
         }
         canonical={`https://www.exammaroc.online/universites/${university.slug}/${program.slug}`}
+        noindex={exams.length === 0}
         breadcrumbs={[
           { name: 'الرئيسية', url: '/' },
           { name: 'الجامعات', url: '/universites' },
@@ -102,7 +105,6 @@ export default function ProgramDetailPage() {
         ]}
         faqs={programFaqs}
         jsonLd={{
-          '@context': 'https://schema.org',
           '@type': 'EducationalOccupationalProgram',
           name: cleanProg,
           alternateName: program.name_fr,

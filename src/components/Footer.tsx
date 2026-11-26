@@ -4,6 +4,9 @@ import { GraduationCap, Mail, ShieldCheck, Heart, CheckCircle2 } from 'lucide-re
 
 const QUICK_LINKS = [
   { to: '/', label: 'الرئيسية' },
+  { to: '/resumes-cours', label: 'ملخصات الدروس الجامعية' },
+  { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف (محاماة، تعليم، قضاء)' },
+  { to: '/favoris', label: 'الامتحانات المحفوظة (المفضلة)' },
   { to: '/studocu-maroc', label: 'بديل Studocu المجاني 100%' },
   { to: '/examens-corriges', label: 'الامتحانات المصححة' },
   { to: '/examens-master-maroc', label: 'مباريات الماستر بالمغرب' },

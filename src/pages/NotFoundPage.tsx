@@ -10,6 +10,7 @@ export default function NotFoundPage() {
         title="الصفحة غير موجودة (404) - ExamMaroc"
         description="الصفحة أو نموذج الامتحان الذي تبحث عنه غير موجود."
         canonical="https://www.exammaroc.online/404"
+        noindex={true}
       />
 
       <div className="container-academic py-20 text-center">

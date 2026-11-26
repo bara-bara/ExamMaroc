@@ -79,7 +79,7 @@ export default function StudocuAlternativePage() {
     <>
       <SEO
         title="بديل Studocu المغربي المجاني 100% | امتحانات جامعية وحلول PDF بدون اشتراك"
-        description="البديل المغربي الأول لمنصة Studocu: تصفح ونزّل آلاف نماذج امتحانات كليات المغرب (FSJES, FST, FLSH) مع التصحيح المعتمد بصيغة PDF مجاناً دون دفع أو رفع وثائق."
+        description={`البديل المغربي الأول لمنصة Studocu: تصفح ونزّل ${allExams.length} نموذج امتحان مفحوص 100% من كليات المغرب (FSJES, FLSH) مع التصحيح مجاناً دون دفع أو رفع وثائق.`}
         keywords={['studocu maroc', 'بديل studocu', 'examens corriges fsjes studocu gratuit', 'تحميل امتحانات بدون اشتراك', 'امتحانات كليات الحقوق والاقتصاد المغرب']}
         canonical="https://www.exammaroc.online/studocu-maroc"
       />
@@ -98,7 +98,7 @@ export default function StudocuAlternativePage() {
             </h1>
 
             <p className="text-slate-300 text-xs sm:text-base leading-relaxed">
-              منصة <strong>ExamMaroc</strong> توفر لطلبة الجامعات المغربية أكثر من <strong>720 نموذج امتحان رسمي</strong> مع عناصر الإجابة والحلول المعتمدة بصيغة PDF نقية ومباشرة — <span className="text-emerald-400 font-bold">مجاناً 100% مدى الحياة</span> دون إجبارية رفع مستندات أو اشتراكات شهرية.
+              منصة <strong>ExamMaroc</strong> توفر لطلبة الجامعات المغربية <strong>{allExams.length} نموذج امتحان موثق</strong> بروابط شغالة 100% بصيغ PDF وJPG ومجلدات Drive — <span className="text-emerald-400 font-bold">مجاناً 100% مدى الحياة</span> دون إجبارية رفع مستندات أو اشتراكات شهرية.
             </p>
 
             {/* Quick Stats Banner */}
@@ -108,8 +108,8 @@ export default function StudocuAlternativePage() {
                 <span className="text-[11px] text-slate-300">مجاني بالكامل</span>
               </div>
               <div className="rounded-xl bg-white/5 border border-white/10 p-2.5">
-                <span className="block text-xl sm:text-2xl font-black text-blue-400">+720</span>
-                <span className="text-[11px] text-slate-300">نمتحان موثق</span>
+                <span className="block text-xl sm:text-2xl font-black text-blue-400">{allExams.length}</span>
+                <span className="text-[11px] text-slate-300">امتحان موثق</span>
               </div>
               <div className="rounded-xl bg-white/5 border border-white/10 p-2.5">
                 <span className="block text-xl sm:text-2xl font-black text-indigo-400">0 وثيقة</span>

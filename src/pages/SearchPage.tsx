@@ -38,11 +38,12 @@ export default function SearchPage() {
       <SEO
         title={
           query
-            ? `امتحانات "${query}" مع التصحيح [PDF مجاناً] | ExamMaroc`
-            : 'محرك البحث في امتحانات الجامعات المغربية [PDF مع التصحيح] | ExamMaroc'
+            ? `نتائج البحث: "${query}" | ExamMaroc`
+            : 'محرك البحث في امتحانات الجامعات المغربية | ExamMaroc'
         }
-        description={`نتائج البحث وتحميل نماذج امتحانات ${query || 'الجامعات المغربية'} السابقة بصيغة PDF مع عناصر الإجابة والحلول المعتمدة مجاناً.`}
-        canonical={`https://www.exammaroc.online/search?q=${encodeURIComponent(query)}`}
+        description={`نتائج البحث عن نماذج امتحانات ${query || 'الجامعات المغربية'} المصنفة حسب المادة والجامعة والفصل الدراسي.`}
+        canonical="https://www.exammaroc.online/search"
+        noindex={true}
         breadcrumbs={[
           { name: 'الرئيسية', url: '/' },
           { name: 'البحث', url: '/search' },

@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
+Disallow: /gestion-examens
 
 Sitemap: https://www.exammaroc.online/sitemap.xml

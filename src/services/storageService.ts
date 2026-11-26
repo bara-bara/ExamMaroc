@@ -16,7 +16,7 @@ const STORAGE_KEYS = {
   FACULTIES: 'exammaroc_faculties_v6',
   PROGRAMS: 'exammaroc_programs_v6',
   SUBJECTS: 'exammaroc_subjects_v6',
-  EXAMS: 'exammaroc_exams_v7',
+  EXAMS: 'exammaroc_exams_v8',
   REPORTS: 'exammaroc_reports_v3',
 };
 

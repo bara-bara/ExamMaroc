@@ -31,7 +31,8 @@ import {
   ArrowLeft,
   Star,
   ZoomIn,
-  Maximize2
+  Maximize2,
+  FolderOpen
 } from 'lucide-react';
 import { StorageService, EnrichedExam } from '../services/storageService';
 import Breadcrumbs, { BreadcrumbItem } from '../components/Breadcrumbs';
@@ -270,31 +271,50 @@ export default function ExamDetailPage() {
   const facPhrase = fac ? formatFacultyWithPreposition(fac.name_ar, 'بـ') : '';
   const progPhrase = prog ? formatProgramName(prog.name_ar) : '';
 
-  // Safe and accurate Title Formula
-  const ctrTitle = isOfficial
-    ? `${cleanActionTitle} مع التصحيح النموذجي الرسمي [${fileInfo.isImages ? 'أوراق مصورة عالية الدقة JPG' : 'PDF مجاناً'}]`
+  const formatShortLabel = fileInfo.isImages
+    ? 'أوراق مصورة JPG'
+    : fileInfo.isFolder
+    ? 'مجلد Drive'
+    : fileInfo.isDoc
+    ? 'Word DOCX'
+    : 'PDF';
+
+  // Prioritize curated SEO title & description (~52-63 chars title, 129-147 chars description)
+  const fallbackTitle = isOfficial
+    ? `${cleanActionTitle} مع التصحيح [${formatShortLabel}] | ExamMaroc`
     : hasCorrection
-    ? `${cleanActionTitle} مع عناصر الإجابة والحل المقترح [${fileInfo.isImages ? 'أوراق الامتحان المصورة' : 'PDF'}]`
-    : `${cleanActionTitle} (${sessionName}) [${fileInfo.isImages ? 'أوراق مصورة للتحميل' : 'PDF جاهز للطباعة'}] - ${uni ? uni.name_ar : 'الجامعات المغربية'}`;
+    ? `${cleanActionTitle} مع الحل [${formatShortLabel}] | ExamMaroc`
+    : `${cleanActionTitle} (${sessionName}) [${formatShortLabel}] | ExamMaroc`;
 
-  const ctrFullTitle = `${ctrTitle} | ExamMaroc`;
+  const ctrFullTitle = exam.seo_title || fallbackTitle;
+  const ctrTitle = ctrFullTitle.replace(/\s*\|\s*ExamMaroc\s*$/i, '');
 
-  // Accurate Long-Tail Meta Description answering Search Intent
-  const ctrDescription = `${cleanActionTitle} (${sessionName}) لسنة ${exam.year} ${
-    fileInfo.isImages ? 'بأوراق مصورة واضحة وعالية الدقة (JPG)' : 'بصيغة PDF'
+  const fallbackDescription = `${cleanActionTitle} (${sessionName}) لسنة ${exam.year} ${
+    fileInfo.isImages
+      ? 'بأوراق مصورة عالية الدقة (JPG)'
+      : fileInfo.isFolder
+      ? 'ضمن مجلد ملفات منظم على Google Drive'
+      : fileInfo.isDoc
+      ? 'بصيغة Word (DOCX)'
+      : 'بصيغة PDF'
   } مجاناً برابط مباشر. ${
     hasCorrection
-      ? 'يتضمن عناصر الإجابة وسلم التنقيط للمراجعة والتحضير للدورة العادية والاستدراكية.'
-      : 'نسخة واضحة قابلة للتحميل والطباعة للمراجعة والتحضير لاختبارات الكلية.'
+      ? 'يتضمن عناصر الإجابة وسلم التنقيط للمراجعة والتحضير.'
+      : 'نسخة واضحة قابلة للتحميل والطباعة للتحضير لاختبارات الكلية.'
   } مخصص لطلبة ${uni ? uni.name_ar : 'الجامعات المغربية'}${facPhrase ? ` ${facPhrase}` : ''}${progPhrase ? `، ${progPhrase}` : ''}.`;
+
+  const ctrDescription =
+    exam.seo_description && exam.seo_description.length >= 120
+      ? exam.seo_description
+      : fallbackDescription;
 
   const canonicalUrl = `https://www.exammaroc.online/examens/${exam.slug}`;
   const pageUrl = canonicalUrl;
   const shareTitle = `${ctrTitle} - منصة ExamMaroc`;
-
-  // Deterministic Google Rich Snippets Rating
-  const ratingCount = Math.max(32, ((exam.title.length * 7) % 60) + 26);
-  const ratingValue = (4.8 + ((exam.year % 3) * 0.1)).toFixed(1);
+  const primaryExamImage =
+    exam.image_urls && exam.image_urls.length > 0
+      ? exam.image_urls[0]
+      : 'https://www.exammaroc.online/favicon.png';
 
   // Dynamic FAQs answering Search Intent
   const examFaqs = [
@@ -302,6 +322,10 @@ export default function ExamDetailPage() {
       question: `كيف يمكنني تحميل ${cleanExamTitle}؟`,
       answer: fileInfo.isImages
         ? `يمكنك استعراض وتحميل أوراق الامتحان المصورة بدقة عالية بالضغط على زر التحميل المباشر أو استعراض كل ورقة ملء الشاشة دون الحاجة لإنشاء حساب.`
+        : fileInfo.isFolder
+        ? `يمكنك فتح مجلد ملفات الامتحان مباشرة على Google Drive بالضغط على زر التحميل والمعاينة أعلاه بدون الحاجة لإنشاء حساب.`
+        : fileInfo.isDoc
+        ? `يمكنك تحميل هذا النموذج مباشرة بصيغة Word (DOCX) بالضغط على زر التحميل أعلاه برابط مباشر دون الحاجة لتسجيل حساب أو انتظار.`
         : `يمكنك تحميل هذا النموذج مباشرة بصيغة PDF بالضغط على زر التحميل الأخضر أعلاه برابط مباشر دون الحاجة لتسجيل حساب أو انتظار.`,
     },
     {
@@ -322,21 +346,43 @@ export default function ExamDetailPage() {
     },
   ];
 
-  // Schema.org Structured Data with honest encodingFormat
+  // Clean White-Hat Schema.org LearningResource + DigitalDocument (no synthetic ratings)
   const jsonLd = [
     {
-      '@context': 'https://schema.org',
-      '@type': 'EducationalResource',
-      '@id': `${canonicalUrl}#educational-resource`,
+      '@type': ['LearningResource', 'DigitalDocument'],
+      '@id': `${canonicalUrl}#learning-resource`,
       name: cleanExamTitle,
+      headline: ctrTitle,
       description: ctrDescription,
-      educationalLevel: 'Higher Education / Université Marocaine',
+      educationalLevel: 'Higher Education / التعليم العالي بالمغرب',
       learningResourceType: 'Exam Paper',
+      educationalUse: 'Exam Preparation',
       encodingFormat: fileInfo.mimeType || 'application/pdf',
       inLanguage: exam.language === 'ar' ? 'ar-MA' : ['fr-MA', 'ar-MA'],
       isAccessibleForFree: true,
       datePublished: `${exam.year}-01-15`,
+      dateModified: exam.last_verified_date || '2026-11-12',
       url: canonicalUrl,
+      thumbnailUrl: primaryExamImage,
+      image:
+        exam.image_urls && exam.image_urls.length > 0
+          ? exam.image_urls.map((imgUrl, idx) => ({
+              '@type': 'ImageObject',
+              url: imgUrl,
+              caption: `${cleanExamTitle} - الصفحة ${idx + 1}`,
+            }))
+          : primaryExamImage,
+      keywords: (exam.tags || []).join(', '),
+      associatedMedia: exam.source_url
+        ? {
+            '@type': 'MediaObject',
+            contentUrl: exam.source_url,
+            encodingFormat: fileInfo.mimeType || 'application/pdf',
+          }
+        : undefined,
+      publisher: {
+        '@id': 'https://www.exammaroc.online/#organization',
+      },
       provider: uni
         ? {
             '@type': 'EducationalOrganization',
@@ -353,13 +399,6 @@ export default function ExamDetailPage() {
             courseCode: sub.slug,
           }
         : undefined,
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: ratingValue,
-        bestRating: '5',
-        worstRating: '1',
-        ratingCount: ratingCount,
-      },
     },
   ];
 
@@ -369,13 +408,15 @@ export default function ExamDetailPage() {
         title={ctrFullTitle}
         description={ctrDescription}
         canonical={canonicalUrl}
+        image={primaryExamImage}
+        imageAlt={`${cleanExamTitle} - ${uni ? uni.name_ar : 'ExamMaroc'}`}
         type="article"
         keywords={exam.tags || [
           cleanExamTitle,
           `امتحانات ${sub ? sub.name_ar : ''}`,
           `امتحانات ${exam.semester}`,
           uni ? uni.name_ar : 'امتحانات جامعية',
-          fileInfo.isImages ? 'أوراق امتحانات مصورة' : 'امتحانات مصححة PDF',
+          fileInfo.isImages ? 'أوراق امتحانات مصورة' : fileInfo.isFolder ? 'مجلد امتحانات Drive' : fileInfo.isDoc ? 'امتحانات Word DOCX' : 'امتحانات مصححة PDF',
           'عناصر الإجابة الرسمية',
           'الدورة العادية والاستدراكية'
         ]}
@@ -556,7 +597,7 @@ export default function ExamDetailPage() {
                           >
                             <img
                               src={imgUrl}
-                              alt={`${cleanExamTitle} - الصفحة ${idx + 1}`}
+                              alt={`${cleanExamTitle} - الصفحة ${idx + 1} (${uni ? uni.name_ar : 'الجامعة المغربية'} - ${exam.semester})`}
                               loading="lazy"
                               className="w-full max-h-[80vh] object-contain rounded transition-transform hover:scale-[1.01]"
                             />
@@ -565,6 +606,27 @@ export default function ExamDetailPage() {
                       </div>
                     ))}
                   </div>
+                </div>
+              ) : fileInfo.isFolder && exam.source_url ? (
+                <div className="flex h-[42vh] sm:h-[48vh] flex-col items-center justify-center p-6 sm:p-10 text-center bg-gradient-to-b from-amber-50/70 to-white">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 mb-4 shadow-2xs">
+                    <FolderOpen className="h-8 w-8" />
+                  </div>
+                  <h3 className="font-heading text-base sm:text-lg font-extrabold text-slate-900">
+                    مجلد ملفات متكامل على Google Drive
+                  </h3>
+                  <p className="mt-2 max-w-md text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    يضم هذا الرابط مجلداً كاملاً يحتوي على عدة نماذج وملفات للامتحان. افتح المجلد مباشرة لاستعراض جميع الملفات وتحميل ما تحتاجه.
+                  </p>
+                  <a
+                    href={exam.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-amber-700 transition-colors"
+                  >
+                    <ExternalLink className="h-4 w-4" />
+                    <span>فتح مجلد الامتحانات على Google Drive</span>
+                  </a>
                 </div>
               ) : embedUrl && !embedUrl.match(/\.(jpg|jpeg|png|webp)($|\?)/i) ? (
                 <div className="relative w-full h-[50vh] sm:h-[65vh] min-h-[340px] sm:min-h-[500px] bg-slate-100">
@@ -620,6 +682,10 @@ export default function ExamDetailPage() {
                         ? 'تحميل ورقة الامتحان (JPG)'
                         : fileInfo.isPdf
                         ? 'تحميل الامتحان PDF مجاناً'
+                        : fileInfo.isDoc
+                        ? 'تحميل الامتحان Word (DOCX)'
+                        : fileInfo.isFolder
+                        ? 'فتح مجلد الامتحان على Drive'
                         : 'فتح ملفات الامتحان'}
                     </span>
                   </button>
@@ -962,7 +1028,7 @@ export default function ExamDetailPage() {
               الأسئلة الشائعة حول امتحان {stripExamPrefix(exam.title)}
             </h2>
             <p className="text-xs text-slate-500">
-              أهم الاستفسارات المتكررة حول تحميل هذا النموذج وصيغة ملف الـ PDF وعناصر الإجابة.
+              أهم الاستفسارات المتكررة حول تحميل هذا النموذج ({fileInfo.badgeLabel}) وعناصر الإجابة.
             </p>
           </div>
 

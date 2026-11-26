@@ -76,34 +76,57 @@ export default function CorrectedExamsPage() {
     window.scrollTo({ top: 300, behavior: 'smooth' });
   };
 
+  const correctedCollectionSchema = {
+    '@type': 'CollectionPage',
+    name: 'نماذج الامتحانات الجامعية المصححة بالمغرب',
+    description: `أرشيف يضم ${allCorrectedExams.length} نموذج امتحان جامعي مرفق بالتصحيح الرسمي أو الحل المقترح.`,
+    url: 'https://www.exammaroc.online/examens-corriges',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: allCorrectedExams.length,
+      itemListElement: paginatedExams.slice(0, 18).map((ex, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: ex.title,
+        url: `https://www.exammaroc.online/examens/${ex.slug}`,
+      })),
+    },
+  };
+
   return (
     <>
       <SEO
-        title="امتحانات الجامعات المغربية المصححة 2026 مع عناصر الإجابة الرسمية [PDF مجاناً] | ExamMaroc"
-        description="بنك نماذج امتحانات الجامعات المغربية المصححة (S1 إلى S6) بصيغة PDF. حلول نموذجية وعناصر الإجابة الرسمية لكليات الحقوق والاقتصاد والعلوم والآداب بالمغرب للدورة العادية والاستدراكية."
+        title="امتحانات الجامعات المغربية المصححة مع عناصر الإجابة | ExamMaroc"
+        description={`بنك يضم ${allCorrectedExams.length} نموذج امتحان جامعي مصحح بالمغرب (PDF وأوراق مصورة) مع عناصر الإجابة والحلول لطلبة القانون والآداب والعلوم مجاناً.`}
         canonical="https://www.exammaroc.online/examens-corriges"
         keywords={[
           'امتحانات جامعية مصححة بالمغرب',
           'examens corriges universite maroc',
           'حلول امتحانات FSJES',
-          'تصحيح امتحانات القانون والعلوم',
+          'تصحيح امتحانات القانون والآداب',
           'عناصر الإجابة امتحانات الجامعات',
-          'امتحانات S1 S2 S3 S4 S5 S6 مصححة',
+          'امتحانات S1 S2 S3 S4 مصححة',
           'examens avec correction PDF Maroc',
           'امتحانات الدورة العادية والاستدراكية مع التصحيح'
         ]}
+        breadcrumbs={[
+          { name: 'الرئيسية', url: '/' },
+          { name: 'الامتحانات', url: '/examens' },
+          { name: 'الامتحانات المصححة', url: '/examens-corriges' },
+        ]}
+        jsonLd={correctedCollectionSchema}
         faqs={[
           {
             question: 'ما الفرق بين التصحيح الرسمي والحل المقترح في المنصة؟',
             answer: 'التصحيح الرسمي هو سلم التنقيط وعناصر الإجابة المعتمدة مباشرة من أستاذ المادة أو الكلية، بينما الحل المقترح هو حل نموذجي مفصل ومراجع يوضح خطوات الإجابة النموذجية بالتفصيل.',
           },
           {
-            question: 'هل يمكن تحميل الامتحانات المصححة بصيغة PDF مباشرة؟',
-            answer: 'نعم، كل نموذج مصحح يتوفر على زر تحميل PDF مباشر مجاناً بنقرة واحدة، بالإضافة إلى إمكانية المعاينة الفورية والطباعة.',
+            question: 'هل يمكن تحميل الامتحانات المصححة مباشرة؟',
+            answer: 'نعم، كل نموذج مصحح يتوفر على رابط مباشر للتحميل أو المعاينة مجاناً بنقرة واحدة بدون تسجيل أو انتظار.',
           },
           {
             question: 'هل تشمل الامتحانات المصححة الدورة العادية والاستدراكية؟',
-            answer: 'نعم، نوفر امتحانات مصححة للدورة العادية ودورة الاستدراك لجميع الفصول من S1 إلى S6 في القانون والاقتصاد والعلوم والآداب.',
+            answer: 'نعم، نوفر امتحانات مصححة للدورة العادية ودورة الاستدراك في القانون والاقتصاد والعلوم والآداب.',
           },
         ]}
       />

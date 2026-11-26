@@ -105,7 +105,7 @@ export function formatProgramName(programName: string = ''): string {
   return `شعبة ${trimmed}`;
 }
 
-export type DetectedFileType = 'pdf' | 'images' | 'folder' | 'none';
+export type DetectedFileType = 'pdf' | 'images' | 'folder' | 'doc' | 'none';
 
 export interface FileTypeInfo {
   type: DetectedFileType;
@@ -113,13 +113,15 @@ export interface FileTypeInfo {
   badgeLabel: string;
   isPdf: boolean;
   isImages: boolean;
+  isDoc: boolean;
+  isFolder: boolean;
   isAvailable: boolean;
   displayFileName: string;
   mimeType: string;
 }
 
 /**
- * Accurately detects whether an exam points to a PDF, an image set (JPG/PNG), a Google Drive folder, or none
+ * Accurately detects whether an exam points to a PDF, an image set (JPG/PNG), a Word document, a Google Drive folder, or none
  */
 export function detectExamFileType(exam: {
   source_url?: string | null;
@@ -129,9 +131,14 @@ export function detectExamFileType(exam: {
   slug?: string;
 }): FileTypeInfo {
   const sourceUrl = (exam.source_url || exam.file_uri || '').trim();
+  const fileName = (exam.file_name || '').trim();
   const hasImages = Array.isArray(exam.image_urls) && exam.image_urls.length > 0;
-  const isImageFile = /\.(jpe?g|png|webp)($|\?)/i.test(sourceUrl) || sourceUrl.includes('blogger.googleusercontent.com');
+  const isImageFile =
+    /\.(jpe?g|png|webp)($|\?)/i.test(sourceUrl) ||
+    /\.(jpe?g|png|webp)$/i.test(fileName) ||
+    sourceUrl.includes('blogger.googleusercontent.com');
   const isDriveFolder = sourceUrl.includes('/folders/');
+  const isWordDoc = /\.(docx?|odt|rtf)($|\?)/i.test(sourceUrl) || /\.(docx?|odt|rtf)$/i.test(fileName);
 
   if (!sourceUrl && !hasImages) {
     return {
@@ -140,6 +147,8 @@ export function detectExamFileType(exam: {
       badgeLabel: 'غير متوفر',
       isPdf: false,
       isImages: false,
+      isDoc: false,
+      isFolder: false,
       isAvailable: false,
       displayFileName: 'غير متوفر',
       mimeType: '',
@@ -148,15 +157,18 @@ export function detectExamFileType(exam: {
 
   if (hasImages || isImageFile) {
     const pageCount = hasImages ? exam.image_urls!.length : 1;
-    const baseName = (exam.file_name || `${exam.slug || 'exam'}`).replace(/\.pdf$/i, '');
+    const baseName = (fileName || `${exam.slug || 'exam'}`).replace(/\.(pdf|jpe?g|png|webp)$/i, '');
+    const ext = fileName.match(/\.(jpe?g|png|webp)$/i)?.[0]?.toLowerCase() || '.jpg';
     return {
       type: 'images',
       label: `أوراق مصورة عالية الدقة (JPG - ${pageCount} ${pageCount === 1 ? 'صفحة' : 'صفحات'})`,
       badgeLabel: 'أوراق مصورة (JPG)',
       isPdf: false,
       isImages: true,
+      isDoc: false,
+      isFolder: false,
       isAvailable: true,
-      displayFileName: `${baseName}.jpg`,
+      displayFileName: `${baseName}${ext}`,
       mimeType: 'image/jpeg',
     };
   }
@@ -168,16 +180,34 @@ export function detectExamFileType(exam: {
       badgeLabel: 'مجلد Drive',
       isPdf: false,
       isImages: false,
+      isDoc: false,
+      isFolder: true,
       isAvailable: true,
-      displayFileName: exam.file_name || 'ملفات الامتحان',
+      displayFileName: fileName || 'ملفات الامتحان',
       mimeType: 'application/octet-stream',
     };
   }
 
+  if (isWordDoc) {
+    const baseName = (fileName || `${exam.slug || 'exam'}`).replace(/\.[a-z0-9]+$/i, '');
+    return {
+      type: 'doc',
+      label: 'وثيقة Word (DOCX) جاهزة للتحميل',
+      badgeLabel: 'DOCX',
+      isPdf: false,
+      isImages: false,
+      isDoc: true,
+      isFolder: false,
+      isAvailable: true,
+      displayFileName: `${baseName}.docx`,
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    };
+  }
+
   // Otherwise, standard PDF link
-  const pdfName = exam.file_name?.endsWith('.pdf')
-    ? exam.file_name
-    : `${(exam.file_name || exam.slug || 'exam').replace(/\.[a-z0-9]+$/i, '')}.pdf`;
+  const pdfName = fileName.toLowerCase().endsWith('.pdf')
+    ? fileName
+    : `${(fileName || exam.slug || 'exam').replace(/\.[a-z0-9]+$/i, '')}.pdf`;
 
   return {
     type: 'pdf',
@@ -185,6 +215,8 @@ export function detectExamFileType(exam: {
     badgeLabel: 'PDF',
     isPdf: true,
     isImages: false,
+    isDoc: false,
+    isFolder: false,
     isAvailable: true,
     displayFileName: pdfName,
     mimeType: 'application/pdf',

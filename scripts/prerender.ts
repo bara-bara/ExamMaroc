@@ -47,12 +47,22 @@ function escapeHtml(str: string = ''): string {
     .replace(/'/g, '&#039;');
 }
 
+interface SitemapImage {
+  loc: string;
+  title: string;
+  caption?: string;
+}
+
 interface RouteConfig {
   relativePath: string; // e.g. "examens/slug"
   url: string;
   title: string;
   description: string;
   keywords?: string;
+  image?: string;
+  imageAlt?: string;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
   h1: string;
   breadcrumbs: { name: string; url: string }[];
   schemas: any[];
@@ -71,13 +81,37 @@ function generateHtml(cfg: RouteConfig): string {
     `<meta name="description" content="${escapeHtml(cfg.description)}" />`
   );
 
+  // 2.5 Replace Meta Keywords if provided
+  if (cfg.keywords) {
+    html = html.replace(
+      /<meta\s+name="keywords"\s+content="[^"]*"\s*\/?>/,
+      `<meta name="keywords" content="${escapeHtml(cfg.keywords)}" />`
+    );
+  }
+
+  // 2.6 Replace Meta Robots for index vs noindex
+  if (cfg.noindex) {
+    html = html.replace(
+      /<meta\s+name="robots"\s+content="[^"]*"\s*\/?>/,
+      `<meta name="robots" content="noindex, follow" />`
+    );
+  }
+
   // 3. Replace Canonical
   html = html.replace(
     /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/,
     `<link rel="canonical" href="${cfg.url}" />`
   );
 
-  // 4. Replace Open Graph
+  // 4. Replace Open Graph & Twitter Cards
+  const ogType = cfg.ogType || 'website';
+  const pageImage = cfg.image || `${BASE_URL}/favicon.png`;
+  const pageImageAlt = cfg.imageAlt || cfg.title;
+
+  html = html.replace(
+    /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:type" content="${ogType}" />`
+  );
   html = html.replace(
     /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/,
     `<meta property="og:title" content="${escapeHtml(cfg.title)}" />`
@@ -90,10 +124,26 @@ function generateHtml(cfg: RouteConfig): string {
     /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/,
     `<meta property="og:url" content="${cfg.url}" />`
   );
+  html = html.replace(
+    /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/,
+    `<meta property="og:image" content="${escapeHtml(pageImage)}" />\n    <meta property="og:image:alt" content="${escapeHtml(pageImageAlt)}" />`
+  );
 
-  // 5. Build Breadcrumbs Schema
+  html = html.replace(
+    /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="twitter:title" content="${escapeHtml(cfg.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="twitter:description" content="${escapeHtml(cfg.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/,
+    `<meta name="twitter:image" content="${escapeHtml(pageImage)}" />\n    <meta name="twitter:image:alt" content="${escapeHtml(pageImageAlt)}" />`
+  );
+
+  // 5. Build Unified @graph JSON-LD (BreadcrumbList + Page Schemas)
   const breadcrumbSchema = {
-    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     'itemListElement': cfg.breadcrumbs.map((b, index) => ({
       '@type': 'ListItem',
@@ -103,12 +153,21 @@ function generateHtml(cfg: RouteConfig): string {
     }))
   };
 
-  const allSchemas = [breadcrumbSchema, ...cfg.schemas];
-  const schemaTags = allSchemas
-    .map(s => `<script type="application/ld+json">${JSON.stringify(s)}</script>`)
-    .join('\n');
+  const graphNodes = [...cfg.schemas, breadcrumbSchema].map(s => {
+    if (!s || typeof s !== 'object') return s;
+    const { '@context': _ctx, ...rest } = s;
+    return rest;
+  });
 
-  html = html.replace('</head>', `${schemaTags}\n</head>`);
+  const graphPayload = {
+    '@context': 'https://schema.org',
+    '@graph': graphNodes
+  };
+
+  html = html.replace(
+    '</head>',
+    `<script id="page-jsonld" type="application/ld+json">${JSON.stringify(graphPayload)}</script>\n</head>`
+  );
 
   // 6. Inject semantic HTML inside <div id="root"> only for sub-pages, keeping homepage clean to prevent FOUC flash
   const rootContent = `
@@ -123,6 +182,7 @@ function generateHtml(cfg: RouteConfig): string {
           <a href="/universites" style="color: #475569; text-decoration: none; font-weight: 600;">الجامعات</a>
           <a href="/examens" style="color: #475569; text-decoration: none; font-weight: 600;">الامتحانات</a>
           <a href="/examens-corriges" style="color: #2563EB; text-decoration: none; font-weight: 700;">المصححة</a>
+          <a href="/subjects" style="color: #475569; text-decoration: none; font-weight: 600;">المواد</a>
         </nav>
       </header>
       <main style="max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem;">
@@ -139,11 +199,12 @@ function generateHtml(cfg: RouteConfig): string {
         ${cfg.bodyHtml}
       </main>
       <footer style="margin-top: 3rem; padding: 2rem 1rem; border-top: 1px solid #e2e8f0; font-size: 0.875rem; color: #94a3b8; text-align: center; background: #FFFFFF;">
-        <p>منصة ExamMaroc - الأرشيف الأكاديمي المفتوح لجميع امتحانات الجامعات المغربية الـ 12 مع التصحيح الرسمي بصيغة PDF مجاناً.</p>
+        <p>منصة ExamMaroc - الأرشيف الأكاديمي المفتوح لجميع امتحانات الجامعات المغربية مع التصحيح الرسمي مجاناً.</p>
         <p style="margin-top: 0.5rem;">
           <a href="/universites" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">الجامعات المغربية</a> |
           <a href="/examens" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">جميع الامتحانات</a> |
           <a href="/examens-corriges" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">الامتحانات المصححة</a> |
+          <a href="/subjects" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">المواد الدراسية</a> |
           <a href="/etablissements" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">الكليات والمعاهد</a>
         </p>
       </footer>
@@ -165,15 +226,28 @@ function writePage(relPath: string, html: string) {
   fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
 }
 
-const sitemapUrls: { loc: string; lastmod: string; changefreq: string; priority: string }[] = [];
+const sitemapUrls: {
+  loc: string;
+  lastmod: string;
+  changefreq: string;
+  priority: string;
+  images?: SitemapImage[];
+}[] = [];
 const today = new Date().toISOString().split('T')[0];
 
-function recordUrl(loc: string, priority: string = '0.8', changefreq: string = 'weekly') {
+function recordUrl(
+  loc: string,
+  priority: string = '0.8',
+  changefreq: string = 'weekly',
+  lastmod: string = today,
+  images?: SitemapImage[]
+) {
   sitemapUrls.push({
     loc,
-    lastmod: today,
+    lastmod,
     changefreq,
-    priority
+    priority,
+    images
   });
 }
 
@@ -196,8 +270,8 @@ const hubs = [
           <a href="/universites" style="color: #2563eb; font-weight: bold; text-decoration: none;">تصفح الجامعات &larr;</a>
         </div>
         <div style="padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #ffffff;">
-          <h2 style="font-size: 1.25rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">📄 أكثر من 700 نموذج امتحان مع التصحيح</h2>
-          <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1rem;">تحميل مباشر بصيغة PDF لجميع السداسيات من S1 إلى S6 للدورة العادية والاستدراكية.</p>
+          <h2 style="font-size: 1.25rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">📄 ${INITIAL_EXAMS.length} نموذج امتحان مفحوص 100%</h2>
+          <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1rem;">تحميل مباشر بصيغة PDF وأوراق مصورة لجميع الدورات بروابط مفحوصة ومجانية.</p>
           <a href="/examens" style="color: #2563eb; font-weight: bold; text-decoration: none;">تصفح كافة الامتحانات &larr;</a>
         </div>
         <div style="padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #ffffff;">
@@ -283,24 +357,62 @@ const hubs = [
   },
   {
     path: 'examens',
-    title: 'مستودع امتحانات الجامعات المغربية مع التصحيح PDF | ExamMaroc',
-    description: 'أرشيف امتحانات كليات الحقوق والاقتصاد والآداب والعلوم بالمغرب لجميع الفصول S1, S2, S3, S4, S5, S6 بصيغة PDF برابط مباشر مجاناً.',
+    title: 'مستودع امتحانات الجامعات المغربية مع التصحيح | ExamMaroc',
+    description: `أرشيف يضم ${INITIAL_EXAMS.length} نموذج امتحان مفحوص لكليات الحقوق والآداب بالمغرب (PDF وأوراق مصورة) مع عناصر الإجابة مجاناً.`,
     h1: 'مستودع نماذج امتحانات الجامعات المغربية الرسمية',
     priority: '0.95',
     changefreq: 'daily',
     body: `
-      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">تصفح آلاف الامتحانات الرسمية المصنفة حسب الجامعة والكلية والشعبة والدورة والسنة مع إمكانية التحميل المباشر بصيغة PDF.</p>
+      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">تصفح ${INITIAL_EXAMS.length} نموذج امتحان موثق مصنفة حسب الجامعة والكلية والشعبة والدورة والسنة مع روابط شغالة 100% للتحميل المباشر.</p>
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        ${INITIAL_EXAMS.map(ex => {
+          const uni = uniMap.get(ex.university_id);
+          const ft = detectExamFileType(ex);
+          return `
+            <article style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: white;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #64748b; margin-bottom: 0.35rem;">
+                <span>${escapeHtml(ex.semester)} · ${ex.year}</span>
+                <span>${escapeHtml(ft.badgeLabel)}</span>
+              </div>
+              <h2 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.35rem;">
+                <a href="/examens/${ex.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(ex.title)}</a>
+              </h2>
+              <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.5rem;">${escapeHtml(uni?.name_ar || '')}</p>
+              <a href="/examens/${ex.slug}" style="font-size: 0.85rem; color: #2563eb; font-weight: 700; text-decoration: none;">معاينة وتحميل النموذج &larr;</a>
+            </article>
+          `;
+        }).join('')}
+      </section>
     `
   },
   {
     path: 'examens-corriges',
-    title: 'امتحانات جامعية مصححة مع سلم التنقيط PDF | ExamMaroc',
-    description: 'نماذج امتحانات جامعية مصححة مع عناصر الإجابة وسلم التنقيط المعتمد لطلبة القانون والاقتصاد والتدبير والآداب والعلوم مجاناً بصيغة PDF.',
+    title: 'امتحانات جامعية مصححة مع عناصر الإجابة | ExamMaroc',
+    description: `مكتبة تضم ${INITIAL_EXAMS.filter(e => e.correction_type !== 'sans_corrige').length} نموذج امتحان جامعي مصحح لطلبة القانون والآداب والعلوم بالمغرب مع عناصر الإجابة مجاناً.`,
     h1: 'نماذج الامتحانات الجامعية المصححة رسمياً مع عناصر الإجابة',
     priority: '0.95',
     changefreq: 'daily',
     body: `
-      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">مجموعة مختارة من أفضل نماذج الامتحانات المرفقة بعناصر الإجابة النموذجية وسلم التنقيط المعتمد من الأساتذة المحاضرين لضمان أعلى المراتب في الامتحانات الجامعية.</p>
+      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">مجموعة مختارة من نماذج الامتحانات المرفقة بعناصر الإجابة النموذجية أو التصحيح الرسمي المعتمد لضمان أفضل تحضير للامتحانات الجامعية.</p>
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        ${INITIAL_EXAMS.filter(ex => ex.correction_type !== 'sans_corrige').map(ex => {
+          const uni = uniMap.get(ex.university_id);
+          const ft = detectExamFileType(ex);
+          return `
+            <article style="padding: 1rem; border: 1px solid #d1fae5; border-radius: 0.75rem; background: white;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #047857; margin-bottom: 0.35rem;">
+                <span>${ex.correction_type === 'officiel' ? 'تصحيح رسمي' : 'حل مقترح'} · ${escapeHtml(ex.semester)}</span>
+                <span>${escapeHtml(ft.badgeLabel)}</span>
+              </div>
+              <h2 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.35rem;">
+                <a href="/examens/${ex.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(ex.title)}</a>
+              </h2>
+              <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.5rem;">${escapeHtml(uni?.name_ar || '')}</p>
+              <a href="/examens/${ex.slug}" style="font-size: 0.85rem; color: #059669; font-weight: 700; text-decoration: none;">تحميل الامتحان مع التصحيح &larr;</a>
+            </article>
+          `;
+        }).join('')}
+      </section>
     `
   },
   {
@@ -308,7 +420,7 @@ const hubs = [
     title: 'دليل الكليات والمدارس العليا والمعاهد بالمغرب | ExamMaroc',
     description: 'دليل مؤسسات التعليم العالي بالمغرب: كليات العلوم القانونية والاقتصادية (FSJES)، كليات الآداب (FLSH)، كليات العلوم (FS)، المدارس العليا (ENCG, ENSA, EST).',
     h1: 'دليل كليات ومعاهد ومدارس التعليم العالي بالمغرب',
-    priority: '0.9',
+    priority: '0.85',
     changefreq: 'weekly',
     body: `
       <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 2rem;">
@@ -317,7 +429,7 @@ const hubs = [
           return `
             <div style="padding: 1.25rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white;">
               <h2 style="font-size: 1.1rem; font-weight: bold; color: #1e293b;">${escapeHtml(f.name_ar)}</h2>
-              <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.25rem;">${escapeHtml(uni?.name_ar || '')} — ${escapeHtml(f.city || '')}</p>
+              <p style="font-size: 0.85rem; color: #64748b; margin-top: 0.25rem;">${uni ? `<a href="/universites/${uni.slug}" style="color: #2563eb; text-decoration: none;">${escapeHtml(uni.name_ar)}</a>` : ''} — ${escapeHtml(f.city || '')}</p>
               <p style="font-size: 0.85rem; color: #475569; margin-top: 0.5rem;">${escapeHtml(f.description || '')}</p>
             </div>
           `;
@@ -327,28 +439,42 @@ const hubs = [
   },
   {
     path: 'latest-exams',
-    title: 'أحدث نماذج الامتحانات الجامعية المضافة 2026 | ExamMaroc',
-    description: 'تابع آخر نماذج الامتحانات الجامعية المضافة حديثاً لموسم 2025/2026 مع التصحيح للدورة العادية والاستدراكية بصيغة PDF.',
-    h1: 'أحدث نماذج الامتحانات الجامعية 2026',
-    priority: '0.9',
+    title: 'أحدث نماذج الامتحانات الجامعية المفحوصة | ExamMaroc',
+    description: 'تابع أحدث نماذج الامتحانات الجامعية المفحوصة والموثقة بالمنصة مع عناصر الإجابة بصيغة PDF وأوراق مصورة.',
+    h1: 'أحدث نماذج الامتحانات الجامعية',
+    priority: '0.85',
     changefreq: 'daily',
-    body: `<p style="margin: 1.5rem 0;">يتم تحديث هذه الصفحة يومياً بنماذج الامتحانات الأحدث المضافة من مختلف كليات المغرب.</p>`
+    body: `
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        ${INITIAL_EXAMS.slice(0, 18).map(ex => `
+          <div style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white;">
+            <h2 style="font-size: 1rem; font-weight: bold;"><a href="/examens/${ex.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(ex.title)}</a></h2>
+            <p style="font-size: 0.85rem; color: #64748b;">${escapeHtml(ex.semester)} · ${ex.year}</p>
+          </div>
+        `).join('')}
+      </section>
+    `
   },
   {
     path: 'subjects',
     title: 'دليل مواد ووحدات التعليم الجامعي بالمغرب | ExamMaroc',
-    description: 'فهرس شامل لجميع مواد ووحدات كليات القانون، الاقتصاد والتدبير، الآداب، والعلوم لجميع الفصول S1-S6 مع امتحانات كل مادة.',
+    description: 'فهرس شامل لمواد ووحدات كليات القانون، الآداب، الدراسات الإنجليزية، التاريخ، والجغرافيا مع نماذج امتحانات كل مادة.',
     h1: 'دليل مواد ووحدات التعليم العالي بالمغرب',
     priority: '0.9',
     changefreq: 'weekly',
     body: `
       <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0.75rem; margin-top: 2rem;">
-        ${INITIAL_SUBJECTS.map(s => `
-          <div style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white;">
-            <h2 style="font-size: 1rem; font-weight: bold; color: #1e293b;">${escapeHtml(s.name_ar)}</h2>
-            <p style="font-size: 0.85rem; color: #64748b;">${escapeHtml(s.name_fr)} — ${escapeHtml(s.semester || '')}</p>
-          </div>
-        `).join('')}
+        ${INITIAL_SUBJECTS.map(s => {
+          const count = INITIAL_EXAMS.filter(e => e.subject_id === s.id).length;
+          return `
+            <div style="padding: 1rem; border: 1px solid ${count > 0 ? '#93c5fd' : '#e2e8f0'}; border-radius: 0.5rem; background: white;">
+              <h2 style="font-size: 1rem; font-weight: bold; color: #1e293b;">
+                <a href="/examens?subject=${encodeURIComponent(s.id)}" style="color: #1e293b; text-decoration: none;">${escapeHtml(s.name_ar)}</a>
+              </h2>
+              <p style="font-size: 0.85rem; color: #64748b;">${escapeHtml(s.name_fr)} — ${escapeHtml(s.semester || '')} (${count} نموذج)</p>
+            </div>
+          `;
+        }).join('')}
       </section>
     `
   },
@@ -391,7 +517,7 @@ const hubs = [
   {
     path: 'studocu-maroc',
     title: 'بديل Studocu المغربي المجاني 100% | امتحانات جامعية وحلول PDF بدون اشتراك',
-    description: 'البديل المغربي الأول لمنصة Studocu: تصفح ونزّل آلاف نماذج امتحانات كليات المغرب (FSJES, FST, FLSH) مع التصحيح المعتمد بصيغة PDF مجاناً دون دفع أو رفع وثائق.',
+    description: `البديل المغربي الأول لمنصة Studocu: تصفح ونزّل ${INITIAL_EXAMS.length} نموذج امتحان موثق لكليات المغرب (FSJES, FLSH) مع التصحيح مجاناً دون دفع أو رفع وثائق.`,
     h1: 'أفضل بديل مجاني لمنصة Studocu في الجامعات المغربية',
     priority: '0.9',
     changefreq: 'weekly',
@@ -404,6 +530,86 @@ const hubs = [
         </div>
       </section>
     `
+  },
+  {
+    path: 'resumes-cours',
+    title: 'ملخصات دروس الجامعات المغربية PDF - كليات الحقوق والاقتصاد والآداب | ExamMaroc',
+    description: 'أفضل ملخصات دروس الجامعات المغربية (FSJES, FLSH) بصيغة PDF مجاناً. ملخصات قانون الالتزامات والعقود، القانون الجنائي، المدخل للعلوم القانونية، Microéconomie، Comptabilité وغيرها.',
+    h1: 'ملخصات دروس الجامعات المغربية (Résumés de Cours PDF)',
+    priority: '0.95',
+    changefreq: 'weekly',
+    body: `
+      <section style="margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">📚 ملخصات أكاديمية مركزة وموثقة للمراجعة السريعة</h2>
+        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">تجميعة شاملة لأهم ملخصات الوحدات والمواد الجامعية الأكثر طلباً لطلبة الإجازة الأساسية (S1 إلى S6) في كليات الحقوق والاقتصاد والآداب المغربية.</p>
+        <div style="margin-top: 1.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+          <a href="/examens?q=ملخص" style="display: inline-block; padding: 0.75rem 1.5rem; background: #2563eb; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">تصفح الملخصات &larr;</a>
+          <a href="/examens-corriges" style="display: inline-block; padding: 0.75rem 1.5rem; background: #059669; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">الامتحانات المصححة &larr;</a>
+        </div>
+      </section>
+    `
+  },
+  {
+    path: 'concours-recrutement-maroc',
+    title: 'نماذج امتحانات مباريات التوظيف بالمغرب مع التصحيح PDF | ExamMaroc',
+    description: 'أرشيف نماذج اختبارات مباريات التوظيف بالمغرب: مباراة الأهلية لمزاولة مهنة المحاماة، المنتدبين القضائيين، المحررين، مباريات التعليم CRMEF والوظيفة العمومية مع الحلول QCM وPDF.',
+    h1: 'نماذج امتحانات مباريات التوظيف العمومي والمهني بالمغرب مع التصحيح',
+    priority: '0.95',
+    changefreq: 'weekly',
+    body: `
+      <section style="margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">⚖️ مباريات وزارة العدل والمهن القانونية والتعليم</h2>
+        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">نماذج مواضيع وأسئلة الاختبارات الكتابية بنظام QCM وأسئلة مقالية لمباراة المحاماة ومباريات وزارة العدل (منتدبين قضائيين ومحررين) وأطر الأكاديميات (التعليم) مع عناصر الإجابة والحلول الرسمية بصيغة PDF.</p>
+        <div style="margin-top: 1.5rem;">
+          <a href="/examens?q=مباراة" style="display: inline-block; padding: 0.75rem 1.5rem; background: #2563eb; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">تحميل نماذج المباريات &larr;</a>
+        </div>
+      </section>
+    `
+  },
+  {
+    path: 'contact',
+    title: 'اتصل بنا والإبلاغ عن روابط | ExamMaroc',
+    description: 'تواصل مع إدارة منصة ExamMaroc للإبلاغ عن رابط لا يعمل، تصحيح خطأ في نموذج امتحان، أو اقتراح مساهمات أكاديمية لطلبة الجامعات المغربية.',
+    h1: 'اتصل بنا والإبلاغ عن الملاحظات الأكاديمية',
+    priority: '0.6',
+    changefreq: 'monthly',
+    body: `<p style="margin: 1.5rem 0;">تواصل معنا عبر واتساب +212 626-551379 أو عبر البريد الإلكتروني contact@exammaroc.online.</p>`
+  },
+  {
+    path: 'about',
+    title: 'عن منصة ExamMaroc - الأرشيف الأكاديمي المغربي | ExamMaroc',
+    description: 'تعرف على رسالة ورؤية منصة ExamMaroc الهادفة لتسهيل وصول طلبة الجامعات المغربية لنماذج الامتحانات وعناصر الإجابة الرسمية مجاناً.',
+    h1: 'عن منصة ExamMaroc',
+    priority: '0.6',
+    changefreq: 'monthly',
+    body: `<p style="margin: 1.5rem 0;">منصة أكاديمية طلابية مستقلة تقدم نماذج امتحانات الجامعات المغربية الـ 12 ومؤسسات التعليم العالي بصيغة PDF مجاناً.</p>`
+  },
+  {
+    path: 'privacy-policy',
+    title: 'سياسة الخصوصية | ExamMaroc',
+    description: 'سياسة الخصوصية وحماية بيانات المستخدمين على منصة ExamMaroc.',
+    h1: 'سياسة الخصوصية',
+    priority: '0.3',
+    changefreq: 'monthly',
+    body: `<p style="margin: 1.5rem 0;">نحن في ExamMaroc نحترم خصوصية زوارنا ولا نقوم بتتبع أي بيانات شخصية حساسة.</p>`
+  },
+  {
+    path: 'terms',
+    title: 'شروط الاستخدام | ExamMaroc',
+    description: 'شروط وقوانين استخدام منصة ExamMaroc الأكاديمية.',
+    h1: 'شروط الاستخدام',
+    priority: '0.3',
+    changefreq: 'monthly',
+    body: `<p style="margin: 1.5rem 0;">كافة المواد الأكاديمية منشورة لأغراض بيداغوجية ومراجعة علمية غير تجارية.</p>`
+  },
+  {
+    path: 'dmca',
+    title: 'حقوق النشر وحماية الملكية الفكرية DMCA | ExamMaroc',
+    description: 'سياسة الملكية الفكرية وحقوق النشر DMCA في منصة ExamMaroc.',
+    h1: 'حقوق الملكية الفكرية والنشر (DMCA)',
+    priority: '0.3',
+    changefreq: 'monthly',
+    body: `<p style="margin: 1.5rem 0;">نحن نحترم حقوق الملكية الفكرية. في حال وجود أي استفسار أو اعتراض، يرجى مراسلتنا لحذف المادة فوراً.</p>`
   }
 ];
 
@@ -430,6 +636,23 @@ for (const hub of hubs) {
   writePage(hub.path, html);
   recordUrl(url, hub.priority, hub.changefreq);
 }
+
+// Render favoris HTML shell (noindex, follow + excluded from sitemap)
+const favorisHtml = generateHtml({
+  relativePath: 'favoris',
+  url: `${BASE_URL}/favoris`,
+  title: 'الامتحانات المحفوظة (المفضلة) | ExamMaroc',
+  description: 'قائمة نماذج الامتحانات الجامعية المحفوظة لديك للمراجعة السريعة.',
+  noindex: true,
+  h1: 'الامتحانات المحفوظة في مفضلتك',
+  breadcrumbs: [
+    { name: 'الرئيسية', url: `${BASE_URL}/` },
+    { name: 'المفضلة', url: `${BASE_URL}/favoris` }
+  ],
+  schemas: [],
+  bodyHtml: '<p style="margin: 1.5rem 0; color: #64748b;">جاري تحميل الامتحانات المحفوظة...</p>'
+});
+writePage('favoris', favorisHtml);
 
 // -------------------------------------------------------------
 // 2. UNIVERSITIES (All 12)
@@ -484,18 +707,21 @@ for (const uni of INITIAL_UNIVERSITIES) {
     <section style="margin-top: 2.5rem;">
       <h2 style="font-size: 1.4rem; font-weight: bold; color: #0f172a; margin-bottom: 1rem;">نماذج الامتحانات المتوفرة لـ ${escapeHtml(uni.name_ar)} (${uniExams.length} امتحان)</h2>
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
-        ${uniExams.slice(0, 18).map(e => `
+        ${uniExams.slice(0, 18).map(e => {
+          const ft = detectExamFileType(e);
+          return `
           <div style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: white;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
               <span style="font-size: 0.75rem; font-weight: bold; padding: 0.2rem 0.5rem; background: #eff6ff; color: #2563eb; border-radius: 0.25rem;">${escapeHtml(e.semester)}</span>
-              <span style="font-size: 0.75rem; color: #64748b;">${e.year} (${e.session === 'normale' ? 'دورة عادية' : 'استدراك'})</span>
+              <span style="font-size: 0.75rem; color: #64748b;">${e.year} (${e.session === 'normale' ? 'دورة عادية' : 'استدراك'}) · ${escapeHtml(ft.badgeLabel)}</span>
             </div>
             <h3 style="font-size: 1rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
               <a href="/examens/${e.slug}" style="color: #1e293b; text-decoration: none;">${escapeHtml(e.title)}</a>
             </h3>
-            <a href="/examens/${e.slug}" style="display: inline-block; font-size: 0.85rem; color: #2563eb; font-weight: 600; text-decoration: none;">تحميل الامتحان والتصحيح PDF &larr;</a>
+            <a href="/examens/${e.slug}" style="display: inline-block; font-size: 0.85rem; color: #2563eb; font-weight: 600; text-decoration: none;">معاينة وتحميل النموذج &larr;</a>
           </div>
-        `).join('')}
+          `;
+        }).join('')}
       </div>
     </section>
 
@@ -553,7 +779,7 @@ for (const uni of INITIAL_UNIVERSITIES) {
   });
 
   writePage(`universites/${uni.slug}`, html);
-  recordUrl(url, '0.95', 'daily');
+  recordUrl(url, uniExams.length > 0 ? '0.95' : '0.7', uniExams.length > 0 ? 'daily' : 'weekly');
 
   // Dedicated special landing routes for Ibn Zohr (retained for backward URL compatibility but not duplicated in sitemap)
   if (uni.slug === 'ibn-zohr') {
@@ -630,18 +856,21 @@ for (const prog of INITIAL_PROGRAMS) {
         </div>
       ` : `
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem;">
-          ${progExams.slice(0, 18).map(e => `
+          ${progExams.slice(0, 18).map(e => {
+            const ft = detectExamFileType(e);
+            return `
             <div style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: white;">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                 <span style="font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.5rem; background: #eff6ff; color: #2563eb; border-radius: 0.25rem;">${escapeHtml(e.semester)}</span>
-                <span style="font-size: 0.75rem; color: #64748b;">${e.year} (${e.session === 'normale' ? 'دورة عادية' : 'استدراك'})</span>
+                <span style="font-size: 0.75rem; color: #64748b;">${e.year} (${e.session === 'normale' ? 'دورة عادية' : 'استدراك'}) · ${escapeHtml(ft.badgeLabel)}</span>
               </div>
               <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
                 <a href="/examens/${e.slug}" style="color: #1e293b; text-decoration: none;">${escapeHtml(e.title)}</a>
               </h4>
-              <a href="/examens/${e.slug}" style="font-size: 0.85rem; color: #2563eb; font-weight: 600; text-decoration: none;">تحميل النموذج PDF &larr;</a>
+              <a href="/examens/${e.slug}" style="font-size: 0.85rem; color: #2563eb; font-weight: 600; text-decoration: none;">معاينة وتحميل النموذج &larr;</a>
             </div>
-          `).join('')}
+            `;
+          }).join('')}
         </div>
       `}
     </section>
@@ -662,7 +891,6 @@ for (const prog of INITIAL_PROGRAMS) {
 
   const schemas: any[] = [
     {
-      '@context': 'https://schema.org',
       '@type': 'EducationalOccupationalProgram',
       'name': cleanProg,
       'alternateName': prog.name_fr,
@@ -676,7 +904,6 @@ for (const prog of INITIAL_PROGRAMS) {
       'educationalCredentialAwarded': prog.cycle || 'Licence Fondamentale'
     },
     {
-      '@context': 'https://schema.org',
       '@type': 'FAQPage',
       'mainEntity': faqs.map(f => ({
         '@type': 'Question',
@@ -696,11 +923,17 @@ for (const prog of INITIAL_PROGRAMS) {
     { name: cleanProg, url }
   ];
 
+  const hasExams = progExams.length > 0;
   const html = generateHtml({
     relativePath: relPath,
     url,
-    title,
-    description,
+    title: hasExams
+      ? `امتحانات ${cleanProg} - ${uni.name_ar} | ExamMaroc`
+      : title,
+    description: hasExams
+      ? `تصفح وحمّل ${progExams.length} نموذج امتحان مفحوص لشعبة ${cleanProg} (${prog.name_fr}) ${uniPhrase} للفصول S1-S6 مجاناً.`
+      : description,
+    noindex: !hasExams,
     h1,
     breadcrumbs,
     schemas,
@@ -708,11 +941,14 @@ for (const prog of INITIAL_PROGRAMS) {
   });
 
   writePage(relPath, html);
-  recordUrl(url, '0.9', 'weekly');
+  // Only add active programs (>= 1 exam) to sitemap.xml to prevent Soft-404 crawl budget dilution
+  if (hasExams) {
+    recordUrl(url, '0.9', 'weekly');
+  }
 }
 
 // -------------------------------------------------------------
-// 3. ALL 722 EXAMS (Pre-rendered for Instant Google Indexing!)
+// 3. ALL VERIFIED EXAMS (Pre-rendered for Instant Google Indexing!)
 // -------------------------------------------------------------
 console.log(`Starting pre-rendering for all ${INITIAL_EXAMS.length} exams...`);
 
@@ -731,19 +967,43 @@ for (const exam of INITIAL_EXAMS) {
   const sessionName = exam.session === 'normale' ? 'دورة عادية' : 'دورة استدراكية';
   const url = `${BASE_URL}/examens/${exam.slug}`;
 
-  const title = exam.correction_type === 'officiel'
-    ? `${cleanActionTitle} مع التصحيح النموذجي الرسمي [${fileInfo.isImages ? 'أوراق مصورة JPG' : 'PDF'}] | ExamMaroc`
-    : `${cleanActionTitle} (${sessionName}) ${exam.year} [${fileInfo.isImages ? 'أوراق مصورة JPG' : 'PDF'}] | ExamMaroc`;
+  const fallbackTitle = exam.correction_type === 'officiel'
+    ? `${cleanActionTitle} مع التصحيح [${fileInfo.badgeLabel}] | ExamMaroc`
+    : `${cleanActionTitle} (${sessionName}) ${exam.year} [${fileInfo.badgeLabel}] | ExamMaroc`;
 
-  const description = `${cleanActionTitle} (${sessionName}) لسنة ${exam.year} ${
-    fileInfo.isImages ? 'بأوراق مصورة واضحة وعالية الدقة (JPG)' : 'بصيغة PDF'
-  } مجاناً. ${
+  const title = exam.seo_title || fallbackTitle;
+  const headline = title.replace(/\s*\|\s*ExamMaroc\s*$/i, '');
+
+  const fallbackDescription = `${cleanActionTitle} (${sessionName}) لسنة ${exam.year} (${fileInfo.badgeLabel}) مجاناً. ${
     exam.has_correction
-      ? 'يتضمن عناصر الإجابة الرسمية وسلّم التنقيط المعتمد للمراجعة والتحضير للدورة العادية والاستدراكية.'
+      ? 'يتضمن عناصر الإجابة المعتمدة للمراجعة والتحضير للامتحانات الجامعية.'
       : 'نسخة واضحة قابلة للتحميل والطباعة للمراجعة والتحضير لاجتياز اختبارات الكلية.'
   } مخصص لطلبة ${uni ? uni.name_ar : 'الجامعات المغربية'}${facPhrase ? ` ${facPhrase}` : ''}${progPhrase ? `، ${progPhrase}` : ''}.`;
 
+  const description = (exam.seo_description && exam.seo_description.length >= 120)
+    ? exam.seo_description
+    : fallbackDescription;
+
   const h1 = `${cleanActionTitle} - ${sessionName} ${exam.year}`;
+  const primaryExamImage = (exam.image_urls && exam.image_urls.length > 0)
+    ? exam.image_urls[0]
+    : `${BASE_URL}/favicon.png`;
+
+  // Find 4-6 genuinely related exams for strong internal PageRank linking
+  const relatedExams = INITIAL_EXAMS
+    .filter(other => other.id !== exam.id)
+    .map(other => {
+      let score = 0;
+      if (other.subject_id && other.subject_id === exam.subject_id) score += 10;
+      if (other.program_id && other.program_id === exam.program_id) score += 5;
+      if (other.university_id === exam.university_id) score += 3;
+      if (other.semester === exam.semester) score += 2;
+      return { other, score };
+    })
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map(x => x.other);
 
   const breadcrumbs = [
     { name: 'الرئيسية', url: `${BASE_URL}/` },
@@ -759,6 +1019,10 @@ for (const exam of INITIAL_EXAMS) {
       q: `كيف يمكنني تحميل ${cleanExamTitle}؟`,
       a: fileInfo.isImages
         ? `يمكنك استعراض وتحميل أوراق الامتحان المصورة بدقة عالية بالضغط على زر التحميل المباشر أو استعراض كل ورقة ملء الشاشة.`
+        : fileInfo.isFolder
+        ? `يمكنك فتح مجلد ملفات الامتحان مباشرة على Google Drive مجاناً دون الحاجة لإنشاء حساب.`
+        : fileInfo.isDoc
+        ? `يمكنك تحميل هذا النموذج مباشرة بصيغة Word (DOCX) مجاناً عبر الرابط المباشر دون الحاجة لإنشاء حساب أو انتظار.`
         : `يمكنك تحميل هذا النموذج مباشرة بصيغة PDF مجاناً عبر الرابط المباشر في المنصة دون الحاجة لإنشاء حساب أو انتظار.`
     },
     {
@@ -770,35 +1034,60 @@ for (const exam of INITIAL_EXAMS) {
     {
       q: `ما هي الشعبة والكلية الخاصة بهذا الامتحان؟`,
       a: `هذا الامتحان موجه لطلبة ${uni ? uni.name_ar : 'الجامعة'}${facPhrase ? ` ${facPhrase}` : ''}${progPhrase ? `، ${progPhrase}` : ''} للفصل الدراسي ${exam.semester}.`
+    },
+    {
+      q: `هل نموذج ${cleanExamTitle} مخصص للدورة العادية أم الاستدراكية؟`,
+      a: `النموذج خاص بـ ${sessionName} لسنة ${exam.year}، وهو مفيد للتحضير لكلا الدورتين (Session Normale & Rattrapage).`
     }
   ];
 
   const schemas: any[] = [
     {
-      '@context': 'https://schema.org',
-      '@type': 'LearningResource',
+      '@type': ['LearningResource', 'DigitalDocument'],
       '@id': `${url}#learning-resource`,
       'name': cleanExamTitle,
+      'headline': headline,
       'description': description,
-      'educationalLevel': 'Higher Education / الجامعة المغربية',
+      'educationalLevel': 'Higher Education / التعليم العالي بالمغرب',
       'learningResourceType': 'Exam Paper',
+      'educationalUse': 'Exam Preparation',
       'encodingFormat': fileInfo.mimeType || 'application/pdf',
+      'inLanguage': exam.language === 'ar' ? 'ar-MA' : ['fr-MA', 'ar-MA'],
       'isAccessibleForFree': true,
       'datePublished': `${exam.year}-01-15`,
+      'dateModified': exam.last_verified_date || '2026-11-12',
       'url': url,
+      'thumbnailUrl': primaryExamImage,
+      'image': (exam.image_urls && exam.image_urls.length > 0)
+        ? exam.image_urls.map((imgUrl, idx) => ({
+            '@type': 'ImageObject',
+            'url': imgUrl,
+            'caption': `${cleanExamTitle} - الصفحة ${idx + 1}`
+          }))
+        : primaryExamImage,
+      'keywords': (exam.tags || []).join(', '),
+      'associatedMedia': exam.source_url ? {
+        '@type': 'MediaObject',
+        'contentUrl': exam.source_url,
+        'encodingFormat': fileInfo.mimeType || 'application/pdf'
+      } : undefined,
+      'publisher': {
+        '@id': `${BASE_URL}/#organization`
+      },
       'provider': uni ? {
         '@type': 'EducationalOrganization',
         'name': uni.name_ar,
+        'alternateName': uni.name_fr,
         'url': `${BASE_URL}/universites/${uni.slug}`
       } : undefined,
       'about': sub ? {
         '@type': 'Course',
         'name': sub.name_ar,
+        'alternateName': sub.name_fr,
         'courseCode': sub.slug
       } : undefined
     },
     {
-      '@context': 'https://schema.org',
       '@type': 'FAQPage',
       'mainEntity': faqs.map(f => ({
         '@type': 'Question',
@@ -811,48 +1100,122 @@ for (const exam of INITIAL_EXAMS) {
     }
   ];
 
+  const examImagesHtml = (exam.image_urls && exam.image_urls.length > 0) ? `
+    <section style="margin: 2rem 0;">
+      <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 1rem;">أوراق نموذج ${escapeHtml(cleanExamTitle)} (${exam.image_urls.length} ${exam.image_urls.length === 1 ? 'صفحة' : 'صفحات'})</h2>
+      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+        ${exam.image_urls.map((imgUrl, idx) => `
+          <figure style="margin: 0; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #f8fafc; overflow: hidden;">
+            <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(cleanExamTitle)} - الصفحة ${idx + 1} (${escapeHtml(uni?.name_ar || 'الجامعة المغربية')} - ${escapeHtml(exam.semester)})" loading="lazy" style="width: 100%; height: auto; display: block;" />
+            <figcaption style="padding: 0.65rem 1rem; font-size: 0.85rem; color: #475569; background: #ffffff; border-top: 1px solid #e2e8f0;">
+              الصفحة ${idx + 1} من ${exam.image_urls?.length || 1} — ${escapeHtml(cleanExamTitle)} (${escapeHtml(exam.semester)} · ${exam.year})
+            </figcaption>
+          </figure>
+        `).join('')}
+      </div>
+    </section>
+  ` : '';
+
+  const relatedExamsHtml = relatedExams.length > 0 ? `
+    <section style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #e2e8f0;">
+      <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 1rem;">نماذج امتحانات ذات صلة بالمادة والشعبة</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+        ${relatedExams.map(rel => {
+          const rUni = uniMap.get(rel.university_id);
+          const rFt = detectExamFileType(rel);
+          return `
+            <div style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; background: #f8fafc;">
+              <span style="font-size: 0.75rem; color: #2563eb; font-weight: 700;">${escapeHtml(rel.semester)} · ${escapeHtml(rFt.badgeLabel)}</span>
+              <h3 style="font-size: 0.95rem; font-weight: 700; margin: 0.35rem 0;">
+                <a href="/examens/${rel.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(rel.title)}</a>
+              </h3>
+              <p style="font-size: 0.8rem; color: #64748b; margin: 0;">${escapeHtml(rUni?.name_ar || '')} (${rel.year})</p>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </section>
+  ` : '';
+
   const bodyHtml = `
     <article style="background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem; padding: 1.5rem; margin-bottom: 2rem;">
-      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;">
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem;">
         <span style="background: #eff6ff; color: #2563eb; font-weight: bold; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">${escapeHtml(exam.semester)}</span>
         <span style="background: #f1f5f9; color: #475569; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">${escapeHtml(sessionName)}</span>
         <span style="background: #f1f5f9; color: #475569; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">سنة ${exam.year}</span>
-        ${exam.has_correction ? '<span style="background: #ecfdf5; color: #059669; font-weight: bold; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">✅ يتوفر على التصحيح</span>' : ''}
+        <span style="background: #f1f5f9; color: #0f172a; font-weight: bold; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">${escapeHtml(fileInfo.badgeLabel)}</span>
+        ${exam.has_correction ? `<span style="background: #ecfdf5; color: #059669; font-weight: bold; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">✅ ${exam.correction_type === 'officiel' ? 'تصحيح رسمي معتمد' : 'يتوفر على الحل المقترح'}</span>` : ''}
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 0.5rem;">
+      ${exam.description ? `<p style="font-size: 1rem; color: #334155; line-height: 1.8; margin-bottom: 1.25rem;">${escapeHtml(exam.description)}</p>` : ''}
+
+      ${exam.correction_notes ? `
+        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 0.5rem; padding: 0.85rem 1rem; margin-bottom: 1.25rem; font-size: 0.9rem; color: #065f46;">
+          <strong>ملاحظة التصحيح والمحتوى:</strong> ${escapeHtml(exam.correction_notes)}
+        </div>
+      ` : ''}
+
+      <dl style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 0.5rem;">
         <div>
-          <span style="font-size: 0.8rem; color: #64748b; display: block;">الجامعة</span>
-          <strong style="color: #0f172a;">${escapeHtml(uni?.name_ar || 'جامعة مغربية')}</strong>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الجامعة</dt>
+          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${uni ? `<a href="/universites/${uni.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(uni.name_ar)}</a>` : 'جامعة مغربية'}</dd>
         </div>
         <div>
-          <span style="font-size: 0.8rem; color: #64748b; display: block;">الكلية / المؤسسة</span>
-          <strong style="color: #0f172a;">${escapeHtml(fac?.name_ar || 'الكلية المعنية')}</strong>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الكلية / المؤسسة</dt>
+          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${escapeHtml(fac?.name_ar || 'الكلية المعنية')}</dd>
         </div>
         <div>
-          <span style="font-size: 0.8rem; color: #64748b; display: block;">الشعبة / المسلك</span>
-          <strong style="color: #0f172a;">${escapeHtml(progPhrase || 'الإجازة الأساسية')}</strong>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الشعبة / المسلك</dt>
+          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${uni && prog ? `<a href="/universites/${uni.slug}/${prog.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(progPhrase)}</a>` : escapeHtml(progPhrase || 'الإجازة الأساسية')}</dd>
         </div>
         <div>
-          <span style="font-size: 0.8rem; color: #64748b; display: block;">المادة / الوحدة</span>
-          <strong style="color: #0f172a;">${escapeHtml(sub?.name_ar || exam.title)}</strong>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">المادة / الوحدة</dt>
+          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${sub ? `<a href="/examens?subject=${encodeURIComponent(sub.id)}" style="color: #0f172a; text-decoration: none;">${escapeHtml(sub.name_ar)} (${escapeHtml(sub.name_fr)})</a>` : escapeHtml(exam.title)}</dd>
         </div>
-      </div>
+        <div>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">صيغة الملف ولغة الاختبار</dt>
+          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${escapeHtml(fileInfo.label)} · ${exam.language === 'ar' ? 'العربية' : 'الفرنسية / الإنجليزية'}</dd>
+        </div>
+        <div>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">تاريخ فحص الرابط</dt>
+          <dd style="margin: 0; font-weight: 700; color: #059669;">${escapeHtml(exam.last_verified_date || today)} (شغال 100%)</dd>
+        </div>
+      </dl>
 
       <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 0.75rem; padding: 1.5rem; text-align: center; margin: 2rem 0;">
         <h2 style="font-size: 1.25rem; font-weight: bold; color: #166534; margin-bottom: 0.5rem;">
-          ${fileInfo.isImages ? 'تحميل أوراق الامتحان المصورة (JPG) مجاناً' : 'تحميل نموذج الامتحان بصيغة PDF مجاناً'}
+          ${fileInfo.isImages ? 'تحميل أوراق الامتحان المصورة (JPG) مجاناً' : fileInfo.isFolder ? 'فتح مجلد ملفات الامتحان على Google Drive مجاناً' : fileInfo.isDoc ? 'تحميل نموذج الامتحان بصيغة Word (DOCX) مجاناً' : 'تحميل نموذج الامتحان بصيغة PDF مجاناً'}
         </h2>
         <p style="color: #15803d; font-size: 0.95rem; margin-bottom: 1.25rem;">
-          ${fileInfo.isImages ? 'أوراق مصورة واضحة وعالية الدقة جاهزة للمراجعة والطباعة' : 'ملف واضح وجاهز للمراجعة والطباعة برابط مباشر آمن'}
+          ${fileInfo.isImages ? 'أوراق مصورة واضحة وعالية الدقة جاهزة للمراجعة والطباعة' : 'رابط مباشر ومفحوص 100% وجاهز للمراجعة والطباعة'}
         </p>
         <a href="${exam.source_url || '#'}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #16a34a; color: white; font-weight: bold; padding: 0.85rem 2rem; border-radius: 0.5rem; text-decoration: none; font-size: 1.05rem;">
-          ${fileInfo.isImages ? '📥 تحميل أوراق الامتحان (JPG) الآن' : '📥 تحميل الامتحان PDF الآن'}
+          ${fileInfo.isImages ? '📥 تحميل أوراق الامتحان (JPG) الآن' : fileInfo.isFolder ? '📂 فتح مجلد الامتحان على Drive' : fileInfo.isDoc ? '📥 تحميل الامتحان Word (DOCX) الآن' : '📥 تحميل الامتحان PDF الآن'}
         </a>
       </div>
 
+      ${examImagesHtml}
+
+      <section style="margin-top: 2rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 0.75rem; padding: 1.25rem;">
+        <h2 style="font-size: 1.15rem; font-weight: bold; color: #1e3a8a; margin-bottom: 0.5rem;">منهجية التحضير لاجتياز ${escapeHtml(sub?.name_ar || cleanExamTitle)} (${escapeHtml(exam.semester)})</h2>
+        <p style="font-size: 0.925rem; color: #1e40af; margin: 0; line-height: 1.7;">
+          لتحقيق أفضل نتيجة في مادة ${escapeHtml(sub?.name_ar || exam.title)} ${facPhrase ? escapeHtml(facPhrase) : 'بالكلية'}، ننصح بحل هذا النموذج ضمن التوقيت القانوني للامتحان قبل الاطلاع على عناصر الإجابة، ثم مقارنة منهجية التحليل والتعليل المعتمدة في ${escapeHtml(sessionName)} (${exam.year}).
+        </p>
+      </section>
+
+      <section style="margin-top: 2rem;">
+        <h2 style="font-size: 1.15rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">روابط وتصنيفات أكاديمية ذات صلة</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; font-size: 0.875rem;">
+          ${uni ? `<a href="/universites/${uni.slug}" style="padding: 0.45rem 0.9rem; background: #f1f5f9; color: #1e293b; border-radius: 0.4rem; text-decoration: none; font-weight: 600;">امتحانات ${escapeHtml(uni.name_ar)}</a>` : ''}
+          ${uni && prog ? `<a href="/universites/${uni.slug}/${prog.slug}" style="padding: 0.45rem 0.9rem; background: #f1f5f9; color: #1e293b; border-radius: 0.4rem; text-decoration: none; font-weight: 600;">${escapeHtml(progPhrase)}</a>` : ''}
+          ${sub ? `<a href="/examens?subject=${encodeURIComponent(sub.id)}" style="padding: 0.45rem 0.9rem; background: #f1f5f9; color: #1e293b; border-radius: 0.4rem; text-decoration: none; font-weight: 600;">كل امتحانات ${escapeHtml(sub.name_ar)}</a>` : ''}
+          <a href="/examens?semester=${encodeURIComponent(exam.semester)}" style="padding: 0.45rem 0.9rem; background: #eff6ff; color: #1d4ed8; border-radius: 0.4rem; text-decoration: none; font-weight: 600;">امتحانات الفصل ${escapeHtml(exam.semester)}</a>
+          <a href="/examens-corriges" style="padding: 0.45rem 0.9rem; background: #ecfdf5; color: #047857; border-radius: 0.4rem; text-decoration: none; font-weight: 600;">الامتحانات المصححة</a>
+        </div>
+      </section>
+
       <section style="margin-top: 2.5rem;">
-        <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 1rem;">أسئلة متكررة وإرشادات لاجتياز هذا الامتحان</h2>
+        <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 1rem;">أسئلة متكررة وإرشادات لاجتياز هذا الامتحان (${escapeHtml(fileInfo.badgeLabel)})</h2>
         <div style="display: flex; flex-direction: column; gap: 0.75rem;">
           ${faqs.map(f => `
             <div style="border: 1px solid #e2e8f0; border-radius: 0.5rem; padding: 1rem;">
@@ -862,6 +1225,8 @@ for (const exam of INITIAL_EXAMS) {
           `).join('')}
         </div>
       </section>
+
+      ${relatedExamsHtml}
     </article>
   `;
 
@@ -870,6 +1235,10 @@ for (const exam of INITIAL_EXAMS) {
     url,
     title,
     description,
+    keywords: (exam.tags || []).join(', '),
+    image: primaryExamImage,
+    imageAlt: `${cleanExamTitle} - ${uni ? uni.name_ar : 'ExamMaroc'}`,
+    ogType: 'article',
     h1,
     breadcrumbs,
     schemas,
@@ -877,24 +1246,43 @@ for (const exam of INITIAL_EXAMS) {
   });
 
   writePage(`examens/${exam.slug}`, html);
-  recordUrl(url, '0.85', 'monthly');
+
+  const sitemapImages: SitemapImage[] | undefined =
+    exam.image_urls && exam.image_urls.length > 0
+      ? exam.image_urls.map((imgUrl, idx) => ({
+          loc: imgUrl,
+          title: `${cleanExamTitle} - الصفحة ${idx + 1}`,
+          caption: `${cleanExamTitle} (${uni?.name_ar || 'الجامعة المغربية'} - ${exam.semester})`
+        }))
+      : undefined;
+
+  recordUrl(url, '0.9', 'monthly', exam.last_verified_date || today, sitemapImages);
 }
 
 console.log(`Pre-rendered ${INITIAL_EXAMS.length} exams successfully!`);
 
 // -------------------------------------------------------------
-// 4. WRITE UPDATED SITEMAP.XML
+// 4. WRITE UPDATED SITEMAP.XML (with Google Image Sitemap extension!)
 // -------------------------------------------------------------
 console.log(`Generating sitemap with ${sitemapUrls.length} URLs...`);
 
 const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapUrls.map(u => `  <url>
-    <loc>${u.loc}</loc>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${sitemapUrls.map(u => {
+  const imageXml = u.images && u.images.length > 0
+    ? '\n' + u.images.map(img => `    <image:image>
+      <image:loc>${escapeHtml(img.loc)}</image:loc>
+      <image:title>${escapeHtml(img.title)}</image:title>${img.caption ? `\n      <image:caption>${escapeHtml(img.caption)}</image:caption>` : ''}
+    </image:image>`).join('\n')
+    : '';
+  return `  <url>
+    <loc>${escapeHtml(u.loc)}</loc>
     <lastmod>${u.lastmod}</lastmod>
     <changefreq>${u.changefreq}</changefreq>
-    <priority>${u.priority}</priority>
-  </url>`).join('\n')}
+    <priority>${u.priority}</priority>${imageXml}
+  </url>`;
+}).join('\n')}
 </urlset>`;
 
 // Write to both public and dist

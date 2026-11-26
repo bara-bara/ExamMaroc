@@ -232,17 +232,46 @@ export default function ExamsPage() {
     searchQuery
   );
 
+  const isQueryVariant = Boolean(
+    hasActiveFilters || currentPageParam > 1 || (typeof window !== 'undefined' && window.location.search.length > 0)
+  );
+
+  const basePath =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/examens')
+      ? window.location.pathname
+      : '/examens';
+  const cleanCanonical = `https://www.exammaroc.online${basePath}`;
+
+  const examsCollectionSchema = {
+    '@type': 'CollectionPage',
+    name: seoTitle,
+    description: seoDescription,
+    url: cleanCanonical,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: filteredExams.length,
+      itemListElement: paginatedExams.slice(0, 20).map((ex, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: ex.title,
+        url: `https://www.exammaroc.online/examens/${ex.slug}`,
+      })),
+    },
+  };
+
   return (
     <>
       <SEO
         title={seoTitle}
         description={seoDescription}
-        canonical={window.location.pathname.startsWith('/examens') ? `https://www.exammaroc.online${window.location.pathname}` : 'https://www.exammaroc.online/examens'}
+        canonical={cleanCanonical}
+        noindex={isQueryVariant}
         breadcrumbs={breadcrumbs.map((b) => ({
           name: b.label,
-          url: b.to || window.location.pathname,
+          url: b.to || basePath,
         }))}
         faqs={examsFaqs}
+        jsonLd={examsCollectionSchema}
       />
 
       <div className="container-academic py-4 sm:py-8">

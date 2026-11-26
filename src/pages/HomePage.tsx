@@ -74,12 +74,14 @@ export default function HomePage() {
   const [latestExams, setLatestExams] = useState<EnrichedExam[]>([]);
   const [correctedSample, setCorrectedSample] = useState<EnrichedExam[]>([]);
   const [englishExams, setEnglishExams] = useState<EnrichedExam[]>([]);
+  const [englishCount, setEnglishCount] = useState<number>(12);
+  const [ibnZohrCount, setIbnZohrCount] = useState<number>(13);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [stats, setStats] = useState({
     universities: 12,
-    faculties: 34,
-    exams: 703,
-    correctedExams: 450,
+    faculties: 35,
+    exams: 54,
+    correctedExams: 35,
     downloads: 12400
   });
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -91,15 +93,19 @@ export default function HomePage() {
     setCorrectedSample(StorageService.getCorrectedExams({ limit: 6 }));
     
     // Load English S1 exams directly for instant access
-    const eng = StorageService.getExams({ semester: 'S1' })
-      .filter((e) => 
-        e.tags?.some((t) => t.toLowerCase().includes('english') || t.toLowerCase().includes('reading') || t.toLowerCase().includes('grammar') || t.toLowerCase().includes('writing')) ||
-        e.title.toLowerCase().includes('english') ||
-        e.title.toLowerCase().includes('reading') ||
-        e.title.toLowerCase().includes('grammar')
-      )
-      .slice(0, 6);
-    setEnglishExams(eng);
+    const allEng = StorageService.getExams({ semester: 'S1' }).filter((e) =>
+      e.tags?.some((t) => t.toLowerCase().includes('english') || t.toLowerCase().includes('reading') || t.toLowerCase().includes('grammar') || t.toLowerCase().includes('writing')) ||
+      e.title.toLowerCase().includes('english') ||
+      e.title.toLowerCase().includes('reading') ||
+      e.title.toLowerCase().includes('grammar')
+    );
+    setEnglishCount(allEng.length);
+    setEnglishExams(allEng.slice(0, 6));
+
+    const uizUni = StorageService.getUniversityBySlug('ibn-zohr');
+    if (uizUni) {
+      setIbnZohrCount(StorageService.getExams({ university_id: uizUni.id }).length);
+    }
 
     setSubjects(StorageService.getSubjects().slice(0, 16));
     setStats(StorageService.getStats());
@@ -176,7 +182,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mt-3 sm:mt-4 text-xs sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            بنك موثّق يضم أكثر من <strong>{stats.exams}</strong> نموذج امتحان لكليات الحقوق والاقتصاد والعلوم والآداب، منظمة حسب الجامعة والكلية والفصل الدراسي، بصيغة PDF مجانية مع عناصر الإجابة والتصحيح.
+            بنك موثّق يضم <strong>{stats.exams}</strong> نموذج امتحان مفحوص 100% لكليات الحقوق والاقتصاد والآداب والعلوم، منظمة حسب الجامعة والكلية والفصل الدراسي، بروابط مباشرة مجانية.
           </p>
 
           {/* Central Search Bar */}
@@ -229,15 +235,15 @@ export default function HomePage() {
             </div>
             <div className="p-2.5 sm:p-3 bg-white/70 rounded-xl sm:bg-transparent border border-slate-200/60 sm:border-0 shadow-2xs sm:shadow-none">
               <span className="block font-heading text-xl sm:text-3xl font-black text-slate-900">
-                +{stats.exams}
+                {stats.exams}
               </span>
-              <span className="text-[11px] sm:text-xs text-slate-500 font-semibold">نموذج PDF</span>
+              <span className="text-[11px] sm:text-xs text-slate-500 font-semibold">امتحان موثق 100%</span>
             </div>
             <div className="p-2.5 sm:p-3 bg-white/70 rounded-xl sm:bg-transparent border border-slate-200/60 sm:border-0 shadow-2xs sm:shadow-none">
               <span className="block font-heading text-xl sm:text-3xl font-black text-emerald-600">
-                +{stats.correctedExams}
+                {stats.correctedExams}
               </span>
-              <span className="text-[11px] sm:text-xs text-slate-500 font-semibold">نموذج مصحح</span>
+              <span className="text-[11px] sm:text-xs text-slate-500 font-semibold">نموذج مع التصحيح</span>
             </div>
           </div>
         </div>
@@ -290,7 +296,7 @@ export default function HomePage() {
                     شعبة الدراسات الإنجليزية · English Studies S1
                   </span>
                   <span className="chip bg-emerald-100 text-emerald-800 text-[10px] sm:text-[11px] font-bold">
-                    13 نموذج موثق
+                    {englishCount} نموذج موثق
                   </span>
                 </div>
                 <h2 className="font-heading text-lg sm:text-2xl font-black text-slate-900 leading-snug">
@@ -350,7 +356,7 @@ export default function HomePage() {
                     جامعة ابن زهر · UIZ Agadir 🇲🇦
                   </span>
                   <span className="chip bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-bold text-[11px] sm:text-xs">
-                    +121 نموذج PDF متوفر
+                    {ibnZohrCount} نموذج موثق متوفر
                   </span>
                   <span className="chip bg-amber-500/20 text-amber-200 border border-amber-400/30 font-bold text-[11px] sm:text-xs">
                     دليل استدعاء Apogee 2026
@@ -418,7 +424,7 @@ export default function HomePage() {
               جديد: قسم الامتحانات المصححة
             </span>
             <h2 className="font-heading text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug">
-              تصفح مئات نماذج الامتحانات المرفقة بعناصر الإجابة الرسمية
+              تصفح {stats.correctedExams} نموذج امتحان مرفق بعناصر الإجابة والتصحيح
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
               وفّر وقتك في البحث واطلع مباشرة على النماذج التي تتضمن حلولاً نموذجية وسلم تنقيط معتمد للمساعدة في فهم طريقة الإجابة الصحيحة.

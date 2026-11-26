@@ -54,7 +54,7 @@ const IBN_ZOHR_FAQS: FAQItem[] = [
   {
     question: 'أين أجد نماذج امتحانات كلية القانون والاقتصاد ابن زهر مع عناصر الإجابة والتصحيح؟',
     answer:
-      'توفر منصة ExamMaroc أكثر من 120 نموذج امتحان موثق لكليات جامعة ابن زهر (أكادير وأيت ملول) في شعب القانون باللغة العربية، الاقتصاد والتدبير، الدراسات الإنجليزية، والعلوم الدقيقة (S1 إلى S6) للدورتين العادية والاستدراكية مع عناصر الإجابة الرسمية والحلول النموذجية المقترحة بصيغة PDF مجانية بروابط مباشرة دون إعلانات منبثقة أو مؤقتات انتظار.',
+      'توفر منصة ExamMaroc أرشيفاً مفحوصاً من نماذج امتحانات كليات جامعة ابن زهر (أكادير وأيت ملول) في شعب القانون باللغة العربية، الدراسات الإسلامية، والدراسات الإنجليزية وغيرها بصيغة PDF وأوراق مصورة بروابط مباشرة مفحوصة 100% دون إعلانات منبثقة أو مؤقتات انتظار.',
   },
   {
     question: 'ما هي الضوابط والشروط داخل قاعات امتحانات جامعة ابن زهر وعقوبات إدخال الهاتف؟',
@@ -247,7 +247,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 {isIbnZohr && (
                   <>
                     <span className="chip bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-bold text-[11px] sm:text-xs">
-                      +{allExams.length} نموذج PDF متوفر
+                      {allExams.length} نموذج موثق متوفر
                     </span>
                     <span className="chip bg-amber-500/20 text-amber-200 border border-amber-400/30 font-bold text-[11px] sm:text-xs">
                       برمجة وتحديث 2026
@@ -285,7 +285,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-blue-500 transition-all text-center"
               >
                 <Download className="h-4 w-4" />
-                <span>تحميل نماذج الامتحانات (+{allExams.length})</span>
+                <span>تحميل نماذج الامتحانات ({allExams.length})</span>
               </a>
 
               {isIbnZohr && (

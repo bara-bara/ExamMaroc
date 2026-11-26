@@ -14,6 +14,7 @@ import {
   Search,
   ExternalLink
 } from 'lucide-react';
+import { StorageService } from '../services/storageService';
 
 interface KeywordGroup {
   id: string;
@@ -194,6 +195,7 @@ export const KEYWORD_CLUSTERS: KeywordGroup[] = [
 
 export default function StudentKeywordsHub() {
   const [activeTab, setActiveTab] = useState<string>('droit');
+  const totalExams = StorageService.getStats().exams;
 
   const currentGroup = KEYWORD_CLUSTERS.find(g => g.id === activeTab) || KEYWORD_CLUSTERS[0];
 
@@ -209,7 +211,7 @@ export default function StudentKeywordsHub() {
             دليل الطلاب والتلاميذ: ابحث عن امتحانات مادتك وكليتك مباشرة
           </h2>
           <p className="text-xs sm:text-sm text-slate-600 mt-1">
-            فهرس ذكي يجمع أهم المواد والشعب والكليات التي يبحث عنها آلاف الطلاب الجامعيين في محركات البحث يومياً.
+            فهرس ذكي يجمع أهم المواد والشعب والكليات التي يبحث عنها الطلبة الجامعيون في محركات البحث يومياً.
           </p>
         </div>
 
@@ -217,7 +219,7 @@ export default function StudentKeywordsHub() {
           to="/examens"
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-800 self-start sm:self-auto shrink-0"
         >
-          <span>تصفح الفهرس الشامل (722+ امتحان)</span>
+          <span>تصفح الفهرس الشامل ({totalExams} امتحان موثق)</span>
           <ExternalLink className="w-4 h-4" />
         </Link>
       </div>

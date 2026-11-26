@@ -17,6 +17,7 @@ import {
   FolderSync
 } from 'lucide-react';
 import { StorageService, EnrichedExam, ExamReport } from '../services/storageService';
+import { detectExamFileType } from '../utils/textFormatters';
 import Breadcrumbs from '../components/Breadcrumbs';
 import SEO from '../components/SEO';
 
@@ -45,6 +46,8 @@ export default function AdminAuditPage() {
     withLink: number;
     pdfCount: number;
     imageCount: number;
+    docCount: number;
+    folderCount: number;
     officialWithSource: number;
     reported: number;
   } | null>(null);
@@ -78,17 +81,17 @@ export default function AdminAuditPage() {
     let withLink = 0;
     let pdfCount = 0;
     let imageCount = 0;
+    let docCount = 0;
+    let folderCount = 0;
     let officialWithSource = 0;
 
     exams.forEach((e) => {
-      const url = (e.source_url || e.file_uri || '').trim();
-      if (url) withLink++;
-      const hasImages = (e.image_urls && e.image_urls.length > 0) || /\.(jpe?g|png|webp)/i.test(url) || url.includes('blogger.googleusercontent.com');
-      if (hasImages) {
-        imageCount++;
-      } else if (url) {
-        pdfCount++;
-      }
+      const info = detectExamFileType(e);
+      if (info.isAvailable) withLink++;
+      if (info.isPdf) pdfCount++;
+      else if (info.isImages) imageCount++;
+      else if (info.isDoc) docCount++;
+      else if (info.isFolder) folderCount++;
       if (e.correction_type === 'officiel' && e.source_origin) {
         officialWithSource++;
       }
@@ -99,6 +102,8 @@ export default function AdminAuditPage() {
       withLink,
       pdfCount,
       imageCount,
+      docCount,
+      folderCount,
       officialWithSource,
       reported: reports.filter((r) => r.status === 'pending').length,
     });
@@ -182,7 +187,9 @@ ${urls
     <>
       <SEO
         title="نظام إدارة ومراجعة الامتحانات والتحقق من الروابط | ExamMaroc"
-        description="لوحة التدقيق الأكاديمي والتحقق التلقائي من روابط الامتحانات، إضافة نماذج جديدة ومراجعة بلاغات الطلبة."
+        description="لوحة التدقيق الأكاديمي والتحقق من روابط الامتحانات وتصنيف الملفات."
+        canonical="https://www.exammaroc.online/gestion-examens"
+        noindex={true}
       />
 
       <div className="container-academic py-8">
@@ -226,9 +233,9 @@ ${urls
               <CheckCircle2 className="h-4 w-4 text-blue-600" />
               نتائج الفحص والتدقيق الفعلي للمستودع:
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
               <div className="bg-white p-2 rounded-lg border border-blue-100">
-                <span className="text-[11px] text-slate-500 block">إجمالي النماذج:</span>
+                <span className="text-[11px] text-slate-500 block">إجمالي النماذج الشغالة:</span>
                 <strong className="text-sm font-bold text-slate-900">{auditSummary.total}</strong>
               </div>
               <div className="bg-white p-2 rounded-lg border border-blue-100">
@@ -236,11 +243,15 @@ ${urls
                 <strong className="text-sm font-bold text-emerald-700">{auditSummary.pdfCount}</strong>
               </div>
               <div className="bg-white p-2 rounded-lg border border-blue-100">
-                <span className="text-[11px] text-slate-500 block">أوراق مصورة (JPG):</span>
+                <span className="text-[11px] text-slate-500 block">أوراق مصورة (JPG/PNG):</span>
                 <strong className="text-sm font-bold text-sky-700">{auditSummary.imageCount}</strong>
               </div>
               <div className="bg-white p-2 rounded-lg border border-blue-100">
-                <span className="text-[11px] text-slate-500 block">تصحيحات بمصدر رسمي مسجل:</span>
+                <span className="text-[11px] text-slate-500 block">Word & مجلدات Drive:</span>
+                <strong className="text-sm font-bold text-amber-700">{auditSummary.docCount + auditSummary.folderCount}</strong>
+              </div>
+              <div className="bg-white p-2 rounded-lg border border-blue-100">
+                <span className="text-[11px] text-slate-500 block">تصحيحات بمصدر رسمي:</span>
                 <strong className="text-sm font-bold text-purple-700">{auditSummary.officialWithSource}</strong>
               </div>
             </div>
