@@ -224,18 +224,18 @@ export default function CourseSummariesPage() {
         <Breadcrumbs items={breadcrumbs} />
 
         {/* Hero Section */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-6 sm:p-10 border border-blue-900/40 shadow-xl">
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-5 sm:p-10 border border-blue-900/40 shadow-xl">
           <div className="relative z-10 max-w-3xl space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/20 border border-blue-400/30 px-3.5 py-1 text-xs font-bold text-blue-300">
-              <BookOpen className="h-4 w-4" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/20 border border-blue-400/30 px-3.5 py-1 text-xs sm:text-sm font-bold text-blue-300">
+              <BookOpen className="h-4 w-4 shrink-0" />
               <span>مكتبة التلاخيص والملخصات الأكاديمية المركزة 🇲🇦</span>
             </div>
 
-            <h1 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-black leading-tight">
+            <h1 className="font-heading font-black leading-tight">
               ملخصات دروس الجامعات المغربية <span className="text-blue-400">PDF مجاناً</span>
             </h1>
 
-            <p className="text-slate-300 text-xs sm:text-base leading-relaxed">
+            <p className="text-slate-300 text-sm sm:text-base leading-[1.7]">
               وفّر عشرات الساعات من القراءة مع تلخيصات مركزة وموثقة لأهم مواد كليات الحقوق والاقتصاد والآداب، مرتبة حسب الفصول (S1 إلى S6) ومرفقة بالأسئلة والمصطلحات المفتاحية.
             </p>
           </div>
@@ -243,9 +243,9 @@ export default function CourseSummariesPage() {
 
         {/* Filters and Search */}
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
-          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
             {/* Filter Pills */}
-            <div className="flex gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 no-scrollbar">
+            <div className="flex gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none">
               {[
                 { id: 'all', label: 'جميع التخصصات' },
                 { id: 'droit', label: '⚖️ القانون بالعربية' },
@@ -255,7 +255,7 @@ export default function CourseSummariesPage() {
                 <button
                   key={f.id}
                   onClick={() => setSelectedField(f.id as any)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
                     selectedField === f.id
                       ? 'bg-blue-600 text-white shadow-xs'
                       : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -268,13 +268,13 @@ export default function CourseSummariesPage() {
 
             {/* Quick Search inside summaries */}
             <div className="relative w-full sm:w-72">
-              <Search className="h-3.5 w-3.5 absolute right-3 top-3 text-slate-400" />
+              <Search className="pointer-events-none h-4 w-4 absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 placeholder="ابحث في أسماء الملخصات والمواد..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pr-8 pl-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none"
+                className="w-full min-h-[44px] pr-9 pl-3 py-2 text-base rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:border-blue-500 outline-none"
               />
             </div>
           </div>
@@ -282,7 +282,7 @@ export default function CourseSummariesPage() {
 
         {/* Summaries List */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between text-xs text-slate-500 font-semibold">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600 font-semibold">
             <span>تم العثور على {filteredSummaries.length} ملخص دراسي</span>
             <span>PDF جاهز للتحميل والطباعة</span>
           </div>
@@ -295,28 +295,28 @@ export default function CourseSummariesPage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="chip bg-blue-50 text-blue-700 font-bold border border-blue-200/60 px-2 py-0.5 text-[10px]">
+                    <span className="chip bg-blue-50 text-blue-700 font-bold border border-blue-200/60 px-2.5 py-1 text-xs">
                       {item.semester} · {item.fieldLabel}
                     </span>
-                    <span className="chip bg-slate-100 text-slate-600 text-[10px]">
+                    <span className="chip bg-slate-100 text-slate-600 text-xs tabular-nums">
                       {item.pages} صفحة ملخصة
                     </span>
                   </div>
 
-                  <h2 className="font-heading font-bold text-slate-900 text-base leading-snug">
+                  <h2 className="font-heading font-bold text-slate-900 text-base sm:text-lg leading-snug">
                     {item.title}
                   </h2>
 
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                  <p className="text-sm text-slate-600 leading-[1.7] line-clamp-3">
                     {item.description}
                   </p>
 
                   {/* Key Concepts Chips */}
-                  <div className="flex flex-wrap gap-1 pt-1">
+                  <div className="flex flex-wrap gap-1.5 pt-1">
                     {item.keyConcepts.map((concept, i) => (
                       <span
                         key={i}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-slate-50 border border-slate-200/80 text-slate-600 font-medium"
+                        className="text-xs px-2.5 py-1 rounded-md bg-slate-50 border border-slate-200/80 text-slate-600 font-medium"
                       >
                         ✓ {concept}
                       </span>
@@ -324,17 +324,17 @@ export default function CourseSummariesPage() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <Link
                     to={`/search?q=${encodeURIComponent(item.searchQuery)}`}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 hover:underline"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-800 hover:underline px-1"
                   >
-                    <FileText className="h-3.5 w-3.5" />
+                    <FileText className="h-4 w-4 shrink-0" />
                     <span>تصفح امتحانات {item.subjectAr}</span>
                   </Link>
                   <Link
                     to={`/examens?semester=${item.semester}`}
-                    className="chip bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-[10px]"
+                    className="inline-flex min-h-[44px] items-center rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-xs px-3 py-1.5"
                   >
                     امتحانات {item.semester} &larr;
                   </Link>
@@ -347,12 +347,12 @@ export default function CourseSummariesPage() {
         <AdSlot />
 
         {/* FAQs Section */}
-        <section className="rounded-3xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 space-y-4">
+        <section className="rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8 space-y-4">
           <div className="space-y-1">
             <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
               الأسئلة الشائعة حول ملخصات الدروس الجامعية بالمغرب
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-slate-600">
               كيفية استغلال الملخصات مع نماذج الامتحانات السابقة لتحصيل أعلى النقط.
             </p>
           </div>
@@ -366,15 +366,15 @@ export default function CourseSummariesPage() {
                 <button
                   type="button"
                   onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full p-4 text-right flex items-center justify-between gap-4 font-bold text-xs sm:text-sm text-slate-900 cursor-pointer"
+                  className="w-full min-h-[52px] p-4 text-right flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-slate-900 cursor-pointer"
                 >
                   <span>{faq.q}</span>
-                  <span className="p-1 rounded-lg bg-slate-100 text-slate-500 shrink-0">
+                  <span className="p-1.5 rounded-lg bg-slate-100 text-slate-500 shrink-0">
                     {openFaq === idx ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                   </span>
                 </button>
                 {openFaq === idx && (
-                  <div className="px-4 pb-4 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                  <div className="px-4 pb-4 pt-2 text-sm sm:text-base text-slate-600 leading-[1.7] border-t border-slate-100">
                     {faq.a}
                   </div>
                 )}

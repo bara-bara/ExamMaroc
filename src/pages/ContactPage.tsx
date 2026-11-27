@@ -40,10 +40,10 @@ export default function ContactPage() {
         />
 
         <header className="mt-4 mb-6">
-          <h1 className="font-heading text-3xl font-extrabold text-slate-900">
+          <h1 className="font-heading font-extrabold text-slate-900">
             اتصل بنا
           </h1>
-          <p className="mt-2 text-slate-600">
+          <p className="mt-2 text-base text-slate-600">
             يسعدنا تواصلك معنا لأي استفسار أو اقتراح أو ملاحظة بخصوص الامتحانات المنشورة.
           </p>
         </header>
@@ -51,16 +51,16 @@ export default function ContactPage() {
         {/* WhatsApp Direct Contact Box */}
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-5 mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-xs font-bold text-emerald-950 block">تواصل مباشر عبر واتساب (WhatsApp):</span>
+            <span className="text-xs sm:text-sm font-bold text-emerald-950 block">تواصل مباشر عبر واتساب (WhatsApp):</span>
             <a
               href="https://wa.me/212626551379"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-bold text-emerald-700 text-lg hover:underline dir-ltr inline-block font-mono"
+              className="font-bold text-emerald-700 text-lg hover:underline dir-ltr inline-flex items-center min-h-[44px] font-mono"
             >
               +212 626-551379
             </a>
-            <p className="text-[11px] text-emerald-800">
+            <p className="text-xs sm:text-sm text-emerald-800">
               متاح للرد على استفسارات الطلبة واستقبال نماذج الامتحانات والتصحيحات.
             </p>
           </div>
@@ -68,19 +68,19 @@ export default function ContactPage() {
             href="https://wa.me/212626551379"
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs shrink-0 inline-flex items-center gap-1.5"
+            className="min-h-[44px] rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs shrink-0 inline-flex items-center gap-1.5"
           >
             <span>مراسلة عبر واتساب</span>
           </a>
         </div>
 
         {submitted ? (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950 space-y-3">
+          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm sm:text-base text-amber-950 space-y-3">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="h-5 w-5 text-amber-600 shrink-0" />
-              <h3 className="font-bold text-base">تم تجهيز نص رسالتك</h3>
+              <h3 className="font-bold text-base sm:text-lg">تم تجهيز نص رسالتك</h3>
             </div>
-            <p className="text-xs text-amber-900 leading-relaxed">
+            <p className="text-sm text-amber-900 leading-[1.7]">
               تنبيه صادق: هذه المنصة غير متصلة بخادم إرسال آلي خلفي حتى الآن، لذا لم يتم إرسال الرسالة لأي بريد إلكتروني. لضمان وصول استفسارك أو نموذج الامتحان فورياً لمشرفي المنصة، يرجى الضغط على الزر أدناه لإرسال نص رسالتك مباشرة عبر تطبيق واتساب:
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -90,26 +90,26 @@ export default function ContactPage() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
               >
                 <Send className="h-4 w-4" />
                 <span>إرسال نص الرسالة عبر واتساب الآن</span>
               </a>
               <button
                 onClick={() => setSubmitted(false)}
-                className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2"
+                className="min-h-[44px] text-sm font-semibold text-slate-600 hover:text-slate-900 px-4 py-2 rounded-xl hover:bg-amber-100 cursor-pointer"
               >
                 تعديل الرسالة
               </button>
             </div>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="card-academic p-6 sm:p-8 space-y-4 bg-white">
-            <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs text-blue-900 leading-relaxed">
+          <form onSubmit={handleSubmit} className="card-academic p-5 sm:p-8 space-y-4 bg-white">
+            <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3.5 text-xs sm:text-sm text-blue-900 leading-relaxed">
               <strong>توضيح تقني:</strong> نظراً لعدم ربط استمارة الموقع بخادم خلفي لاستقبال المراسلات بعد، فإن إرسال الرسالة سيتيح لك تحويلها مباشرة إلى رقم الواتساب المعتمد لضمان وصولها والرد عليها دون وسيط.
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">
                 الاسم الكامل *
               </label>
               <input
@@ -118,12 +118,12 @@ export default function ContactPage() {
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 placeholder="مثال: يوسف العلمي"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base outline-none focus:border-blue-500 focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">
                 البريد الإلكتروني *
               </label>
               <input
@@ -132,12 +132,12 @@ export default function ContactPage() {
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 placeholder="example@domain.com"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base outline-none focus:border-blue-500 focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">
                 الموضوع
               </label>
               <input
@@ -145,12 +145,12 @@ export default function ContactPage() {
                 value={formData.subject}
                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                 placeholder="استفسار، اقتراح نموذج، حقوق نشر..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base outline-none focus:border-blue-500 focus:bg-white"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label className="block text-sm font-bold text-slate-700 mb-1.5">
                 الرسالة *
               </label>
               <textarea
@@ -159,13 +159,13 @@ export default function ContactPage() {
                 value={formData.message}
                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 placeholder="اكتب رسالتك أو تفاصيل النموذج المقترح هنا..."
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-blue-500 focus:bg-white resize-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base outline-none focus:border-blue-500 focus:bg-white resize-none"
               />
             </div>
 
             <button
               type="submit"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700 transition-colors"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm sm:text-base font-bold text-white shadow-sm hover:bg-blue-700 transition-colors cursor-pointer"
             >
               <Send className="h-4 w-4" />
               <span>إرسال الرسالة</span>

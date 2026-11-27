@@ -463,12 +463,12 @@ export default function ExamDetailPage() {
             </span>
           </div>
 
-          <h1 className="font-heading text-xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 leading-snug sm:leading-tight">
+          <h1 className="font-heading font-extrabold text-slate-900">
             {cleanExamTitle}
           </h1>
 
           {exam.description && (
-            <p className="mt-3 text-sm sm:text-base text-slate-600 max-w-4xl leading-relaxed">
+            <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-4xl leading-[1.7]">
               {exam.description}
             </p>
           )}
@@ -527,7 +527,7 @@ export default function ExamDetailPage() {
                     setReportType('suggest_correction');
                     setIsReportOpen(true);
                   }}
-                  className="shrink-0 text-xs font-bold text-blue-600 hover:text-blue-700 bg-white border border-blue-200 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors"
+                  className="shrink-0 inline-flex items-center min-h-[44px] text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-700 bg-white border border-blue-200 px-3.5 py-2 rounded-xl hover:bg-blue-50 transition-colors cursor-pointer"
                 >
                   اقتراح تصحيح
                 </button>
@@ -537,21 +537,21 @@ export default function ExamDetailPage() {
             {/* Viewer Card */}
             <div className="card-academic overflow-hidden bg-white shadow-sm border border-slate-200">
               {/* Viewer header bar */}
-              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/80 px-4 py-3">
-                <h2 className="inline-flex items-center gap-2 text-sm font-bold text-slate-800">
-                  <FileText className="h-4 w-4 text-red-600" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/80 px-4 py-3">
+                <h2 className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-slate-800">
+                  <FileText className="h-4 w-4 text-red-600 shrink-0" />
                   <span>معاينة نموذج الامتحان ({fileInfo.badgeLabel})</span>
                 </h2>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={handlePrintablePaper}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-2.5 py-1 rounded-md hover:bg-slate-50 transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
                     title="طباعة ورقة الامتحان"
                   >
-                    <Printer className="h-3.5 w-3.5" />
+                    <Printer className="h-4 w-4 shrink-0" />
                     <span className="hidden sm:inline">طباعة</span>
                   </button>
-                  <span className="chip bg-slate-200/80 text-slate-700 font-mono text-xs">
+                  <span className="chip bg-slate-200/80 text-slate-700 font-mono text-xs max-w-[140px] sm:max-w-xs truncate">
                     {fileInfo.displayFileName}
                   </span>
                 </div>
@@ -622,7 +622,7 @@ export default function ExamDetailPage() {
                     href={exam.source_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-5 inline-flex items-center gap-2 rounded-xl bg-amber-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-amber-700 transition-colors"
+                    className="mt-5 inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-amber-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-amber-700 transition-colors"
                   >
                     <ExternalLink className="h-4 w-4" />
                     <span>فتح مجلد الامتحانات على Google Drive</span>
@@ -670,13 +670,13 @@ export default function ExamDetailPage() {
 
               {/* Action Toolbar underneath Viewer */}
               <div className="p-4 sm:p-5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                   <button
                     onClick={handleDownload}
                     disabled={!fileInfo.isAvailable}
-                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-emerald-600 px-5 py-2.5 text-sm sm:text-base font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-95 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <Download className="h-4 w-4" />
+                    <Download className="h-4 w-4 shrink-0" />
                     <span>
                       {fileInfo.isImages
                         ? 'تحميل ورقة الامتحان (JPG)'
@@ -695,23 +695,23 @@ export default function ExamDetailPage() {
                       href={exam.source_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="h-4 w-4 shrink-0" />
                       <span>معاينة في نافذة جديدة</span>
                     </a>
                   )}
 
                   <button
                     onClick={handlePrintablePaper}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
-                    <Printer className="h-3.5 w-3.5" />
+                    <Printer className="h-4 w-4 shrink-0" />
                     <span>عرض ورقة قابلة للطباعة</span>
                   </button>
                 </div>
 
-                <div className="text-xs text-slate-500 font-medium">
+                <div className="text-sm text-slate-500 font-medium tabular-nums">
                   تم تحميله <strong className="text-slate-900 font-bold">{downloadCount}</strong> مرة
                 </div>
               </div>
@@ -848,18 +848,18 @@ export default function ExamDetailPage() {
               </dl>
 
               {/* Verification & Trust Breakdown */}
-              <div className="pt-4 border-t border-slate-100 bg-slate-50/70 -mx-6 -mb-6 p-4 rounded-b-2xl space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+              <div className="mt-4 pt-4 border-t border-slate-100 bg-slate-50/70 rounded-xl p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-1.5">
                     <ShieldCheck className="h-4 w-4 text-emerald-600" />
                     حالة التحقق والاعتماد:
                   </span>
-                  <span className="chip bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                  <span className="chip bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                     {fileInfo.isAvailable ? 'الرابط متاح ومفحوص' : 'قيد التدقيق'}
                   </span>
                 </div>
 
-                <div className="text-[11px] text-slate-600 space-y-1">
+                <div className="text-xs sm:text-sm text-slate-600 space-y-1.5">
                   <p>
                     <strong className="text-slate-800">صيغة الملف:</strong> {fileInfo.label}
                   </p>
@@ -887,9 +887,9 @@ export default function ExamDetailPage() {
                 {/* Report button */}
                 <button
                   onClick={() => setIsReportOpen(true)}
-                  className="mt-2 w-full inline-flex items-center justify-center gap-1.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg border border-rose-200 transition-colors"
+                  className="mt-2 w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2 text-xs sm:text-sm font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-xl border border-rose-200 transition-colors cursor-pointer"
                 >
-                  <Flag className="h-3 w-3" />
+                  <Flag className="h-3.5 w-3.5 shrink-0" />
                   <span>الإبلاغ عن رابط معطل أو اقتراح تصحيح</span>
                 </button>
               </div>
@@ -897,7 +897,7 @@ export default function ExamDetailPage() {
 
             {/* Share Card */}
             <div className="card-academic p-5 space-y-3">
-              <span className="text-xs font-bold text-slate-900 block">
+              <span className="text-sm font-bold text-slate-900 block">
                 مشاركة وتواصل عبر واتساب:
               </span>
               <div className="flex items-center gap-2">
@@ -907,14 +907,15 @@ export default function ExamDetailPage() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 py-2.5 text-center rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition-colors shadow-xs"
+                  className="flex-1 inline-flex items-center justify-center min-h-[44px] py-2.5 text-center rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition-colors shadow-xs"
                 >
                   مشاركة عبر واتساب
                 </a>
                 <button
                   onClick={handleCopyLink}
-                  className="p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] p-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
                   title="نسخ الرابط"
+                  aria-label="نسخ الرابط"
                 >
                   {copiedLink ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
                 </button>
@@ -925,7 +926,7 @@ export default function ExamDetailPage() {
                   href="https://wa.me/212626551379"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between text-xs text-slate-600 hover:text-emerald-700 font-medium py-1"
+                  className="flex items-center justify-between min-h-[44px] text-xs sm:text-sm text-slate-600 hover:text-emerald-700 font-medium py-1"
                 >
                   <span>رقم الواتساب للتواصل:</span>
                   <span className="font-bold font-mono text-emerald-600 dir-ltr">+212 626-551379</span>
@@ -967,11 +968,11 @@ export default function ExamDetailPage() {
           <p className="text-xs text-slate-600">
             تصفح باقي امتحانات هذه الشعبة والكلية لتعزيز تحضيرك ومراجعة جميع الدورات السابقة:
           </p>
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 pt-1 text-xs">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3 pt-1 text-xs sm:text-sm">
             {sub && (
               <Link
                 to={`/search?q=${encodeURIComponent(sub.name_ar)}`}
-                className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
+                className="min-h-[44px] p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
               >
                 <span className="truncate">جميع امتحانات مادة {sub.name_ar}</span>
                 <ArrowLeft className="h-3.5 w-3.5 text-blue-600 shrink-0 mr-1" />
@@ -980,7 +981,7 @@ export default function ExamDetailPage() {
             {exam.semester && (
               <Link
                 to={`/examens?semester=${exam.semester}`}
-                className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
+                className="min-h-[44px] p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
               >
                 <span className="truncate">جميع نماذج امتحانات الفصل {exam.semester}</span>
                 <ArrowLeft className="h-3.5 w-3.5 text-blue-600 shrink-0 mr-1" />
@@ -989,7 +990,7 @@ export default function ExamDetailPage() {
             {uni && prog && (
               <Link
                 to={`/universites/${uni.slug}/${prog.slug}`}
-                className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
+                className="min-h-[44px] p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
               >
                 <span className="truncate">امتحانات {prog.name_fr ? `شعبة ${prog.name_fr}` : formatProgramName(prog.name_ar)}</span>
                 <ArrowLeft className="h-3.5 w-3.5 text-blue-600 shrink-0 mr-1" />
@@ -998,7 +999,7 @@ export default function ExamDetailPage() {
             {uni && (
               <Link
                 to={`/universites/${uni.slug}`}
-                className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
+                className="min-h-[44px] p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
               >
                 <span className="truncate">دليل كليات {uni.name_ar}</span>
                 <ArrowLeft className="h-3.5 w-3.5 text-blue-600 shrink-0 mr-1" />
@@ -1006,14 +1007,14 @@ export default function ExamDetailPage() {
             )}
             <Link
               to="/examens-corriges"
-              className="p-3 rounded-xl bg-white border border-emerald-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors flex items-center justify-between font-semibold text-emerald-800 shadow-2xs"
+              className="min-h-[44px] p-3 rounded-xl bg-white border border-emerald-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-colors flex items-center justify-between font-semibold text-emerald-800 shadow-2xs"
             >
               <span className="truncate">قسم الامتحانات المصححة بالكامل</span>
               <ArrowLeft className="h-3.5 w-3.5 text-emerald-600 shrink-0 mr-1" />
             </Link>
             <Link
               to={`/examens?year=${exam.year}`}
-              className="p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
+              className="min-h-[44px] p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-300 hover:bg-blue-50/50 transition-colors flex items-center justify-between font-semibold text-slate-800 shadow-2xs"
             >
               <span className="truncate">نماذج امتحانات سنة {exam.year}</span>
               <ArrowLeft className="h-3.5 w-3.5 text-blue-600 shrink-0 mr-1" />
@@ -1027,7 +1028,7 @@ export default function ExamDetailPage() {
             <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
               الأسئلة الشائعة حول امتحان {stripExamPrefix(exam.title)}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-500">
               أهم الاستفسارات المتكررة حول تحميل هذا النموذج ({fileInfo.badgeLabel}) وعناصر الإجابة.
             </p>
           </div>
@@ -1041,10 +1042,10 @@ export default function ExamDetailPage() {
                 <button
                   type="button"
                   onClick={() => setOpenFaqIndex(openFaqIndex === idx ? null : idx)}
-                  className="w-full p-4 flex items-center justify-between gap-3 text-right text-xs sm:text-sm font-bold text-slate-800 hover:text-blue-600 transition-colors"
+                  className="w-full min-h-[48px] p-4 flex items-center justify-between gap-3 text-right text-sm sm:text-base font-bold text-slate-800 hover:text-blue-600 transition-colors cursor-pointer"
                 >
                   <span>{faq.question}</span>
-                  <span className="p-1 rounded-lg bg-slate-100 text-slate-500 shrink-0">
+                  <span className="p-1.5 rounded-lg bg-slate-100 text-slate-500 shrink-0">
                     {openFaqIndex === idx ? (
                       <ChevronUp className="h-4 w-4" />
                     ) : (
@@ -1053,7 +1054,7 @@ export default function ExamDetailPage() {
                   </span>
                 </button>
                 {openFaqIndex === idx && (
-                  <div className="px-4 pb-4 pt-1 text-xs text-slate-600 leading-relaxed border-t border-slate-100 animate-in fade-in duration-150">
+                  <div className="px-4 pb-4 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100 animate-in fade-in duration-150">
                     {faq.answer}
                   </div>
                 )}
@@ -1071,14 +1072,14 @@ export default function ExamDetailPage() {
               </h2>
               <Link
                 to="/examens"
-                className="text-xs sm:text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1"
+                className="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center min-h-[44px] gap-1 shrink-0"
               >
                 <span>عرض المزيد</span>
                 <ArrowRight className="h-3.5 w-3.5 rotate-180" />
               </Link>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
               {relatedExams.map((item) => (
                 <ExamCard key={item.id} exam={item} />
               ))}
@@ -1095,7 +1096,7 @@ export default function ExamDetailPage() {
         <div className="flex items-center gap-1.5 px-0.5">
           <Link
             to="/examens"
-            className="flex items-center justify-center rounded-xl border border-slate-200 bg-slate-100/90 p-2.5 text-slate-700 hover:bg-slate-200 shrink-0 min-h-[42px] min-w-[42px]"
+            className="flex items-center justify-center rounded-xl border border-slate-200 bg-slate-100/90 p-2.5 text-slate-700 hover:bg-slate-200 shrink-0 min-h-[44px] min-w-[44px]"
             title="الرجوع لقائمة الامتحانات"
             aria-label="الرجوع لقائمة الامتحانات"
           >
@@ -1104,7 +1105,7 @@ export default function ExamDetailPage() {
           <button
             onClick={handleDownload}
             disabled={!fileInfo.isAvailable}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 px-3 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition-all min-h-[42px] disabled:opacity-50"
+            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2.5 px-3 text-sm font-bold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition-all min-h-[44px] disabled:opacity-50"
           >
             <Download className="h-4 w-4 shrink-0" />
             <span className="truncate">
@@ -1120,9 +1121,9 @@ export default function ExamDetailPage() {
               href={exam.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 min-h-[42px] shrink-0"
+              className="flex items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-bold text-slate-700 hover:bg-slate-100 min-h-[44px] shrink-0"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
+              <ExternalLink className="h-4 w-4 shrink-0" />
               <span>معاينة</span>
             </a>
           )}
@@ -1132,7 +1133,7 @@ export default function ExamDetailPage() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 min-h-[42px] min-w-[42px] shrink-0"
+            className="flex items-center justify-center p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 min-h-[44px] min-w-[44px] shrink-0"
             title="مشاركة عبر واتساب"
             aria-label="مشاركة عبر واتساب"
           >
@@ -1144,29 +1145,30 @@ export default function ExamDetailPage() {
       {/* Report Modal */}
       {isReportOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl border border-slate-100 text-right">
+          <div className="relative w-full max-w-lg max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-5 sm:p-6 shadow-2xl border border-slate-100 text-right">
             <button
               onClick={() => setIsReportOpen(false)}
-              className="absolute left-4 top-4 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+              className="absolute left-3 top-3 inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+              aria-label="إغلاق"
             >
               <X className="h-5 w-5" />
             </button>
 
-            <div className="flex items-center gap-2 mb-3 text-slate-900">
-              <Flag className="h-5 w-5 text-rose-600" />
+            <div className="flex items-center gap-2 mb-3 text-slate-900 pl-10">
+              <Flag className="h-5 w-5 text-rose-600 shrink-0" />
               <h3 className="font-heading text-lg font-bold">
                 الإبلاغ عن مشكلة في نموذج الامتحان
               </h3>
             </div>
 
-            <p className="text-xs text-slate-500 mb-3">
+            <p className="text-xs sm:text-sm text-slate-500 mb-3">
               نموذج: <strong className="text-slate-800">{cleanExamTitle}</strong>
             </p>
 
             {/* Honest Architecture Notice */}
-            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs text-amber-900">
+            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs sm:text-sm text-amber-900">
               <p className="font-semibold mb-0.5">ℹ️ تنبيه شفاف للطلبة:</p>
-              <p className="text-[11px] text-amber-800 leading-relaxed">
+              <p className="text-xs text-amber-800 leading-relaxed">
                 استمارة الموقع لا تزال قيد الربط البرمجي بخادم مركزي. لإيصال تصحيحك أو إبلاغ المشرفين بالرابط المعطل بشكل فوري ومباشر، نرجو الضغط على زر الإرسال عبر واتساب.
               </p>
             </div>
@@ -1180,7 +1182,7 @@ export default function ExamDetailPage() {
                   <h4 className="font-heading font-bold text-base text-slate-900">
                     تم تسجيل الملاحظة في متصفحك
                   </h4>
-                  <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+                  <p className="mt-1 text-xs sm:text-sm text-slate-500 max-w-sm mx-auto">
                     لضمان وصول البلاغ لطاقم المراجعة مباشرة وتحديث الرابط، يُرجى تأكيد إرساله عبر الواتساب:
                   </p>
                 </div>
@@ -1190,7 +1192,7 @@ export default function ExamDetailPage() {
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
                 >
                   <span>إرسال البلاغ فورياً عبر واتساب</span>
                 </a>
@@ -1198,13 +1200,13 @@ export default function ExamDetailPage() {
             ) : (
               <form onSubmit={handleReportSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                     نوع المشكلة:
                   </label>
                   <select
                     value={reportType}
                     onChange={(e: any) => setReportType(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
                   >
                     <option value="broken_link">رابط التحميل أو المعاينة لا يعمل (Lien mort)</option>
                     <option value="wrong_file">الملف لا يطابق العنوان أو المادة</option>
@@ -1215,7 +1217,7 @@ export default function ExamDetailPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                     تفاصيل الخلل أو الملاحظة:
                   </label>
                   <textarea
@@ -1224,12 +1226,12 @@ export default function ExamDetailPage() {
                     value={reportDetails}
                     onChange={(e) => setReportDetails(e.target.value)}
                     placeholder="اكتب توضيحاً للخلل الذي واجهته حتى نتمكن من حله بسرعة..."
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
                   ></textarea>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs sm:text-sm font-semibold text-slate-700 mb-1.5">
                     وسيلة التواصل (اختياري):
                   </label>
                   <input
@@ -1237,7 +1239,7 @@ export default function ExamDetailPage() {
                     value={reportContact}
                     onChange={(e) => setReportContact(e.target.value)}
                     placeholder="رقم الهاتف أو البريد الإلكتروني"
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 
@@ -1245,13 +1247,13 @@ export default function ExamDetailPage() {
                   <button
                     type="button"
                     onClick={() => setIsReportOpen(false)}
-                    className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+                    className="min-h-[44px] rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     إلغاء
                   </button>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     حفظ بالمتصفح
                   </button>
@@ -1261,9 +1263,9 @@ export default function ExamDetailPage() {
                     )}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
+                    className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-700 transition-colors shadow-xs"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-3.5 w-3.5 shrink-0" />
                     <span>إرسال عبر واتساب</span>
                   </a>
                 </div>

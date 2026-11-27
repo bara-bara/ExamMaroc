@@ -407,31 +407,31 @@ export default function DisciplineLandingPage() {
         <Breadcrumbs items={breadcrumbs} />
 
         {/* Hero Section */}
-        <header className="mt-4 rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+        <header className="mt-4 rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 p-5 sm:p-10 text-white shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3.5 py-1 text-xs font-semibold text-blue-300 border border-blue-400/30 mb-3">
-              <BookOpen className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/20 px-3.5 py-1 text-xs sm:text-sm font-semibold text-blue-300 border border-blue-400/30 mb-3">
+              <BookOpen className="h-4 w-4 shrink-0" />
               <span>{config.badge}</span>
             </span>
-            <h1 className="font-heading text-2xl sm:text-4xl font-extrabold leading-tight">
+            <h1 className="font-heading font-extrabold leading-tight">
               {config.name_ar}
             </h1>
-            <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+            <p className="mt-3 text-sm sm:text-base text-slate-300 leading-[1.7] max-w-2xl">
               {config.description}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-slate-300">
-              <span className="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-lg backdrop-blur-xs">
-                <FileText className="h-3.5 w-3.5 text-blue-400" />
+            <div className="mt-5 flex flex-wrap items-center gap-2.5 text-xs sm:text-sm text-slate-200">
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-xs">
+                <FileText className="h-4 w-4 text-blue-400 shrink-0" />
                 <span>{filteredExams.length} نموذج متاح للتحميل</span>
               </span>
-              <span className="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-lg backdrop-blur-xs">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-xs">
+                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>نماذج مرفقة بالتصحيح وسلم التنقيط</span>
               </span>
-              <span className="flex items-center gap-1 bg-white/10 px-3 py-1 rounded-lg backdrop-blur-xs">
-                <Download className="h-3.5 w-3.5 text-amber-400" />
+              <span className="flex items-center gap-1.5 bg-white/10 px-3 py-1.5 rounded-lg backdrop-blur-xs">
+                <Download className="h-4 w-4 text-amber-400 shrink-0" />
                 <span>صيغة PDF نقية ومباشرة</span>
               </span>
             </div>
@@ -439,9 +439,9 @@ export default function DisciplineLandingPage() {
         </header>
 
         {/* Semester Modules Guide */}
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 className="font-heading text-sm sm:text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
-            <GraduationCap className="h-4 w-4 text-blue-600" />
+        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm">
+          <h2 className="font-heading text-base sm:text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <GraduationCap className="h-5 w-5 text-blue-600 shrink-0" />
             <span>مواد ومجزوءات الشعبة حسب الفصول الدراسية (S1 - S6)</span>
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -449,19 +449,19 @@ export default function DisciplineLandingPage() {
               <button
                 key={sem}
                 onClick={() => setSelectedSemester(selectedSemester === sem ? 'all' : sem)}
-                className={`p-3 rounded-xl border text-right transition-all cursor-pointer ${
+                className={`min-h-[56px] p-3 rounded-xl border text-right transition-all cursor-pointer ${
                   selectedSemester === sem
                     ? 'border-blue-600 bg-blue-50/80 shadow-xs'
                     : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100/70 hover:border-slate-300'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm text-blue-700">{sem}</span>
+                  <span className="font-bold text-sm sm:text-base text-blue-700">{sem}</span>
                   {selectedSemester === sem && (
                     <span className="h-2 w-2 rounded-full bg-blue-600"></span>
                   )}
                 </div>
-                <div className="mt-1 text-[11px] text-slate-500 font-medium truncate">
+                <div className="mt-1 text-xs text-slate-600 font-medium truncate">
                   {config.modulesBySemester[sem]?.[0] || 'المجزوءات'}
                 </div>
               </button>
@@ -474,13 +474,13 @@ export default function DisciplineLandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="ابحث عن مادة أو أستاذ..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3 text-xs sm:text-sm text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-3 text-base text-slate-900 focus:border-blue-500 focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -490,7 +490,7 @@ export default function DisciplineLandingPage() {
                 value={selectedUni}
                 onChange={(e) => setSelectedUni(e.target.value)}
                 aria-label="اختر الجامعة"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3 text-xs sm:text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3 text-base text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
               >
                 <option value="">جميع الجامعات</option>
                 {universities.map((u) => (
@@ -507,7 +507,7 @@ export default function DisciplineLandingPage() {
                 value={selectedCorrType}
                 onChange={(e) => setSelectedCorrType(e.target.value)}
                 aria-label="نوع التصحيح"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3 text-xs sm:text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3 text-base text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
               >
                 <option value="all">كافة النماذج (مصححة وبدون تصحيح)</option>
                 <option value="with_corr">نماذج مرفقة بالتصحيح فقط</option>
@@ -519,9 +519,9 @@ export default function DisciplineLandingPage() {
 
         {/* Exams Grid */}
         <section className="mt-8">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-blue-600" />
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
+              <FileText className="h-5 w-5 text-blue-600 shrink-0" />
               <span>
                 امتحانات {config.name_ar} {selectedSemester !== 'all' ? `— الفصل ${selectedSemester}` : ''} ({filteredExams.length} نموذج)
               </span>
@@ -529,7 +529,7 @@ export default function DisciplineLandingPage() {
             {selectedSemester !== 'all' && (
               <button
                 onClick={() => setSelectedSemester('all')}
-                className="text-xs font-semibold text-blue-600 hover:underline"
+                className="inline-flex min-h-[44px] items-center px-3 rounded-xl text-xs sm:text-sm font-semibold text-blue-600 hover:bg-blue-50 cursor-pointer"
               >
                 عرض كافة الفصول
               </button>
@@ -543,12 +543,12 @@ export default function DisciplineLandingPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 sm:p-10 text-center">
               <BookOpen className="mx-auto h-12 w-12 text-slate-400" />
-              <h3 className="mt-3 font-heading font-bold text-base text-slate-800">
+              <h3 className="mt-3 font-heading font-bold text-lg text-slate-800">
                 لا توجد نماذج متطابقة مع هذه الفلاتر
               </h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-sm text-slate-600">
                 جرب إزالة بعض الفلاتر لعرض كافة النماذج المتاحة لهذه الشعبة.
               </p>
               <button
@@ -558,7 +558,7 @@ export default function DisciplineLandingPage() {
                   setSelectedUni('');
                   setSearchQuery('');
                 }}
-                className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer"
               >
                 إلغاء جميع الفلاتر
               </button>
@@ -568,8 +568,8 @@ export default function DisciplineLandingPage() {
 
         {/* FAQs */}
         {config.faqs && config.faqs.length > 0 && (
-          <section className="mt-12 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 className="font-heading text-lg font-bold text-slate-900 mb-4 flex items-center gap-2">
+          <section className="mt-12 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
+            <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
               <HelpCircle className="h-5 w-5 text-blue-600" />
               <span>الأسئلة المتكررة حول {config.name_ar}</span>
             </h2>
@@ -583,7 +583,7 @@ export default function DisciplineLandingPage() {
                   >
                     <button
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full flex items-center justify-between p-4 text-right font-bold text-sm text-slate-900 hover:text-blue-600 transition-colors"
+                      className="w-full min-h-[52px] flex items-center justify-between gap-3 p-4 text-right font-bold text-sm sm:text-base text-slate-900 hover:text-blue-600 transition-colors cursor-pointer"
                     >
                       <span>{faq.question}</span>
                       {isOpen ? (
@@ -593,7 +593,7 @@ export default function DisciplineLandingPage() {
                       )}
                     </button>
                     {isOpen && (
-                      <div className="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/40 pt-3">
+                      <div className="px-4 pb-4 text-sm sm:text-base text-slate-600 leading-[1.7] border-t border-slate-200/40 pt-3">
                         {faq.answer}
                       </div>
                     )}

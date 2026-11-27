@@ -171,41 +171,41 @@ function generateHtml(cfg: RouteConfig): string {
 
   // 6. Inject semantic HTML inside <div id="root"> only for sub-pages, keeping homepage clean to prevent FOUC flash
   const rootContent = `
-    <div style="min-height: 100vh; background-color: #F8FAFC; color: #0F172A; font-family: system-ui, -apple-system, sans-serif; line-height: 1.6;">
-      <header style="background: #FFFFFF; border-bottom: 1px solid #E2E8F0; padding: 0.85rem 1.25rem; display: flex; align-items: center; justify-content: space-between;">
-        <a href="/" style="display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: #0F172A; font-weight: 800; font-size: 1.1rem;">
-          <span style="background: #2563EB; color: white; padding: 0.2rem 0.5rem; border-radius: 0.375rem; font-size: 0.8rem; font-weight: 900;">EM</span>
+    <div style="min-height: 100vh; width: 100%; max-width: 100%; overflow-x: clip; box-sizing: border-box; background-color: #F8FAFC; color: #0F172A; font-family: 'Cairo', system-ui, -apple-system, sans-serif; font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem); line-height: 1.7;">
+      <header style="background: #FFFFFF; border-bottom: 1px solid #E2E8F0; padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+        <a href="/" style="display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; text-decoration: none; color: #0F172A; font-weight: 800; font-size: 1.15rem; white-space: nowrap;">
+          <span style="background: #2563EB; color: white; padding: 0.25rem 0.55rem; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 900;">EM</span>
           <span>ExamMaroc</span>
         </a>
-        <nav style="display: flex; gap: 1rem; font-size: 0.85rem;">
-          <a href="/" style="color: #475569; text-decoration: none; font-weight: 600;">الرئيسية</a>
-          <a href="/universites" style="color: #475569; text-decoration: none; font-weight: 600;">الجامعات</a>
-          <a href="/examens" style="color: #475569; text-decoration: none; font-weight: 600;">الامتحانات</a>
-          <a href="/examens-corriges" style="color: #2563EB; text-decoration: none; font-weight: 700;">المصححة</a>
-          <a href="/subjects" style="color: #475569; text-decoration: none; font-weight: 600;">المواد</a>
+        <nav style="display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.95rem;">
+          <a href="/" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">الرئيسية</a>
+          <a href="/universites" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">الجامعات</a>
+          <a href="/examens" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">الامتحانات</a>
+          <a href="/examens-corriges" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #2563EB; text-decoration: none; font-weight: 700; white-space: nowrap;">المصححة</a>
+          <a href="/subjects" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">المواد</a>
         </nav>
       </header>
-      <main style="max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem;">
-        <nav aria-label="Breadcrumb" style="font-size: 0.875rem; margin-bottom: 1.5rem; color: #64748b;">
+      <main style="width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem);">
+        <nav aria-label="Breadcrumb" style="font-size: 0.875rem; margin-bottom: 1.5rem; color: #64748b; display: flex; flex-wrap: wrap; gap: 0.25rem;">
           ${cfg.breadcrumbs.map((b, i) => `
             ${i > 0 ? ' <span style="margin: 0 0.25rem;">&gt;</span> ' : ''}
-            <a href="${b.url.replace(BASE_URL, '') || '/'}" style="color: #2563eb; text-decoration: none;">${escapeHtml(b.name)}</a>
+            <a href="${b.url.replace(BASE_URL, '') || '/'}" style="color: #2563eb; text-decoration: none; padding: 0.25rem 0;">${escapeHtml(b.name)}</a>
           `).join('')}
         </nav>
         <header style="margin-bottom: 2rem;">
-          <h1 style="font-size: 2rem; font-weight: 800; color: #0f172a; line-height: 1.3; margin-bottom: 0.75rem;">${escapeHtml(cfg.h1)}</h1>
-          <p style="font-size: 1.1rem; color: #475569; line-height: 1.7;">${escapeHtml(cfg.description)}</p>
+          <h1 style="font-size: clamp(1.75rem, 1.3rem + 1.85vw, 3rem); font-weight: 800; color: #0f172a; line-height: 1.28; margin-bottom: 0.75rem;">${escapeHtml(cfg.h1)}</h1>
+          <p style="font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem); color: #475569; line-height: 1.7;">${escapeHtml(cfg.description)}</p>
         </header>
         ${cfg.bodyHtml}
       </main>
-      <footer style="margin-top: 3rem; padding: 2rem 1rem; border-top: 1px solid #e2e8f0; font-size: 0.875rem; color: #94a3b8; text-align: center; background: #FFFFFF;">
+      <footer style="margin-top: 3rem; padding: 2rem 1rem; border-top: 1px solid #e2e8f0; font-size: 0.95rem; color: #64748b; text-align: center; background: #FFFFFF;">
         <p>منصة ExamMaroc - الأرشيف الأكاديمي المفتوح لجميع امتحانات الجامعات المغربية مع التصحيح الرسمي مجاناً.</p>
-        <p style="margin-top: 0.5rem;">
-          <a href="/universites" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">الجامعات المغربية</a> |
-          <a href="/examens" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">جميع الامتحانات</a> |
-          <a href="/examens-corriges" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">الامتحانات المصححة</a> |
-          <a href="/subjects" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">المواد الدراسية</a> |
-          <a href="/etablissements" style="color: #2563eb; text-decoration: none; margin: 0 0.5rem;">الكليات والمعاهد</a>
+        <p style="margin-top: 0.75rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem;">
+          <a href="/universites" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">الجامعات المغربية</a>
+          <a href="/examens" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">جميع الامتحانات</a>
+          <a href="/examens-corriges" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">الامتحانات المصححة</a>
+          <a href="/subjects" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">المواد الدراسية</a>
+          <a href="/etablissements" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">الكليات والمعاهد</a>
         </p>
       </footer>
     </div>

@@ -256,7 +256,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 )}
               </div>
 
-              <h1 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
+              <h1 className="font-heading font-black text-white leading-tight">
                 {isIbnZohr
                   ? 'امتحانات جامعة ابن زهر بأكادير والكليات التابعة لها'
                   : `امتحانات ${university.name_ar}`}
@@ -271,7 +271,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 <span>{university.city_ar} · {university.city} (سوس ماسة والأقاليم الجنوبية)</span>
               </p>
 
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+              <p className="text-sm sm:text-base text-slate-300 leading-[1.7] pt-1">
                 {isIbnZohr
                   ? 'دليل وبنك نماذج امتحانات كلية العلوم القانونية والاقتصادية والاجتماعية بأكادير وأيت ملول (FSJES / FSJESAM)، كلية الآداب والعلوم الإنسانية (FLSH)، وكلية العلوم (FSA) للفصول S1 إلى S6 بصيغة PDF مع عناصر الإجابة الرسمية وطريقة سحب استدعاء الامتحان عبر Apogee.'
                   : university.description}
@@ -282,7 +282,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
             <div className="flex flex-col sm:flex-row md:flex-col gap-2.5 w-full md:w-auto shrink-0">
               <a
                 href="#exam-list"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-blue-500 transition-all text-center"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-md hover:bg-blue-500 transition-all text-center"
               >
                 <Download className="h-4 w-4" />
                 <span>تحميل نماذج الامتحانات ({allExams.length})</span>
@@ -291,7 +291,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
               {isIbnZohr && (
                 <a
                   href="#convocation-guide"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-3 text-xs sm:text-sm font-bold text-white transition-all text-center"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 px-5 py-3 text-sm font-bold text-white transition-all text-center"
                 >
                   <Printer className="h-4 w-4 text-emerald-400" />
                   <span>دليل استدعاء الامتحان Apogee</span>
@@ -321,22 +321,22 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
             <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
               {/* Card 1: Convocation Apogee */}
               <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
-                <div className="flex items-center gap-2 text-blue-700 font-bold text-sm">
+                <div className="flex items-center gap-2 text-blue-700 font-bold text-sm sm:text-base">
                   <Printer className="h-4 w-4" />
                   <span>طريقة سحب الاستدعاء</span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   يتم استخراج استدعاء الامتحانات عبر المنصة الإلكترونية للشؤون الطلابية الخاصة بالكلية (مثل <strong>FSJESAM UIZ</strong> أو <strong>FSJES Agadir</strong>) بإدخال <strong>الرقم الوطني (مسار CNE)</strong> ورقم التسجيل <strong>(Apogee)</strong> وطباعته على ورقة A4.
                 </p>
               </div>
 
               {/* Card 2: Mandatory Documents */}
               <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
-                <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm">
+                <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm sm:text-base">
                   <FileCheck className="h-4 w-4" />
                   <span>الوثائق الإلزامية بالقاعة</span>
                 </div>
-                <ul className="text-xs text-slate-600 space-y-1 list-disc list-inside">
+                <ul className="text-xs sm:text-sm text-slate-600 space-y-1.5 list-disc list-inside">
                   <li>استدعاء الامتحان المطبوع (A4)</li>
                   <li>بطاقة الطالب أو شهادة التسجيل الصالحة</li>
                   <li>بطاقة التعريف الوطنية (CNIE)</li>
@@ -345,43 +345,43 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
 
               {/* Card 3: Strict Rules */}
               <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
-                <div className="flex items-center gap-2 text-rose-700 font-bold text-sm">
+                <div className="flex items-center gap-2 text-rose-700 font-bold text-sm sm:text-base">
                   <ShieldAlert className="h-4 w-4" />
                   <span>ضوابط قاعات الامتحانات</span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   الحضور قبل <strong>15 دقيقة</strong> على الأقل. <strong>يُمنع منعاً كلياً</strong> إحضار أو استخدام الهاتف أو الساعات الذكية (تحت طائلة المجلس التأديبي). لا مغادرة قبل انقضاء <strong>30 دقيقة</strong> الأولى.
                 </p>
               </div>
 
               {/* Card 4: Dates & Calendar */}
               <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-2.5">
-                <div className="flex items-center gap-2 text-purple-700 font-bold text-sm">
+                <div className="flex items-center gap-2 text-purple-700 font-bold text-sm sm:text-base">
                   <Calendar className="h-4 w-4" />
                   <span>برمجة الامتحانات 2026</span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   الدورة الخريفية: يناير وفبراير 2026. الدورة الربيعية العادية: توقف الدراسة <strong>16 ماي 2026</strong>، وانطلاق الامتحانات ابتداءً من <strong>01 يونيو 2026</strong> لمختلف الأسداس.
                 </p>
               </div>
             </div>
 
             {/* Why ExamMaroc Beats Competitors (AlloExam Crusher) */}
-            <div className="rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/50 to-blue-50 p-4 sm:p-5 border border-emerald-200/80 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50/50 to-blue-50 p-4 sm:p-5 border border-emerald-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="space-y-1 text-right">
-                <div className="flex items-center gap-2">
-                  <span className="p-1 rounded bg-emerald-600 text-white text-[10px] font-black">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-black">
                     ميزة حصرية
                   </span>
                   <h3 className="font-heading text-sm sm:text-base font-bold text-slate-900">
                     لماذا يتفوق ExamMaroc على AlloExam والمواقع الطلابية الأخرى؟
                   </h3>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   تحميل فوري ومباشر دون عد تنازلي أو إعلانات منبثقة مزعجة، عناصر الإجابة والتصحيح الرسمي معتمدة، تصنيف حسب الفصل والدورة، وسرعة فائقة على الهواتف الذكية.
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <span className="chip bg-white border border-emerald-200 text-emerald-800 font-bold text-xs py-1.5 px-3 shadow-2xs">
                   ✅ 100% مجاني
                 </span>
@@ -475,10 +475,10 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                   </div>
                   {facPrograms.length > 0 && (
                     <div className="mt-3 pt-2.5 border-t border-slate-100">
-                      <span className="text-[11px] text-slate-400 font-medium block mb-1">
+                      <span className="text-xs text-slate-500 font-medium block mb-2">
                         الشعب المتوفرة:
                       </span>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-2">
                         {facPrograms.map((p) => (
                           <button
                             key={p.id}
@@ -487,7 +487,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                               const el = document.getElementById('exam-list');
                               if (el) el.scrollIntoView({ behavior: 'smooth' });
                             }}
-                            className="chip bg-blue-50 text-blue-700 text-[11px] hover:bg-blue-100 cursor-pointer"
+                            className="inline-flex min-h-[44px] items-center rounded-xl bg-blue-50 text-blue-700 px-3 py-1.5 text-xs font-semibold hover:bg-blue-100 cursor-pointer"
                           >
                             {p.name_ar}
                           </button>
@@ -520,7 +520,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
               </p>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm font-semibold text-slate-600">
               <span>عرض <strong>{filteredExams.length}</strong> من أصل <strong>{allExams.length}</strong> امتحان</span>
               {(selectedSemester !== 'all' || selectedProgram !== 'all' || selectedSession !== 'all' || onlyCorrected || examSearchQuery) && (
                 <button
@@ -531,7 +531,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                     setOnlyCorrected(false);
                     setExamSearchQuery('');
                   }}
-                  className="chip bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer text-[11px]"
+                  className="inline-flex min-h-[44px] items-center rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 cursor-pointer px-3 py-1.5 text-xs font-bold"
                 >
                   إعادة ضبط الفلاتر ✕
                 </button>
@@ -540,7 +540,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
           </div>
 
           {/* Filter Bar Controls */}
-          <div className="p-3.5 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-3.5">
+          <div className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
             {/* Search Input */}
             <div className="relative">
               <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -549,21 +549,21 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 value={examSearchQuery}
                 onChange={(e) => setExamSearchQuery(e.target.value)}
                 placeholder="ابحث داخل امتحانات الجامعة (اسم المادة، الأستاذ، أو الوحدة)..."
-                className="w-full rounded-xl border border-slate-300 bg-slate-50/50 py-2 sm:py-2.5 pr-10 pl-3 text-xs sm:text-sm text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/10 transition-all"
+                className="w-full min-h-[44px] rounded-xl border border-slate-300 bg-slate-50/50 py-2.5 pr-10 pl-3 text-base text-slate-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/10 transition-all"
               />
             </div>
 
             {/* Semester Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="text-xs font-bold text-slate-500 ml-1">الفصل الدراسي:</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs sm:text-sm font-bold text-slate-500 ml-1">الفصل الدراسي:</span>
               {['all', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6'].map((sem) => (
                 <button
                   key={sem}
                   onClick={() => setSelectedSemester(sem)}
-                  className={`chip text-xs font-bold transition-colors cursor-pointer px-3 py-1 ${
+                  className={`inline-flex min-h-[44px] items-center rounded-xl text-xs sm:text-sm font-bold transition-colors cursor-pointer px-3.5 py-2 ${
                     selectedSemester === sem
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-2xs'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200 border-transparent'
+                      ? 'bg-blue-600 text-white shadow-2xs'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                   }`}
                 >
                   {sem === 'all' ? 'جميع الفصول' : sem}
@@ -572,12 +572,12 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
             </div>
 
             {/* Sub-Filters: Session & Only Corrected */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 text-xs sm:text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-slate-500">الدورة:</span>
                 <button
                   onClick={() => setSelectedSession('all')}
-                  className={`chip text-[11px] font-semibold cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold cursor-pointer ${
                     selectedSession === 'all'
                       ? 'bg-slate-900 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -587,7 +587,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 </button>
                 <button
                   onClick={() => setSelectedSession('normale')}
-                  className={`chip text-[11px] font-semibold cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold cursor-pointer ${
                     selectedSession === 'normale'
                       ? 'bg-blue-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -597,7 +597,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 </button>
                 <button
                   onClick={() => setSelectedSession('rattrapage')}
-                  className={`chip text-[11px] font-semibold cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold cursor-pointer ${
                     selectedSession === 'rattrapage'
                       ? 'bg-amber-600 text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -607,15 +607,15 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 </button>
               </div>
 
-              <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+              <label className="inline-flex min-h-[44px] items-center gap-2 cursor-pointer select-none px-1">
                 <input
                   type="checkbox"
                   checked={onlyCorrected}
                   onChange={(e) => setOnlyCorrected(e.target.checked)}
-                  className="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                  className="rounded text-emerald-600 focus:ring-emerald-500 h-5 w-5"
                 />
-                <span className="font-bold text-emerald-700 flex items-center gap-1">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
+                <span className="font-bold text-emerald-700 flex items-center gap-1.5">
+                  <CheckCircle2 className="h-4 w-4" />
                   النماذج المصححة فقط (مع الحل)
                 </span>
               </label>
@@ -624,8 +624,8 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
 
           {/* Exam Cards Grid */}
           {filteredExams.length === 0 ? (
-            <div className="card-academic p-10 text-center space-y-3">
-              <p className="text-slate-500 text-sm">
+            <div className="card-academic p-8 sm:p-10 text-center space-y-3">
+              <p className="text-slate-600 text-sm sm:text-base">
                 لم يتم العثور على أي نماذج امتحانات مطابقة لمعايير البحث الحالية.
               </p>
               <button
@@ -636,7 +636,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                   setOnlyCorrected(false);
                   setExamSearchQuery('');
                 }}
-                className="chip bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-xs px-4 py-2 font-bold cursor-pointer"
+                className="inline-flex min-h-[44px] items-center rounded-xl bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 text-sm px-5 py-2.5 font-bold cursor-pointer"
               >
                 عرض جميع امتحانات {university.name_ar}
               </button>
@@ -654,12 +654,12 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
         {isIbnZohr && (
           <section className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs space-y-5">
             <div className="flex items-center gap-2">
-              <HelpCircle className="h-5 w-5 text-blue-600" />
+              <HelpCircle className="h-5 w-5 text-blue-600 shrink-0" />
               <h2 className="font-heading text-lg sm:text-2xl font-bold text-slate-900">
                 الأسئلة الشائعة حول امتحانات جامعة ابن زهر أكادير (FAQ)
               </h2>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-sm text-slate-600">
               إجابات معتمدة على أكثر الأسئلة بحثاً من قِبل طلبة جامعة ابن زهر وكلياتها.
             </p>
 
@@ -673,7 +673,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                   >
                     <button
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full p-4 text-right flex items-center justify-between gap-3 bg-slate-50/60 hover:bg-slate-50 transition-colors font-bold text-sm text-slate-900 cursor-pointer"
+                      className="w-full min-h-[52px] p-4 text-right flex items-center justify-between gap-3 bg-slate-50/60 hover:bg-slate-50 transition-colors font-bold text-sm sm:text-base text-slate-900 cursor-pointer"
                     >
                       <span>{faq.question}</span>
                       <ChevronDown
@@ -683,7 +683,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                       />
                     </button>
                     {isOpen && (
-                      <div className="p-4 bg-white border-t border-slate-100 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                      <div className="p-4 bg-white border-t border-slate-100 text-sm sm:text-base text-slate-600 leading-[1.7]">
                         {faq.answer}
                       </div>
                     )}

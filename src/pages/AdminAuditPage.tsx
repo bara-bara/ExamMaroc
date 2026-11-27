@@ -206,10 +206,10 @@ ${urls
             <span className="chip bg-slate-900 text-white font-bold px-3 py-1 mb-2">
               بوابة التحقق والأتمتة ⚙️
             </span>
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">
+            <h1 className="font-heading font-extrabold text-slate-900">
               إدارة وجودة الموارد الأكاديمية (Quality & Audit)
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-1">
+            <p className="text-sm text-slate-600 mt-1">
               متابعة صلاحية الروابط، تمييز التصحيحات الرسمية، فحص بلاغات الطلبة، وتوليد خرائط الفهرسة.
             </p>
           </div>
@@ -218,7 +218,7 @@ ${urls
             <button
               onClick={runLinkHealthCheck}
               disabled={isAuditing}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 transition-all cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50 transition-all cursor-pointer"
             >
               <RefreshCw className={`h-4 w-4 ${isAuditing ? 'animate-spin' : ''}`} />
               <span>فحص سلامة الروابط وتصنيف الملفات</span>
@@ -290,49 +290,49 @@ ${urls
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 border-b border-slate-200 mb-6 overflow-x-auto text-xs sm:text-sm font-semibold">
+        <div className="flex items-center gap-2 border-b border-slate-200 mb-6 overflow-x-auto text-sm font-semibold scrollbar-none">
           <button
             onClick={() => setActiveTab('audit')}
-            className={`pb-3 px-3 transition-colors border-b-2 flex items-center gap-1.5 ${
+            className={`min-h-[44px] pb-3 pt-2 px-3 transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'audit'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
-            <ShieldCheck className="h-4 w-4" />
+            <ShieldCheck className="h-4 w-4 shrink-0" />
             <span>سجل فحص الروابط والتحقق ({exams.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('reports')}
-            className={`pb-3 px-3 transition-colors border-b-2 flex items-center gap-1.5 ${
+            className={`min-h-[44px] pb-3 pt-2 px-3 transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'reports'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
+            <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" />
             <span>بلاغات الروابط المعطلة ({reports.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('add')}
-            className={`pb-3 px-3 transition-colors border-b-2 flex items-center gap-1.5 ${
+            className={`min-h-[44px] pb-3 pt-2 px-3 transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'add'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
-            <PlusCircle className="h-4 w-4 text-emerald-600" />
+            <PlusCircle className="h-4 w-4 text-emerald-600 shrink-0" />
             <span>إضافة نموذج امتحان جديد</span>
           </button>
           <button
             onClick={() => setActiveTab('sitemap')}
-            className={`pb-3 px-3 transition-colors border-b-2 flex items-center gap-1.5 ${
+            className={`min-h-[44px] pb-3 pt-2 px-3 transition-colors border-b-2 flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'sitemap'
                 ? 'border-blue-600 text-blue-600'
                 : 'border-transparent text-slate-500 hover:text-slate-900'
             }`}
           >
-            <Globe className="h-4 w-4 text-slate-600" />
+            <Globe className="h-4 w-4 text-slate-600 shrink-0" />
             <span>توليد Sitemap.xml</span>
           </button>
         </div>
@@ -340,15 +340,15 @@ ${urls
         {/* Tab Content: Audit List */}
         {activeTab === 'audit' && (
           <div className="space-y-4">
-            <div className="card-academic p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="card-academic p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
               <div className="relative w-full sm:w-80">
-                <Search className="absolute right-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Search className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
                   placeholder="ابحث في السجل الأكاديمي..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pr-9 pl-3 py-2 text-xs text-slate-800 focus:bg-white focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 pr-9 pl-3 py-2 text-base text-slate-800 focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -356,7 +356,7 @@ ${urls
                 <select
                   value={statusFilter}
                   onChange={(e: any) => setStatusFilter(e.target.value)}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-800"
+                  className="w-full sm:w-auto min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base font-medium text-slate-800"
                 >
                   <option value="all">جميع الحالات</option>
                   <option value="verified">موثقة ومفحوصة (Verified)</option>
@@ -366,8 +366,8 @@ ${urls
             </div>
 
             <div className="card-academic overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-right text-xs">
+              <div className="table-responsive">
+                <table className="w-full min-w-[680px] text-right text-sm">
                   <thead className="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
                     <tr>
                       <th className="py-3 px-4">عنوان الامتحان</th>
@@ -419,9 +419,9 @@ ${urls
                         <td className="py-3 px-4 text-center">
                           <button
                             onClick={() => handleVerifySingle(ex.id)}
-                            className="inline-flex items-center gap-1 text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-1 rounded-md"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg cursor-pointer"
                           >
-                            <ShieldCheck className="h-3 w-3" />
+                            <ShieldCheck className="h-3.5 w-3.5" />
                             تأكيد الفحص
                           </button>
                         </td>
@@ -524,22 +524,22 @@ ${urls
               </div>
             )}
 
-            <form onSubmit={handleIngestExam} className="space-y-4 text-xs sm:text-sm">
+            <form onSubmit={handleIngestExam} className="space-y-4 text-sm">
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">عنوان الامتحان الكامل:</label>
+                <label className="block font-semibold text-slate-700 mb-1.5">عنوان الامتحان الكامل:</label>
                 <input
                   type="text"
                   required
                   placeholder="مثال: القانون الجنائي الخاص — S4 — الدورة العادية 2024 — جامعة القاضي عياض"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">الجامعة المغربية:</label>
+                  <label className="block font-semibold text-slate-700 mb-1.5">الجامعة المغربية:</label>
                   <select
                     required
                     value={newUniId}
@@ -547,7 +547,7 @@ ${urls
                       setNewUniId(e.target.value);
                       setNewFacId('');
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900 focus:bg-white"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:bg-white"
                   >
                     <option value="">اختر الجامعة...</option>
                     {universities.map((u) => (
@@ -559,11 +559,11 @@ ${urls
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">الكلية / المؤسسة:</label>
+                  <label className="block font-semibold text-slate-700 mb-1.5">الكلية / المؤسسة:</label>
                   <select
                     value={newFacId}
                     onChange={(e) => setNewFacId(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900 focus:bg-white"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:bg-white"
                   >
                     <option value="">اختر الكلية (اختياري)...</option>
                     {faculties.map((f) => (
@@ -577,11 +577,11 @@ ${urls
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">الفصل الدراسي:</label>
+                  <label className="block font-semibold text-slate-700 mb-1.5">الفصل الدراسي:</label>
                   <select
                     value={newSemester}
                     onChange={(e) => setNewSemester(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900 focus:bg-white"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:bg-white"
                   >
                     <option value="S1">الفصل الأول S1</option>
                     <option value="S2">الفصل الثاني S2</option>
@@ -593,11 +593,11 @@ ${urls
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">الدورة:</label>
+                  <label className="block font-semibold text-slate-700 mb-1.5">الدورة:</label>
                   <select
                     value={newSession}
                     onChange={(e: any) => setNewSession(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900 focus:bg-white"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:bg-white"
                   >
                     <option value="normale">دورة عادية (Normale)</option>
                     <option value="rattrapage">دورة الاستدراك (Rattrapage)</option>
@@ -605,23 +605,23 @@ ${urls
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">السنة الجامعية:</label>
+                  <label className="block font-semibold text-slate-700 mb-1.5">السنة الجامعية:</label>
                   <input
                     type="number"
                     value={newYear}
                     onChange={(e) => setNewYear(Number(e.target.value))}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900 focus:bg-white"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:bg-white"
                   />
                 </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">حالة التصحيح:</label>
+                  <label className="block font-semibold text-slate-700 mb-1.5">حالة التصحيح:</label>
                   <select
                     value={newCorrType}
                     onChange={(e: any) => setNewCorrType(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900 focus:bg-white"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:bg-white"
                   >
                     <option value="sans_corrige">بدون تصحيح (موضوع فقط)</option>
                     <option value="officiel">تصحيح رسمي معتمد (Corrigé Officiel)</option>
@@ -630,11 +630,11 @@ ${urls
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-slate-700 mb-1">لغة الامتحان:</label>
+                  <label className="block font-semibold text-slate-700 mb-1.5">لغة الامتحان:</label>
                   <select
                     value={newLang}
                     onChange={(e: any) => setNewLang(e.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-slate-900 focus:bg-white"
+                    className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base text-slate-900 focus:bg-white"
                   >
                     <option value="ar">العربية (Droit, Lettres...)</option>
                     <option value="fr">الفرنسية (Économie, Sciences...)</option>
@@ -643,7 +643,7 @@ ${urls
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 mb-1">
+                <label className="block font-semibold text-slate-700 mb-1.5">
                   رابط المعاينة أو التحميل (Google Drive / مستودع الكلية):
                 </label>
                 <input
@@ -651,13 +651,13 @@ ${urls
                   placeholder="https://drive.google.com/file/d/... أو رابط PDF مباشر"
                   value={newSourceUrl}
                   onChange={(e) => setNewSourceUrl(e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-slate-900 focus:bg-white focus:outline-none"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-base text-slate-900 focus:bg-white focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full rounded-xl bg-emerald-600 py-3 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition-colors"
+                className="w-full min-h-[48px] rounded-xl bg-emerald-600 py-3 text-sm sm:text-base font-bold text-white shadow-sm hover:bg-emerald-700 transition-colors cursor-pointer"
               >
                 نشر الامتحان فوراً في الأرشيف
               </button>
@@ -667,20 +667,20 @@ ${urls
 
         {/* Tab Content: Dynamic Sitemap */}
         {activeTab === 'sitemap' && (
-          <div className="card-academic p-6 space-y-4">
+          <div className="card-academic p-5 sm:p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="font-heading font-bold text-base text-slate-900">
+                <h3 className="font-heading font-bold text-base sm:text-lg text-slate-900">
                   خريطة الموقع المحدثة تلقائياً (sitemap.xml)
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs sm:text-sm text-slate-600">
                   تضم الخريطة جميع صفحات الجامعات والكليات ونماذج الامتحانات الـ {exams.length} المتاحة على نطاق <strong>exammaroc.online</strong>.
                 </p>
               </div>
 
               <button
                 onClick={handleCopySitemap}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition-colors shrink-0"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 transition-colors shrink-0 cursor-pointer"
               >
                 {copiedSitemap ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                 <span>{copiedSitemap ? 'تم النسخ!' : 'نسخ كود الـ XML'}</span>

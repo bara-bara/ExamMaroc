@@ -130,19 +130,19 @@ export default function ProgramDetailPage() {
         />
 
         {/* Header */}
-        <header className="mt-4 mb-8 p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm">
-          <div className="space-y-2">
-            <span className="chip bg-purple-50 text-purple-700 font-semibold mb-1">
+        <header className="mt-4 mb-8 p-5 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-sm">
+          <div className="space-y-2.5">
+            <span className="chip bg-purple-50 text-purple-700 font-semibold text-xs sm:text-sm mb-1">
               شعبة ومسلك دراسي جامعي
             </span>
-            <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+            <h1 className="font-heading font-extrabold text-slate-900 leading-tight">
               امتحانات {cleanProg} – {university.name_ar}
             </h1>
             <p className="text-sm sm:text-base text-slate-500 font-semibold">
               {program.name_fr} · {university.name_fr}
             </p>
             {program.description && (
-              <p className="pt-2 text-xs sm:text-sm text-slate-600 leading-relaxed max-w-3xl">
+              <p className="pt-2 text-sm sm:text-base text-slate-600 leading-[1.7] max-w-3xl">
                 {program.description}
               </p>
             )}
@@ -163,12 +163,12 @@ export default function ProgramDetailPage() {
                 <Link
                   key={sem}
                   to={`/examens/${university.slug}/${program.slug}/${sem}`}
-                  className="card-academic p-5 text-center hover:border-blue-300 hover:bg-blue-50/20 transition-all group"
+                  className="card-academic p-5 min-h-[88px] flex flex-col items-center justify-center text-center hover:border-blue-300 hover:bg-blue-50/20 transition-all group"
                 >
                   <span className="font-heading text-2xl font-bold text-blue-600 group-hover:scale-110 inline-block transition-transform">
                     {sem}
                   </span>
-                  <p className="mt-1 text-xs text-slate-500 font-medium">
+                  <p className="mt-1 text-xs sm:text-sm text-slate-600 font-medium tabular-nums">
                     {count > 0 ? `${count} امتحان` : 'لا يوجد'}
                   </p>
                 </Link>
@@ -181,18 +181,18 @@ export default function ProgramDetailPage() {
 
         {/* Exams in this Program */}
         <section className="mt-12">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
             <h2 className="font-heading text-xl font-bold text-slate-900 flex items-center gap-2">
               <FileText className="h-5 w-5 text-blue-600" />
               <span>امتحانات شعبة {program.name_fr}</span>
             </h2>
-            <span className="chip bg-slate-100 text-slate-700 text-xs">
+            <span className="chip bg-slate-100 text-slate-700 text-xs sm:text-sm tabular-nums">
               {exams.length} نموذج متوفر
             </span>
           </div>
 
           {exams.length === 0 ? (
-            <div className="card-academic p-8 text-center text-slate-500">
+            <div className="card-academic p-8 text-center text-slate-600 text-base">
               لم تتم إضافة نماذج امتحانات لهذه الشعبة حتى الآن.
             </div>
           ) : (
@@ -205,26 +205,26 @@ export default function ProgramDetailPage() {
         </section>
 
         {/* FAQ Section */}
-        <section className="mt-12 rounded-3xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 space-y-4">
+        <section className="mt-12 rounded-3xl border border-slate-200 bg-slate-50/70 p-5 sm:p-8 space-y-4">
           <div className="space-y-1">
             <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
               الأسئلة الشائعة حول امتحانات {cleanProg}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-sm text-slate-600">
               إرشادات التحميل ونظام الامتحانات وعناصر الإجابة والتصحيح لطلبة {university.name_ar}.
             </p>
           </div>
 
-          <div className="space-y-2.5 pt-2">
+          <div className="space-y-3 pt-2">
             {programFaqs.map((faq, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
+                className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs"
               >
-                <h3 className="font-heading font-bold text-sm text-slate-900 mb-1.5">
+                <h3 className="font-heading font-bold text-sm sm:text-base text-slate-900 mb-1.5">
                   {faq.question}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 leading-[1.7]">
                   {faq.answer}
                 </p>
               </div>

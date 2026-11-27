@@ -1,28 +1,26 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { GraduationCap, Mail, ShieldCheck, Heart, CheckCircle2 } from 'lucide-react';
+import { GraduationCap, Mail, ShieldCheck, MessageCircle } from 'lucide-react';
 
 const QUICK_LINKS = [
   { to: '/', label: 'الرئيسية' },
   { to: '/resumes-cours', label: 'ملخصات الدروس الجامعية' },
-  { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف (محاماة، تعليم، قضاء)' },
-  { to: '/favoris', label: 'الامتحانات المحفوظة (المفضلة)' },
-  { to: '/studocu-maroc', label: 'بديل Studocu المجاني 100%' },
+  { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف' },
+  { to: '/favoris', label: 'الامتحانات المحفوظة' },
+  { to: '/studocu-maroc', label: 'بديل Studocu المجاني' },
   { to: '/examens-corriges', label: 'الامتحانات المصححة' },
   { to: '/examens-master-maroc', label: 'مباريات الماستر بالمغرب' },
-  { to: '/examens/droit-arabe', label: 'امتحانات القانون باللغة العربية' },
+  { to: '/examens/droit-arabe', label: 'امتحانات القانون بالعربية' },
   { to: '/examens/economie-gestion', label: 'امتحانات الاقتصاد والتدبير' },
   { to: '/examens/sciences-technologies', label: 'امتحانات العلوم والتقنيات' },
   { to: '/examens/etudes-anglaises', label: 'English Studies Exams' },
-  { to: '/examens/etudes-islamiques', label: 'امتحانات الدراسات الإسلامية S1' },
+  { to: '/examens/etudes-islamiques', label: 'الدراسات الإسلامية S1' },
   { to: '/guide-convocation-examens', label: 'دليل استدعاء الامتحانات' },
   { to: '/universites', label: 'الجامعات الـ 12' },
   { to: '/etablissements', label: 'الكليات والمؤسسات' },
-  { to: '/gestion-examens', label: 'التدقيق والأتمتة' },
   { to: '/about', label: 'حول الموقع' },
   { to: '/contact', label: 'اتصل بنا والإبلاغ' },
   { to: '/privacy-policy', label: 'سياسة الخصوصية' },
-  { to: '/dmca', label: 'حقوق النشر (DMCA)' },
 ];
 
 const UNIVERSITIES_SEO = [
@@ -42,39 +40,39 @@ const UNIVERSITIES_SEO = [
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 bg-slate-50/90 mt-8 sm:mt-16 text-slate-600 pb-20 md:pb-0">
-      <div className="container-academic py-8 sm:py-12 lg:py-16">
-        <div className="grid gap-6 sm:gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="border-t border-slate-200 bg-slate-50/90 mt-12 text-slate-600 pb-20 md:pb-0">
+      <div className="container-academic py-10 sm:py-12 lg:py-16">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand info */}
-          <div className="space-y-3 sm:space-y-4">
+          <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white shrink-0">
                 <GraduationCap className="h-5 w-5 text-blue-400" />
               </span>
-              <span className="font-heading text-lg sm:text-xl font-bold text-slate-900">
+              <span className="font-heading text-xl font-bold text-slate-900">
                 ExamMaroc
               </span>
             </div>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-sm">
               أكبر بنك رقمي لنماذج امتحانات الجامعات المغربية والموارد الأكاديمية المصححة بصيغة PDF مجاناً. منصة مستقلة لخدمة الطلبة والباحثين.
             </p>
-            <div className="flex items-center gap-2 text-xs text-slate-500">
-              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+            <div className="flex items-center gap-2 text-sm text-slate-600">
+              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
               <span>محتوى تعليمي موثّق ومفحوص الروابط</span>
             </div>
           </div>
 
           {/* Quick links */}
           <div>
-            <h3 className="font-heading text-xs sm:text-sm font-bold text-slate-900 mb-3 sm:mb-4 tracking-wide uppercase">
+            <h3 className="font-heading text-base font-bold text-slate-900 mb-3">
               أقسام المنصة
             </h3>
-            <ul className="grid grid-cols-2 gap-2 text-xs sm:text-sm">
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-sm">
               {QUICK_LINKS.map((link) => (
                 <li key={link.to}>
                   <Link
                     to={link.to}
-                    className="hover:text-blue-600 transition-colors"
+                    className="inline-flex items-center min-h-[44px] sm:min-h-[36px] py-1 hover:text-blue-600 transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -85,17 +83,17 @@ export default function Footer() {
 
           {/* Universities directory for SEO */}
           <div>
-            <h3 className="font-heading text-xs sm:text-sm font-bold text-slate-900 mb-3 sm:mb-4 tracking-wide uppercase">
+            <h3 className="font-heading text-base font-bold text-slate-900 mb-3">
               الجامعات المغربية الـ 12
             </h3>
-            <ul className="space-y-1.5 text-xs">
+            <ul className="space-y-0.5 text-sm">
               {UNIVERSITIES_SEO.map((u) => (
                 <li key={u.to}>
                   <Link
                     to={u.to}
-                    className="hover:text-blue-600 transition-colors block truncate"
+                    className="flex items-center min-h-[44px] sm:min-h-[34px] py-1 hover:text-blue-600 transition-colors truncate"
                   >
-                    {u.label}
+                    <span className="truncate">{u.label}</span>
                   </Link>
                 </li>
               ))}
@@ -103,37 +101,37 @@ export default function Footer() {
           </div>
 
           {/* Contact & Verification info */}
-          <div className="space-y-2.5 sm:space-y-3">
-            <h3 className="font-heading text-xs sm:text-sm font-bold text-slate-900 mb-3 sm:mb-4 tracking-wide uppercase">
+          <div className="space-y-3">
+            <h3 className="font-heading text-base font-bold text-slate-900 mb-3">
               تواصل ومساعدة
             </h3>
             <a
               href="https://wa.me/212626551379"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 hover:text-emerald-700 font-medium transition-colors"
+              className="inline-flex items-center gap-2 min-h-[44px] text-sm sm:text-base text-slate-700 hover:text-emerald-700 font-medium transition-colors"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <MessageCircle className="h-4 w-4 text-emerald-600 shrink-0" />
               <span>واتساب:</span>
-              <span className="font-bold font-mono text-emerald-600 dir-ltr">+212 626-551379</span>
+              <span className="font-bold font-mono text-emerald-700 dir-ltr">+212 626-551379</span>
             </a>
             <a
               href="mailto:contact@exammaroc.online"
-              className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 hover:text-blue-600 font-medium transition-colors block"
+              className="flex items-center gap-2 min-h-[44px] text-sm sm:text-base text-slate-700 hover:text-blue-600 font-medium transition-colors"
             >
-              <Mail className="h-4 w-4 text-blue-500" />
-              contact@exammaroc.online
+              <Mail className="h-4 w-4 text-blue-500 shrink-0" />
+              <span className="truncate">contact@exammaroc.online</span>
             </a>
           </div>
         </div>
 
         {/* Bottom copyright */}
-        <div className="mt-8 sm:mt-12 pt-6 sm:pt-8 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-slate-400">
+        <div className="mt-10 pt-6 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
           <p>© {new Date().getFullYear()} ExamMaroc. جميع الحقوق محفوظة للطلاب المغاربة.</p>
-          <div className="flex items-center gap-4">
-            <Link to="/privacy-policy" className="hover:text-slate-600">سياسة الخصوصية</Link>
-            <Link to="/terms" className="hover:text-slate-600">شروط الاستخدام</Link>
-            <Link to="/dmca" className="hover:text-slate-600">DMCA</Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/privacy-policy" className="inline-flex items-center min-h-[44px] hover:text-slate-700">سياسة الخصوصية</Link>
+            <Link to="/terms" className="inline-flex items-center min-h-[44px] hover:text-slate-700">شروط الاستخدام</Link>
+            <Link to="/dmca" className="inline-flex items-center min-h-[44px] hover:text-slate-700">DMCA</Link>
           </div>
         </div>
       </div>

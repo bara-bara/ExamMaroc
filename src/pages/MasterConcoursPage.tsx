@@ -167,31 +167,31 @@ export default function MasterConcoursPage() {
         <Breadcrumbs items={breadcrumbs} />
 
         {/* Hero Banner */}
-        <section className="mt-4 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-10 text-white shadow-xl relative overflow-hidden">
+        <section className="mt-4 rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-5 sm:p-10 text-white shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="relative z-10 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/20 px-3.5 py-1 text-xs font-semibold text-blue-300 border border-blue-400/30 mb-4">
-              <GraduationCap className="h-4 w-4 text-blue-400" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-blue-500/20 px-3.5 py-1 text-xs sm:text-sm font-semibold text-blue-300 border border-blue-400/30 mb-4">
+              <GraduationCap className="h-4 w-4 text-blue-400 shrink-0" />
               <span>أرشيف مباريات سلك الماستر والماستر المتخصص</span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+            <h1 className="font-heading font-extrabold leading-tight">
               نماذج امتحانات ولوج <span className="text-blue-400">الماستر بالجامعات المغربية</span> مع عناصر الإجابة
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
+            <p className="mt-4 text-sm sm:text-base text-slate-300 leading-[1.7] max-w-2xl">
               تجميعة رسمية ومحدثة لمواضيع الاختبارات الكتابية لمباريات سلك الماستر بكليات العلوم القانونية والاقتصادية والآداب والعلوم (FSJES, FLSH, FS) بصيغة PDF جاهزة للتحميل والطباعة.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-300">
+            <div className="mt-6 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-200">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>نماذج مرفقة بالتصحيح المعتمد</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>تغطية لأهم كليات المملكة</span>
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
                 <span>تحميل مباشر ومجاني 100%</span>
               </span>
             </div>
@@ -203,13 +203,13 @@ export default function MasterConcoursPage() {
           <div className="flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center">
             {/* Search Input */}
             <div className="relative flex-1">
-              <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="ابحث عن ماستر معين (مثال: قانون الأعمال، المالية، الذكاء الاصطناعي...)"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 pr-10 pl-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
               />
             </div>
 
@@ -219,7 +219,7 @@ export default function MasterConcoursPage() {
                 value={selectedUni}
                 onChange={(e) => setSelectedUni(e.target.value)}
                 aria-label="اختر الجامعة"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3 text-sm text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3 text-base text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
               >
                 <option value="">جميع الجامعات المغربية</option>
                 {universities.map((uni) => (
@@ -233,12 +233,12 @@ export default function MasterConcoursPage() {
 
           {/* Specialty Tabs */}
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-            <span className="text-xs font-bold text-slate-500 ml-2">الشعبة:</span>
+            <span className="text-xs sm:text-sm font-bold text-slate-500 ml-2">الشعبة:</span>
             {SPECIALTIES.map((spec) => (
               <button
                 key={spec.id}
                 onClick={() => setSelectedSpecialty(spec.id)}
-                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                className={`min-h-[44px] rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                   selectedSpecialty === spec.id
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
@@ -252,17 +252,17 @@ export default function MasterConcoursPage() {
 
         {/* Exams Grid */}
         <section className="mt-8">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-2">
-              <FileText className="h-5 w-5 text-blue-600" />
+              <FileText className="h-5 w-5 text-blue-600 shrink-0" />
               <span>النماذج المتوفرة ({masterExams.length} امتحان)</span>
             </h2>
             <Link
               to="/examens"
-              className="text-xs font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-xs sm:text-sm font-bold text-blue-600 hover:text-blue-800 px-1"
             >
               <span>تصفح كافة امتحانات المنصة</span>
-              <ArrowRight className="h-3.5 w-3.5 rotate-180" />
+              <ArrowRight className="h-4 w-4 rotate-180" />
             </Link>
           </div>
 
@@ -273,12 +273,12 @@ export default function MasterConcoursPage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 sm:p-10 text-center">
               <GraduationCap className="mx-auto h-12 w-12 text-slate-400" />
-              <h3 className="mt-3 font-heading font-bold text-base text-slate-800">
+              <h3 className="mt-3 font-heading font-bold text-lg text-slate-800">
                 لم نجد نماذج تطابق بحثك حالياً
               </h3>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-sm text-slate-600">
                 جرب تغيير خيارات التصفية أو اختيار تخصص آخر.
               </p>
               <button
@@ -287,7 +287,7 @@ export default function MasterConcoursPage() {
                   setSelectedUni('');
                   setSearchQuery('');
                 }}
-                className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                className="mt-4 inline-flex min-h-[44px] items-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 cursor-pointer"
               >
                 إعادة ضبط البحث
               </button>
@@ -296,37 +296,37 @@ export default function MasterConcoursPage() {
         </section>
 
         {/* Master Preparation Guide */}
-        <section className="mt-12 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+        <section className="mt-12 rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm">
           <div className="max-w-3xl">
             <h2 className="font-heading text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
-              <Award className="h-6 w-6 text-amber-500" />
+              <Award className="h-6 w-6 text-amber-500 shrink-0" />
               <span>دليل التفوق في مباريات ولوج الماستر بالمغرب</span>
             </h2>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-2 text-sm sm:text-base text-slate-600 leading-[1.7]">
               اجتياز مباريات الماستر بنجاح يتطلب الإلمام بالمنهجية الأكاديمية والقدرة على التحليل والتركيب بدلاً من الحفظ السطحي. إليك أهم النصائح المعتمدة:
             </p>
 
             <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 font-bold text-xs text-white">1</span>
-                <h3 className="mt-2.5 font-heading font-bold text-sm text-slate-900">ضبط المنهجية القانونية/التحليلية</h3>
-                <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 font-bold text-sm text-white">1</span>
+                <h3 className="mt-3 font-heading font-bold text-base text-slate-900">ضبط المنهجية القانونية/التحليلية</h3>
+                <p className="mt-1.5 text-sm text-slate-600 leading-[1.7]">
                   مقدمة محكمة تتضمن تأطير الموضوع، تحديد الإشكالية الجوهرية، وإعلان خطة ثنائية واضحة (مبحثين/مطلبين).
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 font-bold text-xs text-white">2</span>
-                <h3 className="mt-2.5 font-heading font-bold text-sm text-slate-900">مواكبة المستجدات التشريعية والاقتصادية</h3>
-                <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 font-bold text-sm text-white">2</span>
+                <h3 className="mt-3 font-heading font-bold text-base text-slate-900">مواكبة المستجدات التشريعية والاقتصادية</h3>
+                <p className="mt-1.5 text-sm text-slate-600 leading-[1.7]">
                   الاطلاع على القوانين الصادرة حديثاً، القرارات القضائية لمحكمة النقض، والتقارير الاقتصادية السنوية.
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 font-bold text-xs text-white">3</span>
-                <h3 className="mt-2.5 font-heading font-bold text-sm text-slate-900">الاستعداد للاختبار الشفوي (Entretien)</h3>
-                <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:p-5">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 font-bold text-sm text-white">3</span>
+                <h3 className="mt-3 font-heading font-bold text-base text-slate-900">الاستعداد للاختبار الشفوي (Entretien)</h3>
+                <p className="mt-1.5 text-sm text-slate-600 leading-[1.7]">
                   إتقان الدفاع عن بحث الإجازة (PFE)، توضيح دوافع اختيار الماستر، والقدرة على النقاش باللغتين العربية والفرنسية.
                 </p>
               </div>
@@ -335,9 +335,9 @@ export default function MasterConcoursPage() {
         </section>
 
         {/* FAQs */}
-        <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+        <section className="mt-10 rounded-2xl border border-slate-200 bg-white p-5 sm:p-8">
           <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900 mb-4 flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-blue-600" />
+            <HelpCircle className="h-5 w-5 text-blue-600 shrink-0" />
             <span>الأسئلة الشائعة حول مباريات الماستر بالمغرب</span>
           </h2>
           <div className="space-y-3">
@@ -350,7 +350,7 @@ export default function MasterConcoursPage() {
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between p-4 text-right font-bold text-sm text-slate-900 hover:text-blue-600 transition-colors"
+                    className="w-full min-h-[52px] flex items-center justify-between gap-3 p-4 text-right font-bold text-sm sm:text-base text-slate-900 hover:text-blue-600 transition-colors cursor-pointer"
                   >
                     <span>{faq.question}</span>
                     {isOpen ? (
@@ -360,7 +360,7 @@ export default function MasterConcoursPage() {
                     )}
                   </button>
                   {isOpen && (
-                    <div className="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/40 pt-3">
+                    <div className="px-4 pb-4 text-sm sm:text-base text-slate-600 leading-[1.7] border-t border-slate-200/40 pt-3">
                       {faq.answer}
                     </div>
                   )}

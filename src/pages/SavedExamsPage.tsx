@@ -48,16 +48,16 @@ export default function SavedExamsPage() {
         <Breadcrumbs items={breadcrumbs} />
 
         {/* Header */}
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60">
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-600 bg-amber-50 px-3 py-1 rounded-full border border-amber-200/60">
               <Star className="h-3.5 w-3.5 fill-amber-400" />
               <span>المفضلة وحقيبة المراجعة</span>
             </div>
-            <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-slate-900">
+            <h1 className="font-heading font-extrabold text-slate-900">
               الامتحانات المحفوظة على جهازك ({savedExams.length})
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-sm sm:text-base text-slate-600">
               نماذج الامتحانات التي قمت بحفظها بنجمة ⭐ للوصول السريع إليها أثناء التحضير دون الحاجة للبحث مجدداً.
             </p>
           </div>
@@ -65,9 +65,9 @@ export default function SavedExamsPage() {
           {savedExams.length > 0 && (
             <button
               onClick={handleClearAll}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors self-start sm:self-auto cursor-pointer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-colors self-start sm:self-auto cursor-pointer"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="h-4 w-4" />
               <span>مسح كل المحفوظات</span>
             </button>
           )}
@@ -75,20 +75,20 @@ export default function SavedExamsPage() {
 
         {/* Content */}
         {savedExams.length === 0 ? (
-          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-12 text-center space-y-4">
+          <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 sm:p-12 text-center space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto shadow-2xs">
               <Star className="h-8 w-8 fill-amber-400/30" />
             </div>
             <h2 className="font-heading font-bold text-lg text-slate-900">
               لم تقم بحفظ أي نماذج امتحانات بعد
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 max-w-md mx-auto leading-[1.7]">
               عند تصفح أي امتحان، اضغط على زر النجمة ⭐ في بطاقة الامتحان لإضافته إلى حقيبتك الخاصة هنا وتسهيل المراجعة السريعة قبل الاختبارات.
             </p>
             <div className="pt-2">
               <Link
                 to="/examens"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-bold hover:bg-blue-700 transition-all shadow-xs"
+                className="inline-flex min-h-[44px] items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700 transition-all shadow-xs"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>تصفح بنك الامتحانات الآن</span>

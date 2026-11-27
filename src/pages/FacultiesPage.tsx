@@ -75,29 +75,29 @@ export default function FacultiesPage() {
 
         {/* Header */}
         <section className="mt-4 mb-8 space-y-3 text-right">
-          <span className="chip bg-blue-100 text-blue-800 font-bold px-3 py-1">
+          <span className="chip bg-blue-100 text-blue-800 font-bold px-3 py-1 text-xs sm:text-sm">
             دليل التعليم العالي المغربي 🇲🇦
           </span>
-          <h1 className="font-heading text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+          <h1 className="font-heading font-extrabold text-slate-900 leading-tight">
             الكليات والمؤسسات الجامعية بالمغرب
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+          <p className="text-base text-slate-600 max-w-3xl leading-[1.7]">
             دليل موثّق لـ {allFaculties.length} كلية ومؤسسة جامعية تابعة لكبرى الجامعات المغربية، مع روابط مباشرة لمخزون الامتحانات السابقة والنماذج المصححة المتاحة لكل كلية.
           </p>
         </section>
 
         {/* Filter Controls */}
-        <section className="card-academic p-5 mb-8 space-y-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <section className="card-academic p-4 sm:p-5 mb-8 space-y-4">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             {/* Search */}
             <div className="relative w-full md:w-80">
-              <Search className="absolute right-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="ابحث باسم الكلية، المدينة، أو الرمز (FSJES)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 pr-10 pl-4 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 pr-10 pl-4 py-2.5 text-base text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
               />
             </div>
 
@@ -106,7 +106,7 @@ export default function FacultiesPage() {
               <select
                 value={selectedUni}
                 onChange={(e) => setSelectedUni(e.target.value)}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-none"
+                className="w-full md:w-auto min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-base font-medium text-slate-800 focus:bg-white focus:outline-none"
               >
                 <option value="all">جميع الجامعات (12 جامعة)</option>
                 {universities.map((u) => (
@@ -119,13 +119,13 @@ export default function FacultiesPage() {
           </div>
 
           {/* Type pills */}
-          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 overflow-x-auto pb-1 text-xs">
-            <span className="text-slate-400 font-bold shrink-0">نوع المؤسسة:</span>
+          <div className="flex items-center gap-2 pt-3 border-t border-slate-100 overflow-x-auto pb-1 text-xs sm:text-sm scrollbar-none">
+            <span className="text-slate-500 font-bold shrink-0">نوع المؤسسة:</span>
             {facultyTypes.map((t) => (
               <button
                 key={t}
                 onClick={() => setSelectedType(t)}
-                className={`px-3 py-1 rounded-lg font-bold transition-all shrink-0 ${
+                className={`min-h-[44px] px-3.5 py-2 rounded-xl font-bold transition-all shrink-0 cursor-pointer ${
                   selectedType === t
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
@@ -150,50 +150,50 @@ export default function FacultiesPage() {
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="chip bg-blue-50 text-blue-700 font-bold border border-blue-200/50">
+                    <span className="chip bg-blue-50 text-blue-700 font-bold border border-blue-200/50 text-xs">
                       {fac.type || 'كلية جامعية'}
                     </span>
                     {fac.city && (
-                      <span className="text-xs text-slate-500 font-medium flex items-center gap-1">
-                        <MapPin className="h-3 w-3 text-slate-400" />
+                      <span className="text-xs sm:text-sm text-slate-500 font-medium flex items-center gap-1">
+                        <MapPin className="h-3.5 w-3.5 text-slate-400" />
                         {fac.city}
                       </span>
                     )}
                   </div>
 
                   <div>
-                    <h2 className="font-heading font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-base">
+                    <h2 className="font-heading font-bold text-slate-900 group-hover:text-blue-600 transition-colors text-base sm:text-lg">
                       {fac.name_ar}
                     </h2>
-                    <p className="text-xs text-slate-500 font-mono mt-0.5">
+                    <p className="text-xs sm:text-sm text-slate-500 font-mono mt-0.5">
                       {fac.name_fr}
                     </p>
                   </div>
 
                   {uni && (
-                    <div className="pt-2 border-t border-slate-100 flex items-center gap-1.5 text-xs text-slate-600">
-                      <School className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+                    <div className="pt-2 border-t border-slate-100 flex items-center gap-1.5 text-xs sm:text-sm text-slate-600">
+                      <School className="h-4 w-4 text-blue-500 shrink-0" />
                       <span className="truncate">{uni.name_ar}</span>
                     </div>
                   )}
 
                   {fac.description && (
-                    <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
                       {fac.description}
                     </p>
                   )}
                 </div>
 
-                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
-                  <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-md">
-                    {count} نموذج امتحان متوفر
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                  <span className="text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-md tabular-nums">
+                    {count} نموذج امتحان
                   </span>
                   <Link
                     to={uni ? `/examens/${uni.slug}` : `/examens`}
-                    className="inline-flex items-center gap-1 font-semibold text-blue-600 hover:text-blue-700 group-hover:underline"
+                    className="inline-flex min-h-[44px] items-center gap-1 font-semibold text-blue-600 hover:text-blue-700 group-hover:underline px-2"
                   >
                     <span>عرض الامتحانات</span>
-                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <ArrowLeft className="h-4 w-4" />
                   </Link>
                 </div>
               </article>
@@ -202,11 +202,11 @@ export default function FacultiesPage() {
         </div>
 
         {filteredFaculties.length === 0 && (
-          <div className="py-20 text-center card-academic p-8">
-            <h3 className="font-heading text-base font-bold text-slate-800">
+          <div className="py-16 text-center card-academic p-8">
+            <h3 className="font-heading text-lg font-bold text-slate-800">
               لم يتم العثور على مؤسسات مطابقة
             </h3>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-sm text-slate-500">
               جرب تغيير كلمات البحث أو إزالة فلتر نوع المؤسسة.
             </p>
           </div>

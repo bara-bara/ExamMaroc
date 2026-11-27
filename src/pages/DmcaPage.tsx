@@ -26,7 +26,7 @@ export default function DmcaPage() {
         />
 
         <header className="mt-4 mb-8">
-          <h1 className="font-heading text-3xl font-extrabold text-slate-900">
+          <h1 className="font-heading font-extrabold text-slate-900">
             سياسة حقوق النشر (DMCA Notice)
           </h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -34,7 +34,7 @@ export default function DmcaPage() {
           </p>
         </header>
 
-        <div className="card-academic p-6 sm:p-8 space-y-6 text-sm text-slate-600 leading-relaxed bg-white">
+        <div className="card-academic p-6 sm:p-8 space-y-6 text-sm sm:text-base text-slate-600 leading-[1.7] bg-white">
           <p>
             تحترم منصة <strong>ExamMaroc</strong> حقوق الملكية الفكرية للآخرين وللمؤسسات التعليمية. نحن نعمل كمنصة لتنظيم وتيسير الوصول إلى الموارد التعليمية المتاحة بشكل مشروع ومفتوح لخدمة الصالح الأكاديمي للطلبة.
           </p>

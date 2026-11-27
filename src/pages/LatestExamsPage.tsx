@@ -65,20 +65,20 @@ export default function LatestExamsPage() {
         />
 
         <header className="mt-4 mb-6">
-          <h1 className="font-heading text-3xl font-extrabold text-slate-900">
+          <h1 className="font-heading font-extrabold text-slate-900">
             آخر الامتحانات المضافة
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1.5 text-sm sm:text-base text-slate-600">
             {filteredExams.length} امتحان متاح للتحميل المباشر
           </p>
         </header>
 
         {/* Filter dropdowns */}
-        <div className="mb-8 flex flex-wrap items-center gap-3">
+        <div className="mb-8 grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-3">
           <select
             value={selectedUni}
             onChange={(e) => updateFilter('uni', e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 shadow-sm"
+            className="w-full sm:w-auto min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 shadow-sm"
           >
             <option value="">كل الجامعات</option>
             {universities.map((u) => (
@@ -91,7 +91,7 @@ export default function LatestExamsPage() {
           <select
             value={selectedSemester}
             onChange={(e) => updateFilter('semester', e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 shadow-sm"
+            className="w-full sm:w-auto min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 shadow-sm"
           >
             <option value="">كل الفصول</option>
             {SEMESTERS.map((s) => (
@@ -104,7 +104,7 @@ export default function LatestExamsPage() {
           <select
             value={selectedSubject}
             onChange={(e) => updateFilter('subject', e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none focus:border-blue-500 shadow-sm"
+            className="w-full sm:w-auto min-h-[44px] rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-base text-slate-800 outline-none focus:border-blue-500 shadow-sm"
           >
             <option value="">كل المواد</option>
             {subjects.map((sub) => (

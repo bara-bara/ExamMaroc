@@ -76,10 +76,10 @@ export default function UniversitiesPage() {
         />
 
         <header className="mt-2 mb-5 sm:mt-4 sm:mb-8">
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-900">
+          <h1 className="font-heading font-extrabold text-slate-900">
             الجامعات المغربية الـ 12
           </h1>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
             تصفح وحمل نماذج امتحانات جميع كليات ومعاهد الجامعات المغربية العمومية مع التصحيح [PDF مجاناً].
           </p>
 
@@ -89,23 +89,23 @@ export default function UniversitiesPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث عن جامعة، كلية، أو مدينة (مثلاً: ابن زهر، الرباط، أكادير، القاضي عياض...)"
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 text-base focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="px-3 py-2 text-xs text-slate-500 hover:text-slate-800 bg-slate-100 rounded-xl"
+                className="min-h-[44px] px-4 py-2 text-sm text-slate-600 hover:text-slate-900 bg-slate-100 rounded-xl cursor-pointer shrink-0"
               >
                 مسح
               </button>
             )}
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-1.5 items-center">
-            <span className="text-xs text-slate-500 font-medium ml-1">المدن:</span>
+          <div className="mt-4 flex flex-wrap gap-2 items-center">
+            <span className="text-xs sm:text-sm text-slate-500 font-medium ml-1">المدن:</span>
             <button
               onClick={() => setSelectedCity('ALL')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                 selectedCity === 'ALL'
                   ? 'bg-blue-600 text-white shadow-sm'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -117,7 +117,7 @@ export default function UniversitiesPage() {
               <button
                 key={city}
                 onClick={() => setSelectedCity(city)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   selectedCity === city
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -130,19 +130,19 @@ export default function UniversitiesPage() {
         </header>
 
         {filteredUniversities.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
+          <div className="text-center py-12 bg-white rounded-2xl border border-slate-200 p-6">
             <School className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-            <p className="text-slate-700 font-bold">لم نجد أي جامعة تطابق بحثك</p>
-            <p className="text-xs text-slate-400 mt-1">جرب البحث بكلمات أخرى أو عرض جميع الجامعات</p>
+            <p className="text-slate-700 font-bold text-base">لم نجد أي جامعة تطابق بحثك</p>
+            <p className="text-sm text-slate-500 mt-1">جرب البحث بكلمات أخرى أو عرض جميع الجامعات</p>
             <button
               onClick={() => { setSearchQuery(''); setSelectedCity('ALL'); }}
-              className="mt-4 px-4 py-2 text-xs bg-blue-50 text-blue-600 font-semibold rounded-xl hover:bg-blue-100"
+              className="mt-4 min-h-[44px] px-5 py-2 text-sm bg-blue-50 text-blue-600 font-semibold rounded-xl hover:bg-blue-100 cursor-pointer"
             >
               عرض كل الجامعات
             </button>
           </div>
         ) : (
-          <div className="grid gap-3.5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {filteredUniversities.map((uni) => {
             const faculties = StorageService.getFaculties(uni.id);
             const examsCount = StorageService.getExams({ university_id: uni.id }).length;
@@ -150,7 +150,7 @@ export default function UniversitiesPage() {
             return (
               <div
                 key={uni.id}
-                className="card-academic p-4 sm:p-6 flex flex-col justify-between hover:border-blue-300 transition-all group"
+                className="card-academic p-5 sm:p-6 flex flex-col justify-between hover:border-blue-300 transition-all group"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between">
@@ -200,17 +200,17 @@ export default function UniversitiesPage() {
                   )}
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                   <Link
                     to={`/universites/${uni.slug}`}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700"
+                    className="inline-flex items-center min-h-[44px] gap-1 text-sm font-semibold text-blue-600 hover:text-blue-700"
                   >
                     <span>عرض التفاصيل والكليات</span>
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-4 w-4 shrink-0" />
                   </Link>
                   <Link
                     to={`/examens/${uni.slug}`}
-                    className="text-xs text-slate-500 hover:text-slate-800 underline"
+                    className="inline-flex items-center min-h-[44px] text-xs sm:text-sm text-slate-500 hover:text-slate-800 underline"
                   >
                     جميع الامتحانات
                   </Link>

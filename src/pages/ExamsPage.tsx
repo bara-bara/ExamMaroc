@@ -277,8 +277,8 @@ export default function ExamsPage() {
       <div className="container-academic py-4 sm:py-8">
         <Breadcrumbs items={breadcrumbs} />
 
-        <header className="mt-2 mb-4 sm:mt-4 sm:mb-8">
-          <h1 className="font-heading text-xl sm:text-3xl font-extrabold text-slate-900 leading-tight">
+        <header className="mt-3 mb-5 sm:mt-4 sm:mb-8">
+          <h1 className="font-heading font-extrabold text-slate-900">
             {currentSub
               ? `نماذج امتحانات ${currentSub.name_fr || currentSub.name_ar}`
               : selectedSemester && currentProg
@@ -287,17 +287,17 @@ export default function ExamsPage() {
               ? `امتحانات ${currentUni.name_ar}`
               : 'بنك نماذج امتحانات الجامعات المغربية'}
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm text-slate-500">
+          <p className="mt-2 text-sm sm:text-base text-slate-600 leading-relaxed">
             تصفح وحمّل نماذج الامتحانات السابقة بصيغة PDF مع البحث والفلترة حسب الكلية، الدورة، الفصل والتصحيح.
           </p>
         </header>
 
         {/* Quick Horizontal Semester Strip for Mobile & Desktop */}
-        <div className="mb-3 sm:mb-4 -mx-3 px-3 sm:mx-0 sm:px-0 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 scrollbar-none">
+        <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
           <button
             type="button"
             onClick={() => updateParam('semester', '')}
-            className={`shrink-0 rounded-lg sm:rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 min-h-[44px] rounded-xl px-4 py-2 text-sm font-bold transition-all cursor-pointer ${
               !selectedSemester
                 ? 'bg-blue-600 text-white shadow-xs'
                 : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -310,7 +310,7 @@ export default function ExamsPage() {
               key={sem}
               type="button"
               onClick={() => updateParam('semester', selectedSemester === sem ? '' : sem)}
-              className={`shrink-0 rounded-lg sm:rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-bold transition-all ${
+              className={`shrink-0 min-h-[44px] min-w-[44px] rounded-xl px-4 py-2 text-sm font-bold transition-all cursor-pointer ${
                 selectedSemester === sem
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -322,29 +322,29 @@ export default function ExamsPage() {
           <button
             type="button"
             onClick={() => updateParam('correction', selectedCorrType === 'officiel' ? 'all' : 'officiel')}
-            className={`shrink-0 rounded-lg sm:rounded-xl px-3 py-1.5 sm:px-4 sm:py-2 text-xs font-bold transition-all ${
+            className={`shrink-0 min-h-[44px] rounded-xl px-4 py-2 text-sm font-bold transition-all cursor-pointer ${
               selectedCorrType === 'officiel'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
             }`}
           >
-            ✓ المصححة رسمياً
+            المصححة رسمياً
           </button>
         </div>
 
         {/* Filter Toolbar */}
-        <div className="mb-6 sm:mb-8 rounded-xl sm:rounded-2xl border border-slate-200 bg-white p-3.5 sm:p-5 shadow-2xs space-y-3 sm:space-y-4">
+        <div className="mb-6 sm:mb-8 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-2xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center justify-between w-full sm:w-auto">
-              <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
-                <Filter className="h-4 w-4 text-blue-600" />
-                <span>تصفية وبحث في الأرشيف ({filteredExams.length} امتحان)</span>
+            <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
+              <span className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-slate-900">
+                <Filter className="h-4 w-4 text-blue-600 shrink-0" />
+                <span className="tabular-nums">تصفية وبحث في الأرشيف ({filteredExams.length} امتحان)</span>
               </span>
 
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-                className="inline-flex sm:hidden items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200"
+                className="inline-flex sm:hidden items-center gap-1.5 min-h-[44px] text-sm font-bold text-blue-700 bg-blue-50 px-3.5 py-2 rounded-xl border border-blue-200 cursor-pointer shrink-0"
               >
                 <span>{mobileFiltersOpen ? 'إخفاء الفلاتر' : 'تخصيص الفلاتر'}</span>
                 {hasActiveFilters && (
@@ -355,10 +355,11 @@ export default function ExamsPage() {
 
             {hasActiveFilters && (
               <button
+                type="button"
                 onClick={clearFilters}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 px-3 py-1.5 rounded-lg transition-colors self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 px-3.5 py-2 rounded-xl transition-colors self-start sm:self-auto cursor-pointer"
               >
-                <RotateCcw className="h-3 w-3" />
+                <RotateCcw className="h-4 w-4" />
                 <span>إلغاء جميع الفلاتر</span>
               </button>
             )}
@@ -366,27 +367,27 @@ export default function ExamsPage() {
 
           {/* Search bar inside filter */}
           <div className="relative">
-            <Search className="absolute right-3.5 top-3 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
             <input
               type="text"
               placeholder="ابحث بالعنوان، اسم الأستاذ، الموضوع، أو الكلمات المفتاحية..."
               value={searchQuery}
               onChange={(e) => updateParam('q', e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 pr-10 pl-4 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+              className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 pr-10 pl-4 py-2.5 text-base text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
             />
           </div>
 
-          <div className={`gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 pt-1 ${mobileFiltersOpen ? 'grid' : 'hidden sm:grid'}`}>
+          <div className={`gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 pt-1 ${mobileFiltersOpen ? 'grid' : 'hidden sm:grid'}`}>
             {/* Semester selector */}
             {!routeSemester && (
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
                   الفصل الدراسي (Semestre)
                 </label>
                 <select
                   value={selectedSemester}
                   onChange={(e) => updateParam('semester', e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
                 >
                   <option value="">جميع الفصول (S1 - S6)</option>
                   {SEMESTERS.map((s) => (
@@ -401,7 +402,7 @@ export default function ExamsPage() {
             {/* University selector if not locked by route */}
             {!uniSlug && (
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
                   الجامعة (12 جامعة مغربية)
                 </label>
                 <select
@@ -412,7 +413,7 @@ export default function ExamsPage() {
                       navigate(`/examens/${uSlug}`);
                     }
                   }}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
                 >
                   <option value="">كل الجامعات</option>
                   {allUnis.map((u) => (
@@ -427,13 +428,13 @@ export default function ExamsPage() {
             {/* Faculty selector */}
             {allFaculties.length > 0 && (
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">
+                <label className="block text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
                   الكلية / المؤسسة
                 </label>
                 <select
                   value={selectedFacId}
                   onChange={(e) => updateParam('faculty', e.target.value)}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+                  className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
                 >
                   <option value="">جميع الكليات</option>
                   {allFaculties.map((f) => (
@@ -447,13 +448,13 @@ export default function ExamsPage() {
 
             {/* Correction Filter */}
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1">
+              <label className="block text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
                 عناصر الإجابة والتصحيح
               </label>
               <select
                 value={selectedCorrType}
                 onChange={(e) => updateParam('correction', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-blue-500 focus:bg-white font-medium"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white font-medium"
               >
                 <option value="all">الكل (مع وبدون تصحيح)</option>
                 <option value="officiel">مع التصحيح الرسمي فقط</option>
@@ -464,13 +465,13 @@ export default function ExamsPage() {
 
             {/* Session Selector */}
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1">
+              <label className="block text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
                 الدورة (Session)
               </label>
               <select
                 value={selectedSession}
                 onChange={(e) => updateParam('session', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
               >
                 <option value="">كل الدورات</option>
                 {SESSIONS.map((s) => (
@@ -483,13 +484,13 @@ export default function ExamsPage() {
 
             {/* Year Selector */}
             <div>
-              <label className="block text-xs font-medium text-slate-500 mb-1">
+              <label className="block text-xs sm:text-sm font-medium text-slate-600 mb-1.5">
                 السنة (Année)
               </label>
               <select
                 value={selectedYear}
                 onChange={(e) => updateParam('year', e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
               >
                 <option value="">جميع السنوات</option>
                 {availableYears.map((yr) => (
@@ -503,7 +504,7 @@ export default function ExamsPage() {
         </div>
 
         {/* Results Count & Current Page */}
-        <div className="mb-6 flex items-center justify-between text-xs sm:text-sm text-slate-600 font-medium">
+        <div className="mb-6 flex items-center justify-between text-sm sm:text-base text-slate-600 font-medium tabular-nums">
           <span>
             تم العثور على <strong className="text-blue-600 font-bold">{filteredExams.length}</strong> نموذج امتحان
           </span>
@@ -514,25 +515,25 @@ export default function ExamsPage() {
 
         {/* Exams Grid */}
         {filteredExams.length === 0 ? (
-          <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center space-y-3">
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 sm:p-12 text-center space-y-3">
             <FileText className="h-12 w-12 text-slate-300 mx-auto" />
             <h3 className="font-heading font-bold text-lg text-slate-800">
               لم نعثر على نماذج تطابق الفلاتر المحددة
             </h3>
-            <p className="text-sm text-slate-500 max-w-md mx-auto">
+            <p className="text-sm sm:text-base text-slate-500 max-w-md mx-auto">
               جرب تغيير معايير التصفية أو البحث في مواد وفصول أخرى.
             </p>
             {hasActiveFilters && (
               <button
                 onClick={clearFilters}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100"
+                className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] rounded-xl bg-blue-50 px-5 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100 cursor-pointer"
               >
                 إعادة ضبط كل الفلاتر
               </button>
             )}
           </div>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {paginatedExams.map((exam) => (
               <ExamCard key={exam.id} exam={exam} />
             ))}
@@ -541,11 +542,11 @@ export default function ExamsPage() {
 
         {/* Pagination Navigation */}
         {totalPages > 1 && (
-          <nav className="mt-12 flex items-center justify-center gap-2">
+          <nav className="mt-10 flex flex-wrap items-center justify-center gap-2">
             <button
               onClick={() => handlePageChange(Math.max(1, currentPageParam - 1))}
               disabled={currentPageParam === 1}
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               title="الصفحة السابقة"
             >
               <ChevronRight className="h-4 w-4" />
@@ -561,7 +562,7 @@ export default function ExamsPage() {
                 <button
                   key={pNum}
                   onClick={() => handlePageChange(pNum)}
-                  className={`w-9 h-9 rounded-xl text-xs font-bold transition-all ${
+                  className={`min-h-[44px] min-w-[44px] rounded-xl text-sm font-bold transition-all cursor-pointer tabular-nums ${
                     currentPageParam === pNum
                       ? 'bg-blue-600 text-white shadow-sm'
                       : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -575,7 +576,7 @@ export default function ExamsPage() {
             <button
               onClick={() => handlePageChange(Math.min(totalPages, currentPageParam + 1))}
               disabled={currentPageParam === totalPages}
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               title="الصفحة التالية"
             >
               <ChevronLeft className="h-4 w-4" />

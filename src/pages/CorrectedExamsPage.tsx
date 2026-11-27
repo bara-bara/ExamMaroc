@@ -148,11 +148,11 @@ export default function CorrectedExamsPage() {
               مكتبة الامتحانات ذات الحلول النموذجية
             </span>
 
-            <h1 className="font-heading text-xl sm:text-4xl font-extrabold text-slate-900 leading-snug sm:leading-tight">
+            <h1 className="font-heading font-extrabold text-slate-900">
               نماذج امتحانات الجامعات المغربية مع التصحيح (Avec Corrigé)
             </h1>
 
-            <p className="text-xs sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 leading-[1.7]">
               ابحث عن نماذج الامتحانات الجامعية السابقة المرفقة بعناصر الإجابة الرسمية (Corrigé Officiel) أو الحلول النموذجية المقترحة لمساعدتك على التفوق في الدورة العادية والاستدراكية.
             </p>
 
@@ -175,11 +175,11 @@ export default function CorrectedExamsPage() {
         </section>
 
         {/* Filter Bar */}
-        <section className="card-academic p-3.5 sm:p-5 mb-6 sm:mb-8 space-y-3 sm:space-y-4">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+        <section className="card-academic p-4 sm:p-6 mb-6 sm:mb-8 space-y-4">
+          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             {/* Search Input */}
             <div className="relative w-full md:w-80">
-              <Search className="absolute right-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
                 placeholder="ابحث بالمادة، الشعبة، أو الكلية..."
@@ -188,12 +188,12 @@ export default function CorrectedExamsPage() {
                   setSearchQuery(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 pr-10 pl-4 py-2.5 text-xs sm:text-sm text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 pr-10 pl-4 py-2.5 text-base text-slate-900 focus:bg-white focus:border-blue-500 focus:outline-none"
               />
             </div>
 
             {/* University Select */}
-            <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+            <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <School className="h-4 w-4 text-slate-400 shrink-0" />
                 <select
@@ -202,7 +202,7 @@ export default function CorrectedExamsPage() {
                     setSelectedUni(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:bg-white focus:outline-none"
+                  className="w-full sm:w-auto min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base font-medium text-slate-800 focus:bg-white focus:outline-none"
                 >
                   <option value="all">جميع الجامعات (12 جامعة)</option>
                   {universities.map((u) => (
@@ -214,13 +214,13 @@ export default function CorrectedExamsPage() {
               </div>
 
               {/* Correction Type */}
-              <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+              <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs sm:text-sm font-semibold w-full sm:w-auto">
                 <button
                   onClick={() => {
                     setSelectedType('all');
                     setCurrentPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                     selectedType === 'all'
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -233,7 +233,7 @@ export default function CorrectedExamsPage() {
                     setSelectedType('officiel');
                     setCurrentPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                     selectedType === 'officiel'
                       ? 'bg-emerald-600 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -246,7 +246,7 @@ export default function CorrectedExamsPage() {
                     setSelectedType('propose');
                     setCurrentPage(1);
                   }}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-1.5 rounded-lg transition-all cursor-pointer ${
                     selectedType === 'propose'
                       ? 'bg-amber-600 text-white shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -259,8 +259,8 @@ export default function CorrectedExamsPage() {
           </div>
 
           {/* Semesters Quick Filter Tabs */}
-          <div className="flex items-center gap-2 pt-2 border-t border-slate-100 overflow-x-auto pb-1 text-xs">
-            <span className="text-slate-400 font-bold shrink-0">الفصل:</span>
+          <div className="flex items-center gap-2 pt-3 border-t border-slate-100 overflow-x-auto pb-1 text-sm scrollbar-none">
+            <span className="text-slate-500 font-bold shrink-0">الفصل:</span>
             {SEMESTERS.map((sem) => (
               <button
                 key={sem}
@@ -268,7 +268,7 @@ export default function CorrectedExamsPage() {
                   setSelectedSemester(sem);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1 rounded-lg font-bold transition-all shrink-0 ${
+                className={`min-h-[44px] min-w-[44px] px-3.5 py-1.5 rounded-xl font-bold transition-all shrink-0 cursor-pointer ${
                   selectedSemester === sem
                     ? 'bg-blue-600 text-white'
                     : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
@@ -281,7 +281,7 @@ export default function CorrectedExamsPage() {
         </section>
 
         {/* Results Count */}
-        <div className="flex items-center justify-between mb-6 text-xs sm:text-sm text-slate-500 font-medium">
+        <div className="flex items-center justify-between mb-6 text-sm sm:text-base text-slate-600 font-medium tabular-nums">
           <p>
             عرض <strong className="text-slate-900 font-bold">{filteredExams.length}</strong> نموذج مصحح
             {selectedSemester !== 'الكل' && ` للفصل ${selectedSemester}`}
@@ -293,20 +293,20 @@ export default function CorrectedExamsPage() {
 
         {/* Exam Cards Grid */}
         {paginatedExams.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {paginatedExams.map((exam) => (
               <ExamCard key={exam.id} exam={exam} />
             ))}
           </div>
         ) : (
-          <div className="py-20 text-center card-academic p-8">
+          <div className="py-16 text-center card-academic p-8">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-500 mb-3">
               <Search className="h-6 w-6" />
             </div>
             <h3 className="font-heading text-lg font-bold text-slate-800">
               لم يتم العثور على نماذج مصححة تطابق هذا البحث
             </h3>
-            <p className="mt-1 text-xs text-slate-500 max-w-sm mx-auto">
+            <p className="mt-1 text-sm text-slate-500 max-w-sm mx-auto">
               جرب تغيير الفصل الدراسي أو اختيار جامعة أخرى أو إزالة شروط البحث.
             </p>
             <button
@@ -316,7 +316,7 @@ export default function CorrectedExamsPage() {
                 setSelectedType('all');
                 setSearchQuery('');
               }}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+              className="mt-4 inline-flex items-center gap-1.5 min-h-[44px] rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer"
             >
               إعادة ضبط الفلاتر
             </button>
@@ -325,11 +325,11 @@ export default function CorrectedExamsPage() {
 
         {/* Pagination Navigation */}
         {totalPages > 1 && (
-          <nav className="mt-12 flex items-center justify-center gap-2">
+          <nav className="mt-10 flex flex-wrap items-center justify-center gap-2">
             <button
               onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
               disabled={currentPage === 1}
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               title="الصفحة السابقة"
             >
               <ChevronRight className="h-4 w-4" />
@@ -345,7 +345,7 @@ export default function CorrectedExamsPage() {
                 <button
                   key={pNum}
                   onClick={() => handlePageChange(pNum)}
-                  className={`w-9 h-9 rounded-xl text-xs font-bold transition-all ${
+                  className={`min-h-[44px] min-w-[44px] rounded-xl text-sm font-bold transition-all cursor-pointer tabular-nums ${
                     currentPage === pNum
                       ? 'bg-blue-600 text-white shadow-sm'
                       : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -359,7 +359,7 @@ export default function CorrectedExamsPage() {
             <button
               onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
               disabled={currentPage === totalPages}
-              className="p-2 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               title="الصفحة التالية"
             >
               <ChevronLeft className="h-4 w-4" />

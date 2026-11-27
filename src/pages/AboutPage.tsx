@@ -27,7 +27,7 @@ export default function AboutPage() {
         />
 
         <header className="mt-4 mb-8">
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-slate-900">
+          <h1 className="font-heading font-extrabold text-slate-900">
             حول منصة ExamMaroc
           </h1>
           <p className="mt-2 text-slate-600">
@@ -86,7 +86,7 @@ export default function AboutPage() {
                 <item.icon className="h-5 w-5" />
               </span>
               <h3 className="font-heading font-bold text-slate-900">{item.t}</h3>
-              <p className="mt-1 text-xs text-slate-500 leading-relaxed">{item.d}</p>
+              <p className="mt-1 text-sm text-slate-600 leading-[1.7]">{item.d}</p>
             </div>
           ))}
         </div>
@@ -94,14 +94,14 @@ export default function AboutPage() {
         {/* Contact Banner */}
         <div className="mt-8 card-academic p-6 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shrink-0">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 shrink-0">
               <Mail className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-bold text-slate-900">للتواصل والاستفسار:</p>
+              <p className="text-sm sm:text-base font-bold text-slate-900">للتواصل والاستفسار:</p>
               <a
                 href="mailto:contact@exammaroc.online"
-                className="text-sm font-semibold text-blue-600 hover:underline"
+                className="inline-flex min-h-[44px] items-center text-sm sm:text-base font-semibold text-blue-600 hover:underline"
               >
                 contact@exammaroc.online
               </a>
@@ -110,7 +110,7 @@ export default function AboutPage() {
 
           <Link
             to="/contact"
-            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 transition-colors"
+            className="w-full sm:w-auto inline-flex min-h-[44px] items-center justify-center rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 transition-colors"
           >
             إرسال رسالة
           </Link>

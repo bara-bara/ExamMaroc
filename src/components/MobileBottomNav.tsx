@@ -25,7 +25,6 @@ export default function MobileBottomNav({ onOpenSearch }: MobileBottomNavProps) 
       to: '/examens-corriges',
       label: 'المصححة',
       icon: CheckCircle2,
-      badge: 'حلول',
     },
     {
       to: '/universites',
@@ -43,10 +42,10 @@ export default function MobileBottomNav({ onOpenSearch }: MobileBottomNavProps) 
   return (
     <nav
       aria-label="التصفح السريع للهاتف"
-      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] transition-all"
-      style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 6px)' }}
+      className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+      style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 4px)' }}
     >
-      <div className="grid grid-cols-5 h-14 items-center px-1">
+      <div className="grid grid-cols-5 h-16 items-center px-1">
         {navItems.map((item) => {
           const isActive = item.exact
             ? location.pathname === item.to
@@ -58,13 +57,13 @@ export default function MobileBottomNav({ onOpenSearch }: MobileBottomNavProps) 
                 key={item.label}
                 type="button"
                 onClick={item.action}
-                className={`flex flex-col items-center justify-center h-full w-full py-1 gap-0.5 transition-colors touch-manipulation active:scale-95 cursor-pointer ${
-                  isActive ? 'text-blue-600' : 'text-slate-500 hover:text-slate-900'
+                className={`flex flex-col items-center justify-center min-h-[44px] min-w-[44px] h-full w-full py-1 gap-1 transition-colors touch-manipulation active:scale-95 cursor-pointer ${
+                  isActive ? 'text-blue-600' : 'text-slate-600 hover:text-slate-900'
                 }`}
                 aria-label={item.label}
               >
-                <item.icon className="h-5 w-5" />
-                <span className="text-[10px] font-bold tracking-tight">{item.label}</span>
+                <item.icon className="h-5 w-5 shrink-0" />
+                <span className="text-xs font-bold leading-none whitespace-nowrap">{item.label}</span>
               </button>
             );
           }
@@ -73,23 +72,16 @@ export default function MobileBottomNav({ onOpenSearch }: MobileBottomNavProps) 
             <NavLink
               key={item.to}
               to={item.to}
-              className={`relative flex flex-col items-center justify-center h-full w-full py-1 gap-0.5 transition-colors touch-manipulation active:scale-95 ${
-                isActive ? 'text-blue-600 font-bold' : 'text-slate-500 hover:text-slate-800'
+              className={`relative flex flex-col items-center justify-center min-h-[44px] min-w-[44px] h-full w-full py-1 gap-1 transition-colors touch-manipulation active:scale-95 ${
+                isActive ? 'text-blue-600 font-bold' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <div className="relative">
-                <item.icon className={`h-5 w-5 ${isActive ? 'stroke-[2.4]' : 'stroke-2'}`} />
-                {item.badge && (
-                  <span className="absolute -top-1 -left-2 px-1 py-0.1 text-[8px] font-extrabold rounded-full bg-emerald-600 text-white shadow-xs">
-                    {item.badge}
-                  </span>
-                )}
-              </div>
-              <span className={`text-[10px] tracking-tight ${isActive ? 'font-black' : 'font-semibold'}`}>
+              <item.icon className={`h-5 w-5 shrink-0 ${isActive ? 'stroke-[2.4]' : 'stroke-2'}`} />
+              <span className={`text-xs leading-none whitespace-nowrap ${isActive ? 'font-extrabold' : 'font-semibold'}`}>
                 {item.label}
               </span>
               {isActive && (
-                <span className="absolute bottom-1 w-5 h-0.5 rounded-full bg-blue-600" />
+                <span className="absolute bottom-1 w-6 h-0.5 rounded-full bg-blue-600" />
               )}
             </NavLink>
           );

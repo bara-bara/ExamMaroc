@@ -88,23 +88,23 @@ export default function SubjectsPage() {
 
           <header className="mt-4 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <h1 className="font-heading text-3xl font-extrabold text-slate-900">
+              <h1 className="font-heading font-extrabold text-slate-900">
                 المواد الدراسية (Matières)
               </h1>
-              <p className="mt-2 text-slate-600 text-sm">
+              <p className="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
                 فهرس المواد والوحدات الجامعية المصنفة حسب توفر نماذج الامتحانات المفحوصة.
               </p>
             </div>
 
             {/* Quick search input */}
             <div className="relative max-w-xs w-full">
-              <Search className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="تصفية المواد (قانون، English، S3)..."
-                className="w-full rounded-xl border border-slate-200 bg-white py-2 pr-9 pl-3 text-sm outline-none focus:border-blue-500 shadow-sm"
+                className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-white py-2 pr-10 pl-3 text-base outline-none focus:border-blue-500 shadow-sm"
               />
             </div>
           </header>
@@ -113,39 +113,39 @@ export default function SubjectsPage() {
         {/* Active Subjects with Verified Exams */}
         {activeSubjects.length > 0 && (
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading font-bold text-slate-900">
                 المواد المتوفرة بنماذج امتحانات مفحوصة ({activeSubjects.length} مادة)
               </h2>
-              <span className="chip bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+              <span className="chip bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-bold">
                 جاهزة للتحميل والمعاينة
               </span>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {activeSubjects.map((sub) => {
                 const count = subjectCounts[sub.id] || 0;
                 return (
                   <Link
                     key={sub.id}
                     to={`/examens?subject=${encodeURIComponent(sub.id)}`}
-                    className="card-academic p-5 flex items-center justify-between border-blue-100 hover:border-blue-400 transition-all group"
+                    className="card-academic p-5 min-h-[72px] flex items-center justify-between border-blue-100 hover:border-blue-400 transition-all group"
                   >
-                    <div className="flex items-center gap-3 truncate">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white transition-all">
                         <BookOpen className="h-5 w-5" />
                       </span>
-                      <div className="truncate">
-                        <p className="font-heading font-bold text-slate-900 group-hover:text-blue-600 truncate transition-colors">
+                      <div className="min-w-0">
+                        <p className="font-heading font-bold text-base text-slate-900 group-hover:text-blue-600 truncate transition-colors">
                           {sub.name_ar}
                         </p>
-                        <p className="text-xs text-slate-500 truncate">
+                        <p className="text-xs sm:text-sm text-slate-500 truncate">
                           {sub.name_fr} {sub.semester ? `· ${sub.semester}` : ''}
                         </p>
                       </div>
                     </div>
 
-                    <span className="chip bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 mr-2 text-xs font-bold">
+                    <span className="chip bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0 mr-2 text-xs sm:text-sm font-bold tabular-nums">
                       {count} {count === 1 ? 'نموذج' : 'نماذج'}
                     </span>
                   </Link>
@@ -159,27 +159,27 @@ export default function SubjectsPage() {
         {catalogSubjects.length > 0 && (
           <section className="space-y-4 pt-6 border-t border-slate-200">
             <div className="flex items-center justify-between">
-              <h2 className="font-heading text-base sm:text-lg font-bold text-slate-700">
+              <h2 className="font-heading font-bold text-slate-700">
                 فهرس الوحدات الجامعية الأخرى ({catalogSubjects.length} وحدة)
               </h2>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
               {catalogSubjects.map((sub) => (
                 <Link
                   key={sub.id}
                   to={`/examens?q=${encodeURIComponent(sub.name_ar)}`}
-                  className="rounded-xl border border-slate-200 bg-white/70 p-4 flex items-center justify-between hover:border-slate-300 transition-all group"
+                  className="rounded-xl border border-slate-200 bg-white/70 p-4 min-h-[60px] flex items-center justify-between hover:border-slate-300 transition-all group"
                 >
-                  <div className="truncate">
-                    <p className="font-heading font-semibold text-sm text-slate-800 group-hover:text-blue-600 truncate">
+                  <div className="min-w-0">
+                    <p className="font-heading font-semibold text-sm sm:text-base text-slate-800 group-hover:text-blue-600 truncate">
                       {sub.name_ar}
                     </p>
-                    <p className="text-[11px] text-slate-500 truncate">
+                    <p className="text-xs sm:text-sm text-slate-500 truncate">
                       {sub.name_fr} {sub.semester ? `· ${sub.semester}` : ''}
                     </p>
                   </div>
-                  <span className="text-[11px] text-slate-400 shrink-0 mr-2 font-medium">
+                  <span className="text-xs text-slate-400 shrink-0 mr-2 font-medium">
                     قريباً
                   </span>
                 </Link>

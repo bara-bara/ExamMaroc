@@ -13,20 +13,23 @@ interface BreadcrumbsProps {
 
 export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   return (
-    <nav aria-label="breadcrumb" className="flex items-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs text-slate-500 py-1 overflow-x-auto whitespace-nowrap scrollbar-none touch-pan-x">
+    <nav
+      aria-label="breadcrumb"
+      className="flex items-center gap-1.5 text-xs sm:text-sm text-slate-500 py-1 overflow-x-auto whitespace-nowrap scrollbar-none touch-pan-x"
+    >
       {items.map((item, idx) => {
         const isLast = idx === items.length - 1;
         return (
-          <span key={idx} className="flex items-center gap-1.5">
+          <span key={idx} className="inline-flex items-center gap-1.5 shrink-0">
             {item.to && !isLast ? (
               <Link
                 to={item.to}
-                className="hover:text-blue-600 transition-colors rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="inline-flex items-center min-h-[44px] sm:min-h-[36px] hover:text-blue-600 transition-colors rounded px-1.5 py-0.5 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               >
                 {item.label}
               </Link>
             ) : (
-              <span className={isLast ? 'font-medium text-slate-900' : ''}>
+              <span className={isLast ? 'font-semibold text-slate-900' : ''}>
                 {item.label}
               </span>
             )}
