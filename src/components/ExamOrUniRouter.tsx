@@ -2,21 +2,34 @@ import React from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { StorageService } from '../services/storageService';
 import ExamDetailPage from '../pages/ExamDetailPage';
-import ExamsPage from '../pages/ExamsPage';
+import DisciplineLandingPage from '../pages/DisciplineLandingPage';
 import NotFoundPage from '../pages/NotFoundPage';
+
+const DISCIPLINE_SLUGS = new Set([
+  'droit-arabe',
+  'economie-gestion',
+  'sciences-technologies',
+  'etudes-anglaises',
+  'etudes-islamiques',
+]);
 
 /**
  * Intelligent router for /examens/:slug
  * Resolves direct access unambiguously:
- * 1. If slug matches an exam, renders ExamDetailPage
- * 2. If slug matches a university, redirects to canonical /universites/:uniSlug or filters in ExamsPage
- * 3. If neither, renders a true NotFoundPage (404)
+ * 1. If slug matches a discipline hub, renders DisciplineLandingPage
+ * 2. If slug matches an exam, renders ExamDetailPage
+ * 3. If slug matches a university, redirects to canonical /universites/:uniSlug
+ * 4. If neither, renders a true NotFoundPage (404)
  */
 export default function ExamOrUniRouter() {
   const { slug } = useParams<{ slug: string }>();
 
   if (!slug) {
     return <NotFoundPage />;
+  }
+
+  if (DISCIPLINE_SLUGS.has(slug)) {
+    return <DisciplineLandingPage />;
   }
 
   // 1. Check if slug matches an existing exam

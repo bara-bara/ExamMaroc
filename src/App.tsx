@@ -26,6 +26,10 @@ import StudocuAlternativePage from './pages/StudocuAlternativePage';
 import SavedExamsPage from './pages/SavedExamsPage';
 import ConcoursRecrutementPage from './pages/ConcoursRecrutementPage';
 import CourseSummariesPage from './pages/CourseSummariesPage';
+import DisciplineLandingPage from './pages/DisciplineLandingPage';
+import GpaCalculatorPage from './pages/GpaCalculatorPage';
+import QcmPracticePage from './pages/QcmPracticePage';
+import StudentGuideHubPage from './pages/StudentGuideHubPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -58,6 +62,13 @@ export default function App() {
           <Route path="/gestion-examens" element={<AdminAuditPage />} />
           <Route path="/admin/audit" element={<AdminAuditPage />} />
 
+          {/* High-Traffic Discipline Hubs (fixing footer & internal links) */}
+          <Route path="/examens/droit-arabe" element={<DisciplineLandingPage />} />
+          <Route path="/examens/economie-gestion" element={<DisciplineLandingPage />} />
+          <Route path="/examens/sciences-technologies" element={<DisciplineLandingPage />} />
+          <Route path="/examens/etudes-anglaises" element={<DisciplineLandingPage />} />
+          <Route path="/examens/etudes-islamiques" element={<DisciplineLandingPage />} />
+
           {/* Multi-segment academic paths */}
           <Route path="/examens/:uniSlug/:progSlug/:semester/:subSlug/:examSlug" element={<ExamDetailPage />} />
           <Route path="/examens/:uniSlug/:progSlug/:semester/:subSlug" element={<ExamsPage />} />
@@ -67,6 +78,14 @@ export default function App() {
           {/* Canonical exam direct access & university fallback */}
           <Route path="/examens/:slug" element={<ExamOrUniRouter />} />
           
+          {/* Interactive Student Tools & Guides */}
+          <Route path="/calcul-moyenne-lmd" element={<GpaCalculatorPage />} />
+          <Route path="/calcul-moyenne" element={<Navigate to="/calcul-moyenne-lmd" replace />} />
+          <Route path="/qcm-entrainement" element={<QcmPracticePage />} />
+          <Route path="/qcm" element={<Navigate to="/qcm-entrainement" replace />} />
+          <Route path="/guide-etudiant-maroc" element={<StudentGuideHubPage />} />
+          <Route path="/minhaty" element={<Navigate to="/guide-etudiant-maroc" replace />} />
+
           <Route path="/latest-exams" element={<LatestExamsPage />} />
           <Route path="/subjects" element={<SubjectsPage />} />
           <Route path="/examens-master-maroc" element={<MasterConcoursPage />} />

@@ -12,7 +12,11 @@ import {
   ChevronUp,
   CheckCircle2,
   GraduationCap,
-  Sparkles
+  Sparkles,
+  Calculator,
+  Award,
+  Wallet,
+  FileCheck
 } from 'lucide-react';
 import { StorageService, EnrichedExam } from '../services/storageService';
 import { University, Subject } from '../data/initialData';
@@ -272,6 +276,142 @@ export default function HomePage() {
                 <p className="text-xs sm:text-sm text-slate-500 font-medium">
                   الفصل {sem.replace('S', '')}
                 </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* Interactive Moroccan Student Tools & Guides */}
+        <section>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 className="font-heading font-bold text-slate-900">
+                أدوات وخدمات الطالب الجامعي التفاعلية بالمغرب
+              </h2>
+              <p className="text-sm sm:text-base text-slate-500 mt-0.5">
+                أدوات مجانية يبحث عنها الطلبة طوال الموسم الدراسي: حساب النقط، تدريبات QCM، المنحة، والاستدعاء.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link
+              to="/calcul-moyenne-lmd"
+              className="card-academic p-5 flex flex-col justify-between gap-4 hover:border-blue-400 transition-all group"
+            >
+              <div className="space-y-2.5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                  <Calculator className="h-5 w-5" />
+                </span>
+                <h3 className="font-heading text-base font-bold text-slate-900 group-hover:text-blue-700">
+                  حاسبة المعدل والمعاوضة LMD
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  احسب معدل الفصل S1–S6، تحقق من الاستيفاء والمعاوضة، واعرف النقطة المطلوبة في الاستدراكية.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-600">
+                <span>افتح الحاسبة الآن</span>
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+              </span>
+            </Link>
+
+            <Link
+              to="/qcm-entrainement"
+              className="card-academic p-5 flex flex-col justify-between gap-4 hover:border-emerald-400 transition-all group"
+            >
+              <div className="space-y-2.5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors">
+                  <Award className="h-5 w-5" />
+                </span>
+                <h3 className="font-heading text-base font-bold text-slate-900 group-hover:text-emerald-700">
+                  بنك تدريبات QCM التفاعلي
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  أسئلة QCM مصححة مع التعليل في القانون، الاقتصاد، الإنجليزية، ومباريات المحاماة والتعليم.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
+                <span>ابدأ التدريب المجاني</span>
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+              </span>
+            </Link>
+
+            <Link
+              to="/guide-etudiant-maroc"
+              className="card-academic p-5 flex flex-col justify-between gap-4 hover:border-amber-400 transition-all group"
+            >
+              <div className="space-y-2.5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                  <Wallet className="h-5 w-5" />
+                </span>
+                <h3 className="font-heading text-base font-bold text-slate-900 group-hover:text-amber-700">
+                  دليل منحتي والسكن و AMO
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  مواعيد صرف أشطر المنحة، حاسبة تجديد المنحة، السكن الجامعي ONOUSC، ومصطلحات الكلية.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-700">
+                <span>تصفح الدليل والمحاكي</span>
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+              </span>
+            </Link>
+
+            <Link
+              to="/guide-convocation-examens"
+              className="card-academic p-5 flex flex-col justify-between gap-4 hover:border-indigo-400 transition-all group"
+            >
+              <div className="space-y-2.5">
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <FileCheck className="h-5 w-5" />
+                </span>
+                <h3 className="font-heading text-base font-bold text-slate-900 group-hover:text-indigo-700">
+                  دليل استدعاء Apogee والامتحانات
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  طريقة سحب الاستدعاء الفردي عبر ENT، بوابات الكليات الـ 12، والوثائق اللازمة للمدرجات.
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-indigo-700">
+                <span>استخراج الاستدعاء</span>
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+              </span>
+            </Link>
+          </div>
+        </section>
+
+        {/* Discipline Direct Pillar Hubs */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 className="font-heading text-lg font-bold text-slate-900">
+              بوابات التخصصات والشعب الجامعية الكبرى (S1 - S6)
+            </h2>
+            <Link
+              to="/resumes-cours"
+              className="inline-flex items-center min-h-[44px] text-sm font-bold text-blue-600 hover:underline"
+            >
+              ملخصات الدروس PDF
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {[
+              { to: '/examens/droit-arabe', label: 'القانون بالعربية', sub: 'FSJES · S1-S6' },
+              { to: '/examens/economie-gestion', label: 'الاقتصاد والتدبير', sub: 'Éco & Gestion' },
+              { to: '/examens/sciences-technologies', label: 'العلوم والتقنيات', sub: 'SMIA · SMP · SMC' },
+              { to: '/examens/etudes-anglaises', label: 'الدراسات الإنجليزية', sub: 'English Studies' },
+              { to: '/examens/etudes-islamiques', label: 'الدراسات الإسلامية', sub: 'FLSH · S1-S6' },
+            ].map((disc) => (
+              <Link
+                key={disc.to}
+                to={disc.to}
+                className="min-h-[60px] p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-blue-50/50 hover:border-blue-400 transition-colors flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="font-heading text-sm font-bold text-slate-900 truncate">{disc.label}</div>
+                  <div className="text-xs text-slate-500 mt-0.5 truncate">{disc.sub}</div>
+                </div>
+                <ArrowLeft className="h-4 w-4 text-blue-600 shrink-0" />
               </Link>
             ))}
           </div>

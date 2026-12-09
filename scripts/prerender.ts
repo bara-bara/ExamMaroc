@@ -182,7 +182,9 @@ function generateHtml(cfg: RouteConfig): string {
           <a href="/universites" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">الجامعات</a>
           <a href="/examens" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">الامتحانات</a>
           <a href="/examens-corriges" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #2563EB; text-decoration: none; font-weight: 700; white-space: nowrap;">المصححة</a>
-          <a href="/subjects" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">المواد</a>
+          <a href="/calcul-moyenne-lmd" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">حاسبة المعدل</a>
+          <a href="/qcm-entrainement" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">بنك QCM</a>
+          <a href="/guide-etudiant-maroc" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.35rem; color: #475569; text-decoration: none; font-weight: 600; white-space: nowrap;">دليل منحتي</a>
         </nav>
       </header>
       <main style="width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(1rem, 3vw, 2rem);">
@@ -204,6 +206,9 @@ function generateHtml(cfg: RouteConfig): string {
           <a href="/universites" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">الجامعات المغربية</a>
           <a href="/examens" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">جميع الامتحانات</a>
           <a href="/examens-corriges" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">الامتحانات المصححة</a>
+          <a href="/calcul-moyenne-lmd" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">حاسبة المعدل LMD</a>
+          <a href="/qcm-entrainement" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">اختبارات QCM</a>
+          <a href="/guide-etudiant-maroc" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">دليل منحتي والطالب</a>
           <a href="/subjects" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">المواد الدراسية</a>
           <a href="/etablissements" style="color: #2563eb; text-decoration: none; padding: 0.5rem 0.25rem;">الكليات والمعاهد</a>
         </p>
@@ -254,7 +259,17 @@ function recordUrl(
 // -------------------------------------------------------------
 // 1. HUB PAGES
 // -------------------------------------------------------------
-const hubs = [
+const hubs: {
+  path: string;
+  title: string;
+  description: string;
+  keywords?: string;
+  h1: string;
+  priority: string;
+  changefreq: string;
+  schemas?: any[];
+  body: string;
+}[] = [
   {
     path: '',
     title: 'ExamMaroc - جميع امتحانات الجامعات المغربية 2026 مع التصحيح [PDF مجاناً]',
@@ -332,6 +347,32 @@ const hubs = [
               <li><a href="/examens?semester=S3&q=Bases+de+Données" style="color: #2563eb; text-decoration: none;">Bases de Données (SQL) S3</a></li>
             </ul>
           </div>
+        </div>
+      </section>
+
+      <section style="margin: 2rem 0; background: white; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin-bottom: 1rem;">🛠️ أدوات وخدمات الطالب الجامعي بالمغرب</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
+          <a href="/calcul-moyenne-lmd" style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; text-decoration: none; color: #0f172a;">
+            <strong>حاسبة المعدل الجامعي LMD</strong>
+            <p style="font-size: 0.875rem; color: #475569; margin: 0.35rem 0 0;">حساب المعاوضة ونقط الاستدراك اللازمة للنجاح.</p>
+          </a>
+          <a href="/qcm-entrainement" style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; text-decoration: none; color: #0f172a;">
+            <strong>منصة تدريبات QCM تفاعلية</strong>
+            <p style="font-size: 0.875rem; color: #475569; margin: 0.35rem 0 0;">أسئلة متعددة الاختيارات بالتصحيح الفوري.</p>
+          </a>
+          <a href="/guide-etudiant-maroc" style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; text-decoration: none; color: #0f172a;">
+            <strong>دليل المنحة الجامعية Minhaty 2026</strong>
+            <p style="font-size: 0.875rem; color: #475569; margin: 0.35rem 0 0;">مواعيد الشطور، الحي الجامعي، والتغطية الصحية AMO.</p>
+          </a>
+        </div>
+        <h3 style="font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 1.5rem 0 0.75rem;">بوابات الشعب والتخصصات (S1 - S6)</h3>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a href="/examens/droit-arabe" style="padding: 0.5rem 0.9rem; background: #eff6ff; color: #1d4ed8; border-radius: 0.5rem; text-decoration: none; font-weight: 700;">شعبة القانون بالعربية</a>
+          <a href="/examens/economie-gestion" style="padding: 0.5rem 0.9rem; background: #eff6ff; color: #1d4ed8; border-radius: 0.5rem; text-decoration: none; font-weight: 700;">الاقتصاد والتدبير</a>
+          <a href="/examens/sciences-technologies" style="padding: 0.5rem 0.9rem; background: #eff6ff; color: #1d4ed8; border-radius: 0.5rem; text-decoration: none; font-weight: 700;">العلوم والتقنيات SMIA/SMP</a>
+          <a href="/examens/etudes-anglaises" style="padding: 0.5rem 0.9rem; background: #eff6ff; color: #1d4ed8; border-radius: 0.5rem; text-decoration: none; font-weight: 700;">الدراسات الإنجليزية</a>
+          <a href="/examens/etudes-islamiques" style="padding: 0.5rem 0.9rem; background: #eff6ff; color: #1d4ed8; border-radius: 0.5rem; text-decoration: none; font-weight: 700;">الدراسات الإسلامية</a>
         </div>
       </section>
     `
@@ -567,6 +608,129 @@ const hubs = [
     `
   },
   {
+    path: 'calcul-moyenne-lmd',
+    title: 'حاسبة المعدل الجامعي المغرب LMD 2026 | حساب المعاوضة والوحدات',
+    description: 'أداة مجانية لحساب المعدل العام للدورة (S1-S6) في الجامعات المغربية بنظام LMD، التحقق من شرط المعاوضة (Compensation)، وحساب النقطة المطلوبة في الدورة الاستدراكية.',
+    keywords: 'حساب المعدل الجامعي المغرب, حاسبة المعدل LMD, حساب المعاوضة الجامعة المغربية, calcul moyenne semestre fsjes, نقطة الاستدراك الجامعة',
+    h1: 'حاسبة المعدل الجامعي المغرب (نظام LMD) وحساب المعاوضة 2026',
+    priority: '0.95',
+    changefreq: 'weekly',
+    schemas: [
+      {
+        '@type': 'WebApplication',
+        'name': 'حاسبة المعدل الجامعي المغرب LMD - ExamMaroc',
+        'url': `${BASE_URL}/calcul-moyenne-lmd`,
+        'applicationCategory': 'EducationalApplication',
+        'operatingSystem': 'Web',
+        'inLanguage': 'ar-MA',
+        'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'MAD' }
+      },
+      {
+        '@type': 'FAQPage',
+        'mainEntity': [
+          {
+            '@type': 'Question',
+            'name': 'كيف يتم احتساب المعاوضة (Compensation) في الجامعة المغربية؟',
+            'acceptedAnswer': {
+              '@type': 'Answer',
+              'text': 'يتحقق استيفاء الفصل بالمعاوضة (Valider par compensation) عندما يبلغ معدل الفصل العام 10/20 فما فوق، بشرط ألا تقل أي وحدة عن النقطة الإقصائية المعتمدة (غالباً 5/20 أو 7/20 حسب الكلية).'
+            }
+          },
+          {
+            '@type': 'Question',
+            'name': 'متى يسقط الطالب في الدورة الاستدراكية إجبارياً؟',
+            'acceptedAnswer': {
+              '@type': 'Answer',
+              'text': 'عند الحصول على نقطة أقل من النقطة الإقصائية (أقل من 5/20 أو 7/20) في وحدة واحدة، تجتاز الاستدراك فيها وجوباً حتى لو كان معدل الفصل يفوق 10/20.'
+            }
+          }
+        ]
+      }
+    ],
+    body: `
+      <section style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">احسب معدلك الفصلي وتحقق من المعاوضة فوراً</h2>
+        <p style="color: #475569; line-height: 1.8;">اختر مسلكك (القانون العربي، الاقتصاد والتدبير، العلوم SMIA/SMP، أو الدراسات الإنجليزية) وأدخل نقط الوحدات لحساب المعدل العام من 20، حالة كل وحدة (Validé / Rattrapage / Compensable)، والنقطة المطلوبة في الدورة الاستدراكية.</p>
+        <div style="margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a href="/examens" style="padding: 0.65rem 1.25rem; background: #2563eb; color: white; border-radius: 0.5rem; text-decoration: none; font-weight: bold;">نماذج امتحانات الاستدراك PDF</a>
+          <a href="/guide-etudiant-maroc" style="padding: 0.65rem 1.25rem; background: #f1f5f9; color: #0f172a; border-radius: 0.5rem; text-decoration: none; font-weight: bold;">شروط تجديد المنحة الجامعية</a>
+        </div>
+      </section>
+    `
+  },
+  {
+    path: 'qcm-entrainement',
+    title: 'اختبارات QCM تفاعلية لطلبة الجامعات ومباريات التوظيف بالمغرب 2026 | ExamMaroc',
+    description: 'تدرب مجاناً على أسئلة الاختبار متعدد الاختيارات (QCM) مع التصحيح الفوري، التعليل القانوني والعلمي، واحتساب النقطة من 20 لمواد الحقوق، الاقتصاد، الإنجليزية، ومباريات المحاماة والتعليم.',
+    keywords: 'QCM القانون المغرب, QCM الاقتصاد والتدبير, اختبار QCM المحاماة, QCM المنتدبين القضائيين, اسئلة متعددة الاختيارات الجامعة المغربية',
+    h1: 'منصة اختبارات QCM التفاعلية مع التصحيح والتعليل الفوري',
+    priority: '0.95',
+    changefreq: 'weekly',
+    schemas: [
+      {
+        '@type': 'WebApplication',
+        'name': 'محاكي اختبارات QCM للطلبة والمباريات بالمغرب - ExamMaroc',
+        'url': `${BASE_URL}/qcm-entrainement`,
+        'applicationCategory': 'EducationalApplication',
+        'operatingSystem': 'Web',
+        'inLanguage': 'ar-MA',
+        'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'MAD' }
+      }
+    ],
+    body: `
+      <section style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">تدرب على نظام QCM الرسمي بالجامعات والمباريات</h2>
+        <p style="color: #475569; line-height: 1.8;">اختر مسلكك (القانون بالعربية، الاقتصاد والتدبير، الدراسات الإنجليزية، أو مباريات المحاماة والمنتدبين القضائيين والتعليم CRMEF) مع إمكانية تفعيل نظام الخصم على الأجوبة الخاطئة (Barème Négatif) وعرض النتيجة على 20 مع التعليل.</p>
+        <div style="margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a href="/concours-recrutement-maroc" style="padding: 0.65rem 1.25rem; background: #2563eb; color: white; border-radius: 0.5rem; text-decoration: none; font-weight: bold;">أرشيف مباريات التوظيف PDF</a>
+          <a href="/examens/droit-arabe" style="padding: 0.65rem 1.25rem; background: #f1f5f9; color: #0f172a; border-radius: 0.5rem; text-decoration: none; font-weight: bold;">امتحانات القانون بالعربية</a>
+        </div>
+      </section>
+    `
+  },
+  {
+    path: 'guide-etudiant-maroc',
+    title: 'دليل الطالب الجامعي بالمغرب 2026: منحتي Minhaty، الحي الجامعي، AMO والأبوجي',
+    description: 'الدليل الشامل للطالب المغربي: مواعيد صرف شطور منحتي (Minhaty) 2026، محاكي تجديد المنحة حسب عدد الوحدات المستوفاة، التسجيل في الحي الجامعي ONOUSC، التأمين الصحي AMO، وشرح مصطلحات LMD والأبوجي.',
+    keywords: 'منحتي 2026 المغرب, مواعيد صرف المنحة الجامعية, شروط تجديد المنحة LMD, التسجيل في الحي الجامعي ONOUSC, التغطية الصحية للطلبة AMO, دليل Apogee ENT',
+    h1: 'الدليل الشامل للطالب الجامعي بالمغرب 2026: المنحة (Minhaty)، الحي الجامعي وAMO',
+    priority: '0.95',
+    changefreq: 'weekly',
+    schemas: [
+      {
+        '@type': 'FAQPage',
+        'mainEntity': [
+          {
+            '@type': 'Question',
+            'name': 'كم تبلغ قيمة المنحة الجامعية الكاملة والنصفية بالمغرب (Minhaty)؟',
+            'acceptedAnswer': {
+              '@type': 'Answer',
+              'text': 'تصل المنحة الكاملة للطلبة المقيمين خارج مدينة الكلية إلى 1900.20 درهم في الشطرين الأول والثاني و2533.60 درهم في الشطر الثالث (حوالي 6334 درهم سنوياً)، بينما تحدد المنحة النصفية بنسبة 50% عند تراجع معدل استيفاء الوحدات.'
+            }
+          },
+          {
+            '@type': 'Question',
+            'name': 'كم وحدة يجب استيفاؤها لتجديد المنحة الجامعية كاملة؟',
+            'acceptedAnswer': {
+              '@type': 'Answer',
+              'text': 'للاحتفاظ بالمنحة الكاملة (100%)، يُشترط عادةً استيفاء ما لا يقل عن 7 وحدات في السنة الجامعية (أو 10 وحدات للانتقال من الإجازة)، وفي حال استيفاء عدد أقل تنخفض المنحة إلى النصف أو تُوقف مؤقتاً.'
+            }
+          }
+        ]
+      }
+    ],
+    body: `
+      <section style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">شطور المنحة الجامعية 2026 (Minhaty) والخدمات الطلابية</h2>
+        <p style="color: #475569; line-height: 1.8;">تعرف على قيمة الشطر الأول والثاني والثالث من منحة التعليم العالي، محاكي نسبة تجديد المنحة حسب عدد الوحدات، روابط التسجيل في الحي الجامعي (ONOUSC) والتأمين الإجباري عن المرض (AMO Étudiant)، ومعجم المصطلحات الجامعية (Apogée, ENT, Compensation, Rattrapage).</p>
+        <div style="margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem;">
+          <a href="/calcul-moyenne-lmd" style="padding: 0.65rem 1.25rem; background: #2563eb; color: white; border-radius: 0.5rem; text-decoration: none; font-weight: bold;">حاسبة المعدل والوحدات المستوفاة</a>
+          <a href="/guide-apogee-etudiant-maroc" style="padding: 0.65rem 1.25rem; background: #f1f5f9; color: #0f172a; border-radius: 0.5rem; text-decoration: none; font-weight: bold;">دليل الأبوجي واستدعاء الامتحان</a>
+        </div>
+      </section>
+    `
+  },
+  {
     path: 'contact',
     title: 'اتصل بنا والإبلاغ عن روابط | ExamMaroc',
     description: 'تواصل مع إدارة منصة ExamMaroc للإبلاغ عن رابط لا يعمل، تصحيح خطأ في نموذج امتحان، أو اقتراح مساهمات أكاديمية لطلبة الجامعات المغربية.',
@@ -627,14 +791,161 @@ for (const hub of hubs) {
     url,
     title: hub.title,
     description: hub.description,
+    keywords: hub.keywords,
     h1: hub.h1,
     breadcrumbs,
-    schemas: [],
+    schemas: hub.schemas || [],
     bodyHtml: hub.body
   });
 
   writePage(hub.path, html);
   recordUrl(url, hub.priority, hub.changefreq);
+}
+
+// -------------------------------------------------------------
+// 1.5 DISCIPLINE PILLAR HUB PAGES (5 Major Tracks)
+// -------------------------------------------------------------
+const disciplinePillars = [
+  {
+    slug: 'droit-arabe',
+    title: 'امتحانات شعبة القانون باللغة العربية S1-S6 مع التصحيح PDF | ExamMaroc',
+    description: 'أرشيف شامل لجميع نماذج امتحانات شعبة القانون باللغة العربية بجميع كليات الحقوق المغربية (FSJES) من الفصل الأول S1 إلى الفصل السادس S6 بصيغة PDF مع عناصر الإجابة والتصحيحات الرسمية مجاناً.',
+    keywords: 'امتحانات شعبة القانون باللغة العربية, امتحانات القانون S1 S2 S3 S4 S5 S6, المدخل لدراسة القانون S1, الالتزامات والعقود S2, القانون الجنائي المغربي, امتحانات كلية الحقوق PDF',
+    h1: 'شعبة القانون باللغة العربية (Droit Arabe) — أرشيف الامتحانات S1-S6',
+    match: (exam: Exam) => {
+      const prog = exam.program_id ? progMap.get(exam.program_id) : undefined;
+      const t = exam.title.toLowerCase();
+      const tags = (exam.tags || []).join(' ').toLowerCase();
+      return (prog?.slug || '').includes('droit') || (prog?.name_ar || '').includes('قانون') || t.includes('قانون') || t.includes('شريعة') || t.includes('التزامات') || t.includes('دستوري') || t.includes('جنائي') || t.includes('مدخل لدراسة') || tags.includes('قانون') || tags.includes('droit');
+    },
+    faqs: [
+      { q: 'كيف أحصل على امتحانات شعبة القانون باللغة العربية مع التصحيح الرسمي؟', a: 'توفر منصة ExamMaroc نماذج امتحانات كليات الحقوق المغربية مرفقة بعناصر الإجابة وسلم التنقيط بصيغة PDF مجاناً.' },
+      { q: 'ما هي أهم المواد القانونية التي تتطلب نماذج امتحانات سابقة؟', a: 'المدخل لدراسة القانون (S1)، الالتزامات والعقود (S2)، القانون الجنائي، قانون الشركات (S4)، والمسطرة المدنية والجنائية (S6).' }
+    ]
+  },
+  {
+    slug: 'economie-gestion',
+    title: 'امتحانات شعبة الاقتصاد والتدبير S1-S6 مع التصحيح PDF | ExamMaroc',
+    description: 'تحميل جميع نماذج امتحانات شعبة الاقتصاد والتدبير (Économie & Gestion) من الفصل S1 إلى S6 لجميع الكليات والمدارس المغربية بصيغة PDF مع حلول التمارين وعناصر الإجابة الرسمية.',
+    keywords: 'امتحانات الاقتصاد والتدبير S1 S2 S3 S4 S5 S6, examens economie et gestion pdf maroc, comptabilite generale s1 s2, microeconomie s1 examen corrige',
+    h1: 'شعبة الاقتصاد والتدبير (Sciences Économiques et Gestion) — S1-S6',
+    match: (exam: Exam) => {
+      const prog = exam.program_id ? progMap.get(exam.program_id) : undefined;
+      const t = exam.title.toLowerCase();
+      const tags = (exam.tags || []).join(' ').toLowerCase();
+      return (prog?.slug || '').includes('eco') || (prog?.slug || '').includes('gestion') || (prog?.name_ar || '').includes('اقتصاد') || (prog?.name_ar || '').includes('تدبير') || t.includes('comptabilit') || t.includes('micro') || t.includes('macro') || t.includes('management') || t.includes('statist') || t.includes('financ') || t.includes('fiscalit') || t.includes('اقتصاد') || tags.includes('économie') || tags.includes('gestion');
+    },
+    faqs: [
+      { q: 'هل تتوفر حلول تمارين المحاسبة والاقتصاد الجزئي (Micro/Macro)؟', a: 'نعم، تضم المنصة نماذج امتحانات المحاسبة العامة والاقتصاد الجزئي والإحصاء والرياضيات المالية مع الحلول المفصلة.' }
+    ]
+  },
+  {
+    slug: 'sciences-technologies',
+    title: 'امتحانات كليات العلوم والتقنيات SMIA SMP SMC مع الحلول PDF | ExamMaroc',
+    description: 'أرشيف امتحانات كليات العلوم المغربية (FS & FST) لمسالك الرياضيات والإعلاميات SMIA والفيزياء SMP والكيمياء SMC من S1 إلى S6 بصيغة PDF مع عناصر الإجابة والحلول البرمجية والفيزيائية.',
+    keywords: 'امتحانات كليات العلوم المغربية PDF, examens smia s1 s2 s3 s4, analyse 1 algebre 1 examens corriges, algorithmique et langage c smia',
+    h1: 'العلوم الدقيقة والتطبيقية (SMIA, SMP, SMC, SMA) — أرشيف الامتحانات PDF',
+    match: (exam: Exam) => {
+      const prog = exam.program_id ? progMap.get(exam.program_id) : undefined;
+      const t = exam.title.toLowerCase();
+      const tags = (exam.tags || []).join(' ').toLowerCase();
+      return (prog?.slug || '').includes('science') || (prog?.slug || '').includes('smia') || (prog?.slug || '').includes('smp') || (prog?.slug || '').includes('info') || t.includes('analyse') || t.includes('algèbre') || t.includes('algebre') || t.includes('langage c') || t.includes('algorith') || t.includes('mecanique') || t.includes('thermo') || t.includes('physique') || t.includes('chimie') || tags.includes('smia') || tags.includes('smp') || tags.includes('sciences');
+    },
+    faqs: [
+      { q: 'هل تتضمن امتحانات SMIA الأكواد البرمجية للغة C والخوارزميات؟', a: 'نعم، نماذج امتحانات الإعلاميات تشتمل على الأكواد الكاملة وشرح المؤشرات وهياكل البيانات.' }
+    ]
+  },
+  {
+    slug: 'etudes-anglaises',
+    title: 'English Studies Semester Exams FLSH Morocco PDF with Keys | ExamMaroc',
+    description: 'Download Moroccan University English Studies exams (S1, S2, S3, S4, S5, S6) with answer keys in PDF format. FLSH Ibn Zohr, Mohammed V, Hassan II, Cadi Ayyad.',
+    keywords: 'English Studies Morocco exams PDF, FLSH English exams S1 S2 S3 S4 S5 S6, Reading Comprehension Writing exams, Linguistics exams Moroccan universities',
+    h1: 'شعبة الدراسات الإنجليزية (English Studies - FLSH) S1-S6',
+    match: (exam: Exam) => {
+      const prog = exam.program_id ? progMap.get(exam.program_id) : undefined;
+      const t = exam.title.toLowerCase();
+      const tags = (exam.tags || []).join(' ').toLowerCase();
+      return (prog?.slug || '').includes('english') || (prog?.slug || '').includes('anglaise') || t.includes('english') || t.includes('grammar') || t.includes('linguistics') || t.includes('literature') || tags.includes('english') || tags.includes('anglais');
+    },
+    faqs: [
+      { q: 'Are answer keys provided for English Studies exams?', a: 'Yes, multiple exams across Reading, Grammar, and Linguistics include official sample keys and guidelines.' }
+    ]
+  },
+  {
+    slug: 'etudes-islamiques',
+    title: 'امتحانات شعبة الدراسات الإسلامية S1 مع التصحيح PDF | ExamMaroc',
+    description: 'أرشيف نماذج امتحانات شعبة الدراسات الإسلامية بالجامعات المغربية للفصل الأول S1 وجميع الفصول بصيغة PDF مع عناصر الإجابة والتصحيح الرسمي مجاناً. كليات الآداب ابن زهر، القاضي عياض، محمد الخامس، وكلية أصول الدين بتطوان.',
+    keywords: 'نماذج امتحانات شعبة الدراسات الإسلامية s1 pdf, امتحانات الدراسات الإسلامية الفصل الأول S1 مع التصحيح, علوم القرآن والحديث S1, السيرة النبوية FLSH',
+    h1: 'شعبة الدراسات الإسلامية (Études Islamiques - FLSH) — نماذج S1-S6',
+    match: (exam: Exam) => {
+      const prog = exam.program_id ? progMap.get(exam.program_id) : undefined;
+      const t = exam.title.toLowerCase();
+      const tags = (exam.tags || []).join(' ').toLowerCase();
+      return (prog?.slug || '').includes('islam') || (prog?.name_ar || '').includes('إسلام') || t.includes('إسلام') || t.includes('شريعة') || t.includes('قرآن') || t.includes('حديث') || t.includes('سيرة نبوية') || t.includes('عقيدة') || tags.includes('islamic') || tags.includes('إسلامية');
+    },
+    faqs: [
+      { q: 'كيف يمكنني تحميل نماذج امتحانات شعبة الدراسات الإسلامية S1 مع التصحيح بصيغة PDF؟', a: 'يوفر موقع ExamMaroc تحميلاً مباشراً ومجانياً لجميع نماذج الدراسات الإسلامية مع عناصر الإجابة وسلم التنقيط.' }
+    ]
+  }
+];
+
+for (const disc of disciplinePillars) {
+  const url = `${BASE_URL}/examens/${disc.slug}`;
+  const matchingExams = INITIAL_EXAMS.filter(disc.match);
+
+  const schemas: any[] = [
+    {
+      '@type': 'CollectionPage',
+      'name': disc.title,
+      'description': disc.description,
+      'url': url,
+      'numberOfItems': matchingExams.length
+    }
+  ];
+
+  if (disc.faqs.length > 0) {
+    schemas.push({
+      '@type': 'FAQPage',
+      'mainEntity': disc.faqs.map(f => ({
+        '@type': 'Question',
+        'name': f.q,
+        'acceptedAnswer': { '@type': 'Answer', 'text': f.a }
+      }))
+    });
+  }
+
+  const bodyHtml = `
+    <section style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+      <h2 style="font-size: 1.3rem; font-weight: bold; color: #0f172a; margin-bottom: 1rem;">نماذج الامتحانات المتوفرة (${matchingExams.length} نموذج مفحوص)</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+        ${matchingExams.map(e => `
+          <a href="/examens/${e.slug}" style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; text-decoration: none; color: #0f172a; display: block;">
+            <strong style="display: block; margin-bottom: 0.25rem;">${escapeHtml(ensureExamPrefix(e.title))}</strong>
+            <span style="font-size: 0.85rem; color: #2563eb;">${escapeHtml(e.semester)} · ${e.year} · ${e.has_correction ? 'مع التصحيح' : 'نموذج'}</span>
+          </a>
+        `).join('')}
+      </div>
+    </section>
+  `;
+
+  const html = generateHtml({
+    relativePath: `examens/${disc.slug}`,
+    url,
+    title: disc.title,
+    description: disc.description,
+    keywords: disc.keywords,
+    h1: disc.h1,
+    breadcrumbs: [
+      { name: 'الرئيسية', url: `${BASE_URL}/` },
+      { name: 'الامتحانات', url: `${BASE_URL}/examens` },
+      { name: disc.h1, url }
+    ],
+    schemas,
+    bodyHtml
+  });
+
+  writePage(`examens/${disc.slug}`, html);
+  recordUrl(url, '0.95', 'weekly');
 }
 
 // Render favoris HTML shell (noindex, follow + excluded from sitemap)

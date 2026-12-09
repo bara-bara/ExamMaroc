@@ -4,6 +4,9 @@ import { GraduationCap, Mail, ShieldCheck, MessageCircle } from 'lucide-react';
 
 const QUICK_LINKS = [
   { to: '/', label: 'الرئيسية' },
+  { to: '/calcul-moyenne-lmd', label: 'حاسبة المعدل الجامعي LMD' },
+  { to: '/qcm-entrainement', label: 'تدريبات QCM التفاعلية' },
+  { to: '/guide-etudiant-maroc', label: 'دليل منحتي والسكن 2026' },
   { to: '/resumes-cours', label: 'ملخصات الدروس الجامعية' },
   { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف' },
   { to: '/favoris', label: 'الامتحانات المحفوظة' },

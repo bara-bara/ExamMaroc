@@ -23,6 +23,9 @@ const PRIMARY_NAV_LINKS = [
 ];
 
 const MORE_NAV_LINKS = [
+  { to: '/calcul-moyenne-lmd', label: 'حاسبة المعدل والمعاوضة LMD' },
+  { to: '/qcm-entrainement', label: 'بنك تدريبات QCM التفاعلي' },
+  { to: '/guide-etudiant-maroc', label: 'دليل منحتي والسكن و AMO' },
   { to: '/examens-master-maroc', label: 'مباريات الماستر بالمغرب' },
   { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف' },
   { to: '/guide-convocation-examens', label: 'دليل استدعاء الامتحانات Apogee' },
