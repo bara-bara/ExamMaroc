@@ -29,7 +29,6 @@ const MORE_NAV_LINKS = [
   { to: '/examens-master-maroc', label: 'مباريات الماستر بالمغرب' },
   { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف' },
   { to: '/guide-convocation-examens', label: 'دليل استدعاء الامتحانات Apogee' },
-  { to: '/studocu-maroc', label: 'بديل Studocu المجاني' },
   { to: '/subjects', label: 'دليل الوحدات والمواد' },
 ];
 

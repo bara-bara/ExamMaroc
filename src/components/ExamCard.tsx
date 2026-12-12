@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, Download, Eye, Calendar, School, Layers, CheckCircle2, Sparkles, Image as ImageIcon, Star } from 'lucide-react';
-import { EnrichedExam, StorageService } from '../services/storageService';
+import { EnrichedExam } from '../services/storageService';
 import { BookmarkService } from '../services/bookmarkService';
 import { detectExamFileType, ensureExamPrefix, formatProgramName } from '../utils/textFormatters';
 
@@ -42,10 +42,6 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
   const fileInfo = detectExamFileType(item);
   const sessionLabel = SESSION_LABELS[item.session] || 'دورة عادية';
 
-  const handleDownloadClick = () => {
-    StorageService.incrementDownloadCount(item.id);
-  };
-
   return (
     <article
       itemScope
@@ -84,16 +80,16 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
           {item.correction_type === 'officiel' ? (
             <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-0.5">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-              تصحيح رسمي
+              تصحيح رسمي موثق
             </span>
           ) : item.correction_type === 'propose' ? (
             <span className="inline-flex items-center gap-1 text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-0.5">
               <Sparkles className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-              حل مقترح
+              حل مقترح وعناصر إجابة
             </span>
           ) : (
             <span className="text-slate-600 bg-slate-100 rounded-lg px-2 py-0.5 font-medium">
-              بدون تصحيح
+              موضوع الامتحان فقط
             </span>
           )}
 
@@ -144,8 +140,9 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
 
       {/* Footer Actions */}
       <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-sm">
-        <div className="flex items-center gap-1 text-slate-500 font-medium text-xs sm:text-sm tabular-nums shrink-0">
-          <span>{item.download_count || 0} تحميل</span>
+        <div className="flex items-center gap-1.5 text-slate-600 font-medium text-xs sm:text-sm shrink-0">
+          <span className={`h-2 w-2 rounded-full ${fileInfo.isAvailable ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
+          <span>{fileInfo.isAvailable ? 'رابط مباشر مفحوص' : 'قيد المراجعة'}</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
@@ -162,7 +159,6 @@ export default function ExamCard({ exam, enriched }: ExamCardProps) {
               href={item.source_url}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={handleDownloadClick}
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 min-h-[44px] font-bold text-white hover:bg-emerald-700 active:scale-95 transition-all shadow-2xs text-sm whitespace-nowrap"
             >
               <Download className="h-4 w-4 shrink-0" />

@@ -1,22 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Mail, CheckCircle2, Send } from 'lucide-react';
 import Breadcrumbs from '../components/Breadcrumbs';
 import AdSlot from '../components/AdSlot';
 import SEO from '../components/SEO';
 
 export default function ContactPage() {
+  const [searchParams] = useSearchParams();
+  const initialSubject = searchParams.get('subject') || '';
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    subject: '',
-    message: '',
+    subject: initialSubject ? `طلب نماذج مادة: ${initialSubject}` : '',
+    message: initialSubject
+      ? `السلام عليكم، أرجو إضافة نماذج امتحانات وملخصات لمادة ${initialSubject} في الأرشيف.`
+      : '',
   });
+
+  useEffect(() => {
+    const paramSub = searchParams.get('subject');
+    if (paramSub) {
+      setFormData((prev) => ({
+        ...prev,
+        subject: `طلب نماذج مادة: ${paramSub}`,
+        message:
+          prev.message ||
+          `السلام عليكم، أرجو إضافة نماذج امتحانات وملخصات لمادة ${paramSub} في الأرشيف.`,
+      }));
+    }
+  }, [searchParams]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitted(true);
-    setFormData({ name: '', email: '', subject: '', message: '' });
   };
 
   return (

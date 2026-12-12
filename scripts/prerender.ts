@@ -21,6 +21,13 @@ import {
   detectExamFileType,
 } from '../src/utils/textFormatters';
 import { DISCIPLINE_LIST, matchDisciplineExam } from '../src/data/disciplines';
+import {
+  CORE_SUBJECT_GUIDES,
+  getSubjectsByDisciplineAndSemester,
+  matchSubjectExams,
+  getSubjectSummary,
+  getSubjectQcms,
+} from '../src/data/subjectGuides';
 
 const BASE_URL = 'https://www.exammaroc.online';
 const distDir = path.resolve('dist');
@@ -233,13 +240,13 @@ function generateHtml(cfg: RouteConfig): string {
               <li><a href="/calcul-moyenne-lmd" style="color: #2563eb; text-decoration: none;">حاسبة المعدل الجامعي LMD</a> · <a href="/qcm-entrainement" style="color: #2563eb; text-decoration: none;">منصة اختبارات QCM</a></li>
               <li><a href="/guide-etudiant-maroc" style="color: #2563eb; text-decoration: none;">دليل منحتي والطالب</a> · <a href="/guide-convocation-examens" style="color: #2563eb; text-decoration: none;">دليل استدعاء Apogee</a></li>
               <li><a href="/examens-master-maroc" style="color: #2563eb; text-decoration: none;">امتحانات الماستر</a> · <a href="/concours-recrutement-maroc" style="color: #2563eb; text-decoration: none;">مباريات التوظيف</a></li>
-              <li><a href="/resumes-cours" style="color: #2563eb; text-decoration: none;">ملخصات الدروس PDF</a> · <a href="/studocu-maroc" style="color: #2563eb; text-decoration: none;">بديل Studocu المغرب</a></li>
-              <li><a href="/universites" style="color: #2563eb; text-decoration: none;">دليل الجامعات</a> · <a href="/subjects" style="color: #2563eb; text-decoration: none;">المواد الدراسية</a> · <a href="/etablissements" style="color: #2563eb; text-decoration: none;">الكليات</a></li>
+              <li><a href="/resumes-cours" style="color: #2563eb; text-decoration: none;">ملخصات الدروس PDF</a> · <a href="/subjects" style="color: #2563eb; text-decoration: none;">المواد الدراسية</a></li>
+              <li><a href="/universites" style="color: #2563eb; text-decoration: none;">دليل الجامعات</a> · <a href="/etablissements" style="color: #2563eb; text-decoration: none;">الكليات</a> · <a href="/contact" style="color: #2563eb; text-decoration: none;">اطلب مادة</a></li>
             </ul>
           </div>
         </div>
         <p style="margin-top: 2rem; text-align: center; color: #64748b; font-size: 0.85rem;">
-          منصة ExamMaroc - الأرشيف الأكاديمي المفتوح لجميع امتحانات الجامعات المغربية مع التصحيح الرسمي مجاناً.
+          منصة ExamMaroc - أرشيف منظم لنماذج امتحانات الجامعات المغربية بصيغة PDF مجاناً.
         </p>
       </footer>
     </div>
@@ -312,9 +319,9 @@ const hubs: {
 }[] = [
   {
     path: '',
-    title: 'ExamMaroc - جميع امتحانات الجامعات المغربية 2026 مع التصحيح [PDF مجاناً]',
-    description: 'أكبر بنك لجميع امتحانات الجامعات المغربية الـ 12 مع عناصر الإجابة والحلول المعتمدة بصيغة PDF مجاناً. كليات القانون، الاقتصاد، الآداب، والعلوم.',
-    h1: 'جميع امتحانات الجامعات المغربية في مكان واحد',
+    title: 'نماذج امتحانات الجامعات المغربية المصححة PDF (S1 - S6) | ExamMaroc',
+    description: 'نماذج امتحانات الجامعات المغربية بصيغة PDF مجاناً من S1 إلى S6 مع ملخصات المواد، تدريبات QCM وحاسبة المعدل LMD حسب الكليات والفصول.',
+    h1: 'نماذج امتحانات الجامعات المغربية بصيغة PDF (S1 - S6)',
     priority: '1.0',
     changefreq: 'daily',
     body: `
@@ -325,66 +332,60 @@ const hubs: {
           <a href="/universites" style="color: #2563eb; font-weight: bold; text-decoration: none;">تصفح الجامعات &larr;</a>
         </div>
         <div style="padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #ffffff;">
-          <h2 style="font-size: 1.25rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">📄 ${INITIAL_EXAMS.length} نموذج امتحان مفحوص 100%</h2>
-          <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1rem;">تحميل مباشر بصيغة PDF وأوراق مصورة لجميع الدورات بروابط مفحوصة ومجانية.</p>
-          <a href="/examens" style="color: #2563eb; font-weight: bold; text-decoration: none;">تصفح كافة الامتحانات &larr;</a>
+          <h2 style="font-size: 1.25rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">📄 ${INITIAL_EXAMS.length} نموذج امتحان مفحوص</h2>
+          <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1rem;">تحميل مباشر بصيغة PDF وأوراق مصورة بروابط مفحوصة ومجانية.</p>
+          <a href="/examens" style="color: #2563eb; font-weight: bold; text-decoration: none;">تصفح الأرشيف المتوفر &larr;</a>
         </div>
         <div style="padding: 1.5rem; border: 1px solid #e2e8f0; border-radius: 0.75rem; background: #ffffff;">
-          <h2 style="font-size: 1.25rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">✅ الامتحانات المصححة رسمياً</h2>
-          <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1rem;">نماذج مصححة بعناصر الإجابة وسلم التنقيط المعتمد للتحضير المتفوق لاجتياز الاختبارات.</p>
+          <h2 style="font-size: 1.25rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">✅ الامتحانات المرفقة بالحل</h2>
+          <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1rem;">نماذج مرفقة بعناصر الإجابة والحلول المقترحة مع تمييز صريح لحالة التصحيح.</p>
           <a href="/examens-corriges" style="color: #2563eb; font-weight: bold; text-decoration: none;">تصفح النماذج المصححة &larr;</a>
         </div>
       </section>
 
-      <!-- Moroccan Student Keywords Directory Matrix -->
       <section style="margin: 2.5rem 0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; padding: 1.5rem;">
-        <h2 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem;">🔥 بنك الكلمات والمواد الأكثر بحثاً للطلبة والتلاميذ بالمغرب</h2>
-        <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem;">تصفح امتحانات أكثر من 50 مادة وشعبة الأكثر طلباً في كليات ومعاهد المملكة المغربية بصيغة PDF مع التصحيح:</p>
+        <h2 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 0.5rem;">بوابات المواد الأساسية لطلبة القانون والاقتصاد والآداب (S1 - S3)</h2>
+        <p style="color: #64748b; font-size: 0.95rem; margin-bottom: 1.5rem;">تصفح المواد الأساسية في شعب القانون والاقتصاد والدراسات الإنجليزية حسب الفصول الدراسية:</p>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;">
           <div style="background: white; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
             <h3 style="font-weight: 800; font-size: 1.05rem; color: #047857; margin-bottom: 0.75rem;">⚖️ القانون باللغة العربية (FSJES)</h3>
             <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.875rem; line-height: 2;">
-              <li><a href="/examens?semester=S1&q=المدخل+لدراسة+القانون" style="color: #2563eb; text-decoration: none;">المدخل لدراسة القانون S1</a></li>
-              <li><a href="/examens?semester=S1&q=المدخل+للشريعة+الإسلامية" style="color: #2563eb; text-decoration: none;">المدخل للشريعة الإسلامية S1</a></li>
-              <li><a href="/examens?semester=S2&q=الالتزامات+والعقود" style="color: #2563eb; text-decoration: none;">النظرية العامة للالتزامات والعقود S2</a></li>
-              <li><a href="/examens?semester=S2&q=القانون+الجنائي+العام" style="color: #2563eb; text-decoration: none;">القانون الجنائي العام S2</a></li>
-              <li><a href="/examens?semester=S2&q=القانون+الدستوري" style="color: #2563eb; text-decoration: none;">القانون الدستوري والأنظمة السياسية S2</a></li>
-              <li><a href="/examens?semester=S3&q=المسطرة+المدنية" style="color: #2563eb; text-decoration: none;">المسطرة المدنية والجنائية S3</a></li>
-              <li><a href="/examens?semester=S3&q=المسؤولية+المدنية" style="color: #2563eb; text-decoration: none;">المسؤولية المدنية S3</a></li>
-              <li><a href="/examens?semester=S4&q=قانون+الشركات" style="color: #2563eb; text-decoration: none;">قانون الشركات التجارية S4</a></li>
-              <li><a href="/examens?semester=S5&q=صعوبات+المقاولة" style="color: #2563eb; text-decoration: none;">صعوبات المقاولة S5</a></li>
-              <li><a href="/examens?semester=S6&q=المواريث+والتركات" style="color: #2563eb; text-decoration: none;">المواريث والتركات S6</a></li>
+              <li><a href="/examens/droit-arabe/madkhal-dirasat-al-qanun-s1" style="color: #2563eb; text-decoration: none;">المدخل لدراسة العلوم القانونية S1</a></li>
+              <li><a href="/examens/droit-arabe/madkhal-sharia-islamiya-s1" style="color: #2563eb; text-decoration: none;">المدخل لدراسة الشريعة الإسلامية S1</a></li>
+              <li><a href="/examens/droit-arabe/iltizamat-wa-ouqoud-s2" style="color: #2563eb; text-decoration: none;">النظرية العامة للالتزامات والعقود S2</a></li>
+              <li><a href="/examens/droit-arabe/qanun-jinaai-aam-s2" style="color: #2563eb; text-decoration: none;">القانون الجنائي العام S2</a></li>
+              <li><a href="/examens/droit-arabe/qanun-doustouri-s2" style="color: #2563eb; text-decoration: none;">القانون الدستوري والأنظمة السياسية S2</a></li>
+              <li><a href="/examens/droit-arabe/tandim-idari-s2" style="color: #2563eb; text-decoration: none;">التنظيم الإداري S2</a></li>
+              <li><a href="/examens/droit-arabe/masouliya-madaniya-s3" style="color: #2563eb; text-decoration: none;">المسؤولية المدنية S3</a></li>
+              <li><a href="/examens/droit-arabe/nashat-idari-s3" style="color: #2563eb; text-decoration: none;">النشاط الإداري S3</a></li>
+              <li><a href="/examens/droit-arabe/qanun-al-ousra-s3" style="color: #2563eb; text-decoration: none;">قانون الأسرة S3</a></li>
             </ul>
           </div>
 
           <div style="background: white; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
             <h3 style="font-weight: 800; font-size: 1.05rem; color: #1d4ed8; margin-bottom: 0.75rem;">📊 الاقتصاد والتدبير (Sciences Éco)</h3>
             <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.875rem; line-height: 2;">
-              <li><a href="/examens?semester=S1&q=Microéconomie" style="color: #2563eb; text-decoration: none;">Microéconomie 1 S1</a></li>
-              <li><a href="/examens?semester=S1&q=Macroéconomie" style="color: #2563eb; text-decoration: none;">Macroéconomie 1 S1</a></li>
-              <li><a href="/examens?semester=S1&q=Comptabilité+Générale" style="color: #2563eb; text-decoration: none;">Comptabilité Générale S1</a></li>
-              <li><a href="/examens?semester=S1&q=Management" style="color: #2563eb; text-decoration: none;">Management 1 S1</a></li>
-              <li><a href="/examens?semester=S2&q=Algèbre" style="color: #2563eb; text-decoration: none;">Algèbre & Mathématiques S2</a></li>
-              <li><a href="/examens?semester=S3&q=Économie+Monétaire" style="color: #2563eb; text-decoration: none;">Économie Monétaire 1 S3</a></li>
-              <li><a href="/examens?semester=S3&q=Comptabilité+Analytique" style="color: #2563eb; text-decoration: none;">Comptabilité Analytique S3</a></li>
-              <li><a href="/examens?semester=S3&q=Marketing" style="color: #2563eb; text-decoration: none;">Marketing Fondamental S3</a></li>
-              <li><a href="/examens?semester=S4&q=Analyse+Financière" style="color: #2563eb; text-decoration: none;">Analyse Financière S4</a></li>
-              <li><a href="/examens?semester=S5&q=Fiscalité" style="color: #2563eb; text-decoration: none;">Fiscalité des Entreprises S5</a></li>
+              <li><a href="/examens/economie-gestion/microeconomie-1-s1" style="color: #2563eb; text-decoration: none;">Microéconomie 1 S1</a></li>
+              <li><a href="/examens/economie-gestion/comptabilite-generale-1-s1" style="color: #2563eb; text-decoration: none;">Comptabilité Générale 1 S1</a></li>
+              <li><a href="/examens/economie-gestion/management-1-s1" style="color: #2563eb; text-decoration: none;">Management 1 S1</a></li>
+              <li><a href="/examens/economie-gestion/statistique-descriptive-s1" style="color: #2563eb; text-decoration: none;">Statistique Descriptive S1</a></li>
+              <li><a href="/examens/economie-gestion/macroeconomie-s2" style="color: #2563eb; text-decoration: none;">Macroéconomie S2</a></li>
+              <li><a href="/examens/economie-gestion/comptabilite-generale-2-s2" style="color: #2563eb; text-decoration: none;">Comptabilité Générale 2 S2</a></li>
+              <li><a href="/examens/economie-gestion/mathematiques-financieres-s2" style="color: #2563eb; text-decoration: none;">Mathématiques Financières S2</a></li>
+              <li><a href="/examens/economie-gestion/economie-monetaire-et-financiere-s3" style="color: #2563eb; text-decoration: none;">Économie Monétaire et Financière S3</a></li>
+              <li><a href="/examens/economie-gestion/comptabilite-analytique-s3" style="color: #2563eb; text-decoration: none;">Comptabilité Analytique S3</a></li>
             </ul>
           </div>
 
           <div style="background: white; padding: 1.25rem; border-radius: 0.75rem; border: 1px solid #e2e8f0;">
             <h3 style="font-weight: 800; font-size: 1.05rem; color: #7e22ce; margin-bottom: 0.75rem;">🔬 العلوم والآداب (Sciences & FLSH)</h3>
             <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.875rem; line-height: 2;">
+              <li><a href="/examens/etudes-anglaises" style="color: #2563eb; text-decoration: none;">الدراسات الإنجليزية S1 - S3</a></li>
               <li><a href="/examens?semester=S1&q=Reading+Comprehension" style="color: #2563eb; text-decoration: none;">Reading Comprehension S1 (English)</a></li>
               <li><a href="/examens?semester=S1&q=Grammar" style="color: #2563eb; text-decoration: none;">Grammar 1 S1 (English Studies)</a></li>
-              <li><a href="/examens?semester=S1&q=Analyse" style="color: #2563eb; text-decoration: none;">Analyse 1 S1 (SMIA/SMPC)</a></li>
-              <li><a href="/examens?semester=S1&q=Algèbre" style="color: #2563eb; text-decoration: none;">Algèbre 1 S1</a></li>
-              <li><a href="/examens?semester=S1&q=Mécanique" style="color: #2563eb; text-decoration: none;">Mécanique du Point S1</a></li>
-              <li><a href="/examens?semester=S1&q=Thermodynamique" style="color: #2563eb; text-decoration: none;">Thermodynamique S1</a></li>
-              <li><a href="/examens?semester=S2&q=Algorithmique" style="color: #2563eb; text-decoration: none;">Algorithmique et Langage C S2</a></li>
-              <li><a href="/examens?semester=S3&q=Bases+de+Données" style="color: #2563eb; text-decoration: none;">Bases de Données (SQL) S3</a></li>
+              <li><a href="/examens/sciences-technologies" style="color: #2563eb; text-decoration: none;">العلوم والتقنيات SMIA / SMPC</a></li>
+              <li><a href="/examens/etudes-islamiques" style="color: #2563eb; text-decoration: none;">الدراسات الإسلامية FLSH</a></li>
             </ul>
           </div>
         </div>
@@ -419,7 +420,7 @@ const hubs: {
   },
   {
     path: 'universites',
-    title: 'دليل الجامعات المغربية الـ 12 - نماذج امتحانات رسمية مع التصحيح | ExamMaroc',
+    title: 'دليل الجامعات المغربية الـ 12 ونماذج امتحانات كلياتها [PDF مجاناً] | ExamMaroc',
     description: 'تصفح قائمة الجامعات المغربية الـ 12 والكليات التابعة لها: جامعة ابن زهر، محمد الخامس، الحسن الثاني، القاضي عياض، سيدي محمد بن عبد الله وغيرهم بصيغة PDF.',
     h1: 'دليل الجامعات المغربية الـ 12 ومؤسسات التعليم العالي',
     priority: '0.95',
@@ -438,13 +439,13 @@ const hubs: {
   },
   {
     path: 'examens',
-    title: 'مستودع امتحانات الجامعات المغربية مع التصحيح | ExamMaroc',
+    title: 'مستودع امتحانات الجامعات المغربية مع الحلول | ExamMaroc',
     description: `أرشيف يضم ${INITIAL_EXAMS.length} نموذج امتحان مفحوص لكليات الحقوق والآداب بالمغرب (PDF وأوراق مصورة) مع عناصر الإجابة مجاناً.`,
-    h1: 'مستودع نماذج امتحانات الجامعات المغربية الرسمية',
+    h1: 'مستودع نماذج امتحانات الجامعات المغربية',
     priority: '0.95',
     changefreq: 'daily',
     body: `
-      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">تصفح ${INITIAL_EXAMS.length} نموذج امتحان موثق مصنفة حسب الجامعة والكلية والشعبة والدورة والسنة مع روابط شغالة 100% للتحميل المباشر.</p>
+      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">تصفح ${INITIAL_EXAMS.length} نموذج امتحان موثق مصنفة حسب الجامعة والكلية والشعبة والدورة والسنة بروابط مباشرة ومجانية.</p>
       <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
         ${INITIAL_EXAMS.map(ex => {
           const uni = uniMap.get(ex.university_id);
@@ -468,13 +469,13 @@ const hubs: {
   },
   {
     path: 'examens-corriges',
-    title: 'امتحانات جامعية مصححة مع عناصر الإجابة | ExamMaroc',
-    description: `مكتبة تضم ${INITIAL_EXAMS.filter(e => e.correction_type !== 'sans_corrige').length} نموذج امتحان جامعي مصحح لطلبة القانون والآداب والعلوم بالمغرب مع عناصر الإجابة مجاناً.`,
-    h1: 'نماذج الامتحانات الجامعية المصححة رسمياً مع عناصر الإجابة',
+    title: 'امتحانات الجامعات المغربية المصححة مع عناصر الإجابة | ExamMaroc',
+    description: `أرشيف يضم ${INITIAL_EXAMS.filter(e => e.correction_type !== 'sans_corrige').length} نموذج امتحان جامعي مرفق بعناصر الإجابة والحلول المقترحة لطلبة القانون والآداب والعلوم بالمغرب مجاناً.`,
+    h1: 'نماذج الامتحانات الجامعية مع التصحيح وعناصر الإجابة',
     priority: '0.95',
     changefreq: 'daily',
     body: `
-      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">مجموعة مختارة من نماذج الامتحانات المرفقة بعناصر الإجابة النموذجية أو التصحيح الرسمي المعتمد لضمان أفضل تحضير للامتحانات الجامعية.</p>
+      <p style="margin: 1.5rem 0; font-size: 1rem; color: #475569;">نماذج امتحانات مرفقة بالحلول المقترحة وعناصر الإجابة أو التصحيح الموثق للمساعدة على التحضير للدورة العادية والاستدراكية.</p>
       <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
         ${INITIAL_EXAMS.filter(ex => ex.correction_type !== 'sans_corrige').map(ex => {
           const uni = uniMap.get(ex.university_id);
@@ -482,14 +483,14 @@ const hubs: {
           return `
             <article style="padding: 1rem; border: 1px solid #d1fae5; border-radius: 0.75rem; background: white;">
               <div style="display: flex; justify-content: space-between; font-size: 0.75rem; color: #047857; margin-bottom: 0.35rem;">
-                <span>${ex.correction_type === 'officiel' ? 'تصحيح رسمي' : 'حل مقترح'} · ${escapeHtml(ex.semester)}</span>
+                <span>${ex.correction_type === 'officiel' ? 'تصحيح رسمي موثق' : 'حل مقترح وعناصر إجابة'} · ${escapeHtml(ex.semester)}</span>
                 <span>${escapeHtml(ft.badgeLabel)}</span>
               </div>
               <h2 style="font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: 0.35rem;">
                 <a href="/examens/${ex.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(ex.title)}</a>
               </h2>
               <p style="font-size: 0.85rem; color: #475569; margin-bottom: 0.5rem;">${escapeHtml(uni?.name_ar || '')}</p>
-              <a href="/examens/${ex.slug}" style="font-size: 0.85rem; color: #059669; font-weight: 700; text-decoration: none;">تحميل الامتحان مع التصحيح &larr;</a>
+              <a href="/examens/${ex.slug}" style="font-size: 0.85rem; color: #059669; font-weight: 700; text-decoration: none;">تحميل الامتحان مع الحل &larr;</a>
             </article>
           `;
         }).join('')}
@@ -597,17 +598,17 @@ const hubs: {
   },
   {
     path: 'studocu-maroc',
-    title: 'بديل Studocu المغربي المجاني 100% | امتحانات جامعية وحلول PDF بدون اشتراك',
-    description: `البديل المغربي الأول لمنصة Studocu: تصفح ونزّل ${INITIAL_EXAMS.length} نموذج امتحان موثق لكليات المغرب (FSJES, FLSH) مع التصحيح مجاناً دون دفع أو رفع وثائق.`,
-    h1: 'أفضل بديل مجاني لمنصة Studocu في الجامعات المغربية',
-    priority: '0.9',
+    title: 'أرشيف امتحانات الجامعات المغربية مجاناً بدون اشتراك | بديل مجاني لمنصات الوثائق | ExamMaroc',
+    description: `تصفح وحمّل ${INITIAL_EXAMS.length} نموذج امتحان جامعي مغربي من كليات القانون والاقتصاد والآداب والعلوم بصيغة PDF مجاناً دون اشتراك أو إجبارية رفع وثائق.`,
+    h1: 'أرشيف امتحانات الجامعات المغربية مجاناً بدون اشتراك',
+    priority: '0.8',
     changefreq: 'weekly',
     body: `
       <section style="margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
-        <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">🌟 لماذا ExamMaroc بديل مثالي مجاني؟</h2>
-        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">على عكس المنصات التي تفرض اشتراكات شهرية مدفوعة بالعملة الصعبة أو تعتيم الصفحات (Blur)، يوفر ExamMaroc وصولاً كاملاً ومجانياً لجميع نماذج الامتحانات الرسمية وعناصر الإجابة المعتمدة بصيغة PDF نقية وقابلة للتحميل والطباعة مباشرة وبدون تسجيل.</p>
+        <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">وصول مجاني للنماذج المتوفرة بدون اشتراك</h2>
+        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">على عكس المنصات التي تفرض اشتراكات شهرية أو رفع عدة وثائق لفتح الصفحات، يتيح ExamMaroc تصفح وتحميل النماذج المتوفرة بصيغة PDF مجاناً دون تسجيل، مع التمييز الصريح بين التصحيح الموثق والحل المقترح.</p>
         <div style="margin-top: 1.5rem;">
-          <a href="/examens" style="display: inline-block; padding: 0.75rem 1.5rem; background: #059669; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">تصفح بنك الامتحانات المجاني بالكامل &larr;</a>
+          <a href="/examens" style="display: inline-block; padding: 0.75rem 1.5rem; background: #059669; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">تصفح أرشيف الامتحانات المجاني &larr;</a>
         </div>
       </section>
     `
@@ -640,7 +641,7 @@ const hubs: {
     body: `
       <section style="margin: 2rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
         <h2 style="font-size: 1.3rem; font-weight: bold; color: #1e293b; margin-bottom: 0.5rem;">⚖️ مباريات وزارة العدل والمهن القانونية والتعليم</h2>
-        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">نماذج مواضيع وأسئلة الاختبارات الكتابية بنظام QCM وأسئلة مقالية لمباراة المحاماة ومباريات وزارة العدل (منتدبين قضائيين ومحررين) وأطر الأكاديميات (التعليم) مع عناصر الإجابة والحلول الرسمية بصيغة PDF.</p>
+        <p style="color: #475569; font-size: 0.95rem; line-height: 1.7;">نماذج مواضيع وأسئلة الاختبارات الكتابية بنظام QCM وأسئلة مقالية لمباراة المحاماة ومباريات وزارة العدل (منتدبين قضائيين ومحررين) وأطر الأكاديميات (التعليم) مع عناصر الإجابة والحلول المقترحة بصيغة PDF.</p>
         <div style="margin-top: 1.5rem;">
           <a href="/examens?q=مباراة" style="display: inline-block; padding: 0.75rem 1.5rem; background: #2563eb; color: white; font-weight: bold; text-decoration: none; border-radius: 0.5rem;">تحميل نماذج المباريات &larr;</a>
         </div>
@@ -782,7 +783,7 @@ const hubs: {
   {
     path: 'about',
     title: 'عن منصة ExamMaroc - الأرشيف الأكاديمي المغربي | ExamMaroc',
-    description: 'تعرف على رسالة ورؤية منصة ExamMaroc الهادفة لتسهيل وصول طلبة الجامعات المغربية لنماذج الامتحانات وعناصر الإجابة الرسمية مجاناً.',
+    description: 'تعرف على رسالة ورؤية منصة ExamMaroc الهادفة لتسهيل وصول طلبة الجامعات المغربية لنماذج الامتحانات وعناصر الإجابة والحلول مجاناً.',
     h1: 'عن منصة ExamMaroc',
     priority: '0.6',
     changefreq: 'monthly',
@@ -902,21 +903,42 @@ for (const disc of DISCIPLINE_LIST) {
       ${visibleSems.map(sem => {
         const semExams = matchingExams.filter(e => e.semester === sem);
         const modules = disc.modulesBySemester[sem] || [];
+        const coreGuides =
+          (disc.slug === 'droit-arabe' || disc.slug === 'economie-gestion') &&
+          (sem === 'S1' || sem === 'S2' || sem === 'S3')
+            ? getSubjectsByDisciplineAndSemester(disc.slug, sem)
+            : [];
         return `
           <section id="semester-${sem.toLowerCase()}" style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
             <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 0.35rem;">امتحانات ${escapeHtml(disc.name_ar)} — الفصل ${sem}</h2>
             <p style="font-size: 0.875rem; color: #64748b; margin-bottom: 1rem;">الوحدات الأساسية: ${escapeHtml(modules.join(' · '))}</p>
+            ${coreGuides.length > 0 ? `
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
+                ${coreGuides.map(mod => {
+                  const modExams = matchSubjectExams(mod, matchingExams);
+                  return `
+                    <div style="padding: 0.85rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #f8fafc;">
+                      <a href="/examens/${mod.disciplineSlug}/${mod.slug}" style="font-weight: 700; color: #0f172a; text-decoration: none; display: block; margin-bottom: 0.25rem;">${escapeHtml(mod.name_ar)}</a>
+                      <span style="font-size: 0.8rem; color: ${modExams.length > 0 ? '#047857' : '#b45309'}; font-weight: 700;">
+                        ${modExams.length > 0 ? `${modExams.length} نموذج متوفر` : 'النماذج قيد الإضافة'}
+                      </span>
+                      ${modExams.length === 0 ? ` · <a href="/contact?subject=${encodeURIComponent(`${mod.name_ar} ${sem}`)}" style="font-size: 0.8rem; color: #2563eb;">اطلب المادة</a>` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
             ${semExams.length > 0 ? `
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
                 ${semExams.map(e => `
                   <a href="/examens/${e.slug}" style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; text-decoration: none; color: #0f172a; display: block;">
                     <strong style="display: block; margin-bottom: 0.25rem;">${escapeHtml(ensureExamPrefix(e.title))}</strong>
-                    <span style="font-size: 0.85rem; color: #2563eb;">${escapeHtml(e.semester)} · ${e.year} · ${e.has_correction ? 'مع التصحيح' : 'نموذج'}</span>
+                    <span style="font-size: 0.85rem; color: #2563eb;">${escapeHtml(e.semester)} · ${e.year} · ${e.correction_type === 'officiel' ? 'تصحيح رسمي موثق' : e.has_correction ? 'حل مقترح وعناصر إجابة' : 'موضوع الامتحان فقط'}</span>
                   </a>
                 `).join('')}
               </div>
             ` : `
-              <p style="font-size: 0.925rem; color: #475569; margin: 0;">نماذج هذا الفصل في طور المراجعة والإضافة. يمكنك التدرب عبر <a href="/qcm-entrainement" style="color: #2563eb; font-weight: bold;">بنك QCM</a> أو حساب معدلك عبر <a href="/calcul-moyenne-lmd" style="color: #2563eb; font-weight: bold;">حاسبة المعدل LMD</a>.</p>
+              <p style="font-size: 0.925rem; color: #475569; margin: 0;">النماذج قيد الإضافة والمراجعة حالياً. يمكنك <a href="/contact?subject=${encodeURIComponent(`${disc.name_ar} ${sem}`)}" style="color: #2563eb; font-weight: bold;">طلب المادة</a> أو التدرب عبر <a href="/qcm-entrainement" style="color: #2563eb; font-weight: bold;">بنك QCM</a>.</p>
             `}
           </section>
         `;
@@ -970,6 +992,132 @@ for (const disc of DISCIPLINE_LIST) {
 
   writePage(`examens/${disc.slug}`, html);
   recordUrl(url, '0.95', 'weekly');
+}
+
+// -------------------------------------------------------------
+// 1.6 CORE SUBJECT PAGES (29 Droit Arabe & Économie-Gestion S1-S3 Pages)
+// -------------------------------------------------------------
+for (const guide of CORE_SUBJECT_GUIDES) {
+  const relPath = `examens/${guide.disciplineSlug}/${guide.slug}`;
+  const url = `${BASE_URL}/${relPath}`;
+  const matchedExams = matchSubjectExams(guide, INITIAL_EXAMS);
+  const summary = getSubjectSummary(guide);
+  const qcms = getSubjectQcms(guide);
+  const sisters = getSubjectsByDisciplineAndSemester(guide.disciplineSlug, guide.semester).filter(
+    s => s.slug !== guide.slug
+  );
+  const discName = guide.disciplineSlug === 'droit-arabe' ? 'شعبة القانون باللغة العربية' : 'شعبة الاقتصاد والتدبير';
+
+  const title = `امتحانات ${guide.name_ar} ${guide.semester} مع التصحيح PDF | ExamMaroc`;
+  const description = matchedExams.length > 0
+    ? `تحميل ${matchedExams.length} نموذج امتحان لمادة ${guide.name_ar} (${guide.name_fr}) للفصل ${guide.semester} بصيغة PDF مع عناصر الإجابة وتدريبات QCM.`
+    : `صفحة مادة ${guide.name_ar} (${guide.name_fr}) للفصل ${guide.semester}: محاور المقرر، الملخصات وتدريبات QCM، مع التنبيه بأن نماذج الامتحانات قيد الإضافة.`;
+  const h1 = `امتحانات ${guide.name_ar} ${guide.semester} مع التصحيح PDF`;
+
+  const faqs = [
+    {
+      q: `هل تتوفر امتحانات ${guide.name_ar} ${guide.semester} بصيغة PDF حالياً؟`,
+      a: matchedExams.length > 0
+        ? `نعم، يتوفر حالياً ${matchedExams.length} نموذج امتحان لمادة ${guide.name_ar} (${guide.semester}) للتحميل المباشر مع توضيح حالة التصحيح.`
+        : `نماذج امتحانات PDF لمادة ${guide.name_ar} (${guide.semester}) لا تزال قيد الإضافة والمراجعة حالياً. يمكنك الاطلاع على محاور المقرر أو طلب المادة عبر صفحة التواصل.`
+    },
+    {
+      q: `ما هي محاور مقرر ${guide.name_ar} (${guide.semester})؟`,
+      a: `تشمل المحاور الأساسية: ${guide.syllabusOutline.join('، ')}.`
+    }
+  ];
+
+  const schemas: any[] = [
+    {
+      '@type': 'CollectionPage',
+      'name': title,
+      'description': description,
+      'url': url,
+      'numberOfItems': matchedExams.length
+    },
+    {
+      '@type': 'FAQPage',
+      'mainEntity': faqs.map(f => ({
+        '@type': 'Question',
+        'name': f.q,
+        'acceptedAnswer': { '@type': 'Answer', 'text': f.a }
+      }))
+    }
+  ];
+
+  const bodyHtml = `
+    <section style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+      <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">نماذج امتحانات ${escapeHtml(guide.name_ar)} ${escapeHtml(guide.semester)} PDF</h2>
+      ${matchedExams.length > 0 ? `
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+          ${matchedExams.map(e => `
+            <a href="/examens/${e.slug}" style="padding: 1rem; border: 1px solid #e2e8f0; border-radius: 0.5rem; text-decoration: none; color: #0f172a; display: block;">
+              <strong style="display: block; margin-bottom: 0.25rem;">${escapeHtml(ensureExamPrefix(e.title))}</strong>
+              <span style="font-size: 0.85rem; color: #2563eb;">${escapeHtml(e.semester)} · ${e.year} · ${e.correction_type === 'officiel' ? 'تصحيح رسمي موثق' : e.has_correction ? 'حل مقترح وعناصر إجابة' : 'موضوع الامتحان فقط'}</span>
+            </a>
+          `).join('')}
+        </div>
+      ` : `
+        <p style="color: #92400e; background: #fffbeb; border: 1px dashed #fcd34d; padding: 1rem; border-radius: 0.5rem;">
+          النماذج قيد الإضافة والمراجعة حالياً. <a href="/contact?subject=${encodeURIComponent(`${guide.name_ar} ${guide.semester}`)}" style="color: #2563eb; font-weight: bold;">اطلب هذه المادة</a> أو أرسل نموذج امتحان لمساعدة زملائك.
+        </p>
+      `}
+    </section>
+
+    <section style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+      <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">ملخص ${escapeHtml(guide.name_ar)} ${escapeHtml(guide.semester)}</h2>
+      ${summary ? `
+        <p style="font-weight: 700; color: #047857; margin-bottom: 0.5rem;">${escapeHtml(summary.title)} (${summary.pages} صفحات)</p>
+        <p style="color: #475569; margin-bottom: 0.75rem;">${escapeHtml(summary.description)}</p>
+        <a href="/resumes-cours" style="color: #2563eb; font-weight: bold;">قراءة الملخص في قسم الملخصات &larr;</a>
+      ` : `
+        <ul style="margin: 0; padding-right: 1.25rem; color: #334155; line-height: 1.9;">
+          ${guide.syllabusOutline.map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+        </ul>
+      `}
+    </section>
+
+    <section style="margin: 1.5rem 0; padding: 1.5rem; background: white; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+      <h2 style="font-size: 1.25rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">QCM ${escapeHtml(guide.name_ar)} مع التصحيح</h2>
+      <p style="color: #475569; margin-bottom: 0.75rem;">
+        ${qcms.length > 0 ? `تتوفر ${qcms.length} أسئلة QCM تفاعلية مع التعليل في صفحة المادة وبنك التدريب.` : 'يمكنك التدرب على أسئلة QCM المصححة في بنك التدريب التفاعلي.'}
+      </p>
+      <a href="/qcm-entrainement" style="color: #2563eb; font-weight: bold;">دخول بنك تدريبات QCM &larr;</a>
+    </section>
+
+    <section style="margin: 1.5rem 0; padding: 1.25rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 0.75rem;">
+      <h2 style="font-size: 1.1rem; font-weight: bold; color: #0f172a; margin-bottom: 0.75rem;">مواد أخرى في ${escapeHtml(discName)} — الفصل ${escapeHtml(guide.semester)}</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        ${sisters.map(s => `<a href="/examens/${s.disciplineSlug}/${s.slug}" style="padding: 0.45rem 0.85rem; background: white; border: 1px solid #cbd5e1; border-radius: 0.4rem; color: #1e293b; text-decoration: none; font-weight: 600;">${escapeHtml(s.name_ar)}</a>`).join('')}
+        <a href="/examens/${guide.disciplineSlug}" style="padding: 0.45rem 0.85rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 0.4rem; color: #1d4ed8; text-decoration: none; font-weight: 700;">العودة إلى ${escapeHtml(discName)}</a>
+      </div>
+    </section>
+  `;
+
+  const html = generateHtml({
+    relativePath: relPath,
+    url,
+    title,
+    description,
+    keywords: [
+      `امتحانات ${guide.name_ar} ${guide.semester}`,
+      `ملخص ${guide.name_ar} ${guide.semester}`,
+      `QCM ${guide.name_ar}`,
+      discName,
+    ].join(', '),
+    h1,
+    breadcrumbs: [
+      { name: 'الرئيسية', url: `${BASE_URL}/` },
+      { name: 'الامتحانات', url: `${BASE_URL}/examens` },
+      { name: discName, url: `${BASE_URL}/examens/${guide.disciplineSlug}` },
+      { name: `${guide.name_ar} ${guide.semester}`, url }
+    ],
+    schemas,
+    bodyHtml
+  });
+
+  writePage(relPath, html);
+  recordUrl(url, '0.85', 'weekly');
 }
 
 // Render noindex HTML shells for utility/admin routes (excluded from sitemap)
@@ -1026,9 +1174,9 @@ for (const uni of INITIAL_UNIVERSITIES) {
   const faculties = INITIAL_FACULTIES.filter(f => f.university_id === uni.id);
   const uniExams = INITIAL_EXAMS.filter(e => e.university_id === uni.id);
 
-  const title = `امتحانات ${uni.name_ar} 2026 مع التصحيح PDF | ExamMaroc`;
-  const description = `نماذج امتحانات كليات ${uni.name_ar} (${uni.name_fr} - ${uni.city_ar}) لجميع الفصول S1, S2, S3, S4, S5, S6 بصيغة PDF مع التصحيح وسلم التنقيط وتواريخ الامتحانات 2026.`;
-  const h1 = `امتحانات ${uni.name_ar} 2026 (${uni.name_fr}) - النماذج الرسمية والتصحيح`;
+  const title = `امتحانات ${uni.name_ar} 2026 مع الحلول وعناصر الإجابة PDF | ExamMaroc`;
+  const description = `نماذج امتحانات كليات ${uni.name_ar} (${uni.name_fr} - ${uni.city_ar}) المتوفرة بصيغة PDF مع عناصر الإجابة والحلول وتواريخ الامتحانات 2026.`;
+  const h1 = `امتحانات ${uni.name_ar} 2026 (${uni.name_fr})`;
 
   const faqs = [
     {
@@ -1041,7 +1189,7 @@ for (const uni of INITIAL_UNIVERSITIES) {
     },
     {
       q: `أين أجد نماذج امتحانات كليات ${uni.name_ar} مع التصحيح؟`,
-      a: `يوفر موقع ExamMaroc مكتبة كاملة لجميع امتحانات كليات ${uni.name_ar} (${faculties.map(f => f.name_ar).slice(0, 3).join('، ')}) بصيغة PDF مجاناً مع عناصر الإجابة المعتمدة.`
+      a: `يوفر موقع ExamMaroc أرشيفاً يضم النماذج المتوفرة لكليات ${uni.name_ar} (${faculties.map(f => f.name_ar).slice(0, 3).join('، ')}) بصيغة PDF مجاناً مع عناصر الإجابة والحلول.`
     }
   ];
 
@@ -1185,18 +1333,18 @@ for (const prog of INITIAL_PROGRAMS) {
   const relPath = `universites/${uni.slug}/${prog.slug}`;
   const url = `${BASE_URL}/${relPath}`;
 
-  const title = `امتحانات ${cleanProg} (${prog.name_fr}) - ${uni.name_ar} مع التصحيح PDF | ExamMaroc`;
-  const description = `نماذج امتحانات ${cleanProg} (${prog.name_fr}) ${uniPhrase} للفصول من S1 إلى S6 بصيغة PDF مجاناً مع عناصر الإجابة والحلول المعتمدة للدورة العادية والاستدراكية.`;
+  const title = `امتحانات ${cleanProg} (${prog.name_fr}) - ${uni.name_ar} مع الحلول PDF | ExamMaroc`;
+  const description = `نماذج امتحانات ${cleanProg} (${prog.name_fr}) ${uniPhrase} للفصول من S1 إلى S6 بصيغة PDF مجاناً مع عناصر الإجابة والحلول المتوفرة للدورة العادية والاستدراكية.`;
   const h1 = `امتحانات ${cleanProg} (${prog.name_fr}) – ${uni.name_ar}`;
 
   const faqs = [
     {
       q: `أين أجد نماذج امتحانات ${cleanProg} ${uniPhrase} مع التصحيح؟`,
-      a: `يوفر موقع ExamMaroc أرشيفاً يضم ${progExams.length} نموذج امتحان لشعبة ${cleanProg} في ${uni.name_ar} للفصول من S1 إلى S6 بصيغة PDF مجاناً مع عناصر الإجابة والتصحيح.`
+      a: `يوفر موقع ExamMaroc أرشيفاً يضم ${progExams.length} نموذج امتحان لشعبة ${cleanProg} في ${uni.name_ar} للفصول من S1 إلى S6 بصيغة PDF مجاناً مع عناصر الإجابة والحلول المتوفرة.`
     },
     {
       q: `هل تتوفر امتحانات الدورة العادية والاستدراكية؟`,
-      a: `نعم، تغطي المنصة نماذج امتحانات الدورة العادية (Session Normale) والدورة الاستدراكية (Session Rattrapage) للسنوات الأخيرة مع الحلول المعتمدة.`
+      a: `نعم، تغطي المنصة نماذج امتحانات الدورة العادية (Session Normale) والدورة الاستدراكية (Session Rattrapage) للسنوات المتوفرة مع توضيح حالة التصحيح في كل بطاقة.`
     },
     {
       q: `كيف أحمّل نماذج امتحانات ${cleanProg}؟`,
@@ -1356,9 +1504,11 @@ for (const exam of INITIAL_EXAMS) {
   const headline = title.replace(/\s*\|\s*ExamMaroc\s*$/i, '');
 
   const fallbackDescription = `${cleanActionTitle} (${sessionName}) لسنة ${exam.year} (${fileInfo.badgeLabel}) مجاناً. ${
-    exam.has_correction
-      ? 'يتضمن عناصر الإجابة المعتمدة للمراجعة والتحضير للامتحانات الجامعية.'
-      : 'نسخة واضحة قابلة للتحميل والطباعة للمراجعة والتحضير لاجتياز اختبارات الكلية.'
+    exam.correction_type === 'officiel'
+      ? 'يتضمن تصحيحاً رسمياً موثقاً للمراجعة والتحضير للامتحانات الجامعية.'
+      : exam.has_correction
+      ? 'يتضمن حلاً مقترحاً وعناصر إجابة للمراجعة والتحضير للامتحانات الجامعية.'
+      : 'موضوع الامتحان فقط قابل للتحميل والطباعة للمراجعة والتحضير لاجتياز اختبارات الكلية.'
   } مخصص لطلبة ${uni ? uni.name_ar : 'الجامعات المغربية'}${facPhrase ? ` ${facPhrase}` : ''}${progPhrase ? `، ${progPhrase}` : ''}.`;
 
   const description = (exam.seo_description && exam.seo_description.length >= 120)
@@ -1408,9 +1558,11 @@ for (const exam of INITIAL_EXAMS) {
     },
     {
       q: `هل يتوفر هذا الامتحان على عناصر الإجابة والتصحيح؟`,
-      a: exam.has_correction
-        ? `نعم، يتضمن هذا النموذج عناصر الإجابة المعتمدة لمساعدتك في فهم صياغة الأجوبة النموذجية.`
-        : `هذا الملف يتضمن نص أسئلة الامتحان الأصلي، وتتوفر نماذج مصححة أخرى لنفس المادة في قسم الامتحانات المصححة.`
+      a: exam.correction_type === 'officiel'
+        ? `نعم، يتضمن هذا النموذج تصحيحاً رسمياً موثقاً لمساعدتك في فهم صياغة الأجوبة.`
+        : exam.has_correction
+        ? `نعم، يتضمن هذا النموذج حلاً مقترحاً وعناصر إجابة للمراجعة والتحضير.`
+        : `هذا الملف يتضمن موضوع الامتحان فقط (بدون تصحيح)، وتتوفر نماذج مرفقة بالحل في قسم الامتحانات المصححة.`
     },
     {
       q: `ما هي الشعبة والكلية الخاصة بهذا الامتحان؟`,
@@ -1525,7 +1677,9 @@ for (const exam of INITIAL_EXAMS) {
         <span style="background: #f1f5f9; color: #475569; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">${escapeHtml(sessionName)}</span>
         <span style="background: #f1f5f9; color: #475569; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">سنة ${exam.year}</span>
         <span style="background: #f1f5f9; color: #0f172a; font-weight: bold; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">${escapeHtml(fileInfo.badgeLabel)}</span>
-        ${exam.has_correction ? `<span style="background: #ecfdf5; color: #059669; font-weight: bold; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">✅ ${exam.correction_type === 'officiel' ? 'تصحيح رسمي معتمد' : 'يتوفر على الحل المقترح'}</span>` : ''}
+        ${exam.has_correction
+          ? `<span style="background: #ecfdf5; color: #059669; font-weight: bold; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">${exam.correction_type === 'officiel' ? 'تصحيح رسمي موثق' : 'حل مقترح وعناصر إجابة'}</span>`
+          : `<span style="background: #f1f5f9; color: #475569; font-size: 0.85rem; padding: 0.35rem 0.75rem; border-radius: 0.375rem;">موضوع الامتحان فقط</span>`}
       </div>
 
       ${exam.description ? `<p style="font-size: 1rem; color: #334155; line-height: 1.8; margin-bottom: 1.25rem;">${escapeHtml(exam.description)}</p>` : ''}
@@ -1536,30 +1690,38 @@ for (const exam of INITIAL_EXAMS) {
         </div>
       ` : ''}
 
-      <dl style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 0.5rem;">
+      <dl style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; background: #f8fafc; padding: 1.25rem; border-radius: 0.5rem;">
         <div>
           <dt style="font-size: 0.8rem; color: #64748b; display: block;">الجامعة</dt>
           <dd style="margin: 0; font-weight: 700; color: #0f172a;">${uni ? `<a href="/universites/${uni.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(uni.name_ar)}</a>` : 'جامعة مغربية'}</dd>
         </div>
         <div>
-          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الكلية / المؤسسة</dt>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الكلية</dt>
           <dd style="margin: 0; font-weight: 700; color: #0f172a;">${escapeHtml(fac?.name_ar || 'الكلية المعنية')}</dd>
         </div>
         <div>
-          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الشعبة / المسلك</dt>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الشعبة</dt>
           <dd style="margin: 0; font-weight: 700; color: #0f172a;">${uni && prog ? `<a href="/universites/${uni.slug}/${prog.slug}" style="color: #0f172a; text-decoration: none;">${escapeHtml(progPhrase)}</a>` : escapeHtml(progPhrase || 'الإجازة الأساسية')}</dd>
         </div>
         <div>
-          <dt style="font-size: 0.8rem; color: #64748b; display: block;">المادة / الوحدة</dt>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">المادة</dt>
           <dd style="margin: 0; font-weight: 700; color: #0f172a;">${sub ? `<a href="/examens?subject=${encodeURIComponent(sub.id)}" style="color: #0f172a; text-decoration: none;">${escapeHtml(sub.name_ar)} (${escapeHtml(sub.name_fr)})</a>` : escapeHtml(exam.title)}</dd>
         </div>
         <div>
-          <dt style="font-size: 0.8rem; color: #64748b; display: block;">صيغة الملف ولغة الاختبار</dt>
-          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${escapeHtml(fileInfo.label)} · ${exam.language === 'ar' ? 'العربية' : 'الفرنسية / الإنجليزية'}</dd>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الفصل الدراسي</dt>
+          <dd style="margin: 0; font-weight: 700; color: #2563eb;">${escapeHtml(exam.semester)}</dd>
         </div>
         <div>
-          <dt style="font-size: 0.8rem; color: #64748b; display: block;">تاريخ فحص الرابط</dt>
-          <dd style="margin: 0; font-weight: 700; color: #059669;">${escapeHtml(exam.last_verified_date || today)} (شغال 100%)</dd>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">السنة الجامعية</dt>
+          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${exam.year}</dd>
+        </div>
+        <div>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">الدورة</dt>
+          <dd style="margin: 0; font-weight: 700; color: #0f172a;">${escapeHtml(sessionName)}</dd>
+        </div>
+        <div>
+          <dt style="font-size: 0.8rem; color: #64748b; display: block;">نوع التصحيح</dt>
+          <dd style="margin: 0; font-weight: 700; color: #059669;">${exam.correction_type === 'officiel' ? 'تصحيح رسمي موثق' : exam.has_correction ? 'حل مقترح وعناصر إجابة' : 'موضوع الامتحان فقط'}</dd>
         </div>
       </dl>
 

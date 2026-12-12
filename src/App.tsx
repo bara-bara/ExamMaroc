@@ -30,6 +30,7 @@ import DisciplineLandingPage from './pages/DisciplineLandingPage';
 import GpaCalculatorPage from './pages/GpaCalculatorPage';
 import QcmPracticePage from './pages/QcmPracticePage';
 import StudentGuideHubPage from './pages/StudentGuideHubPage';
+import SubjectHubPage from './pages/SubjectHubPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -68,7 +69,9 @@ export default function App() {
 
           {/* High-Traffic Discipline Hubs (fixing footer & internal links) */}
           <Route path="/examens/droit-arabe" element={<DisciplineLandingPage />} />
+          <Route path="/examens/droit-arabe/:subjectSlug" element={<SubjectHubPage disciplineSlug="droit-arabe" />} />
           <Route path="/examens/economie-gestion" element={<DisciplineLandingPage />} />
+          <Route path="/examens/economie-gestion/:subjectSlug" element={<SubjectHubPage disciplineSlug="economie-gestion" />} />
           <Route path="/examens/sciences-technologies" element={<DisciplineLandingPage />} />
           <Route path="/examens/etudes-anglaises" element={<DisciplineLandingPage />} />
           <Route path="/examens/etudes-islamiques" element={<DisciplineLandingPage />} />

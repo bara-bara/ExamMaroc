@@ -56,7 +56,14 @@ function getStoredOrInit<T extends { id: string }>(key: string, initial: T[]): T
             // Keep fresh verified url
             source_url: (freshItem as any).source_url || (stored as any).source_url,
             verification_status: 'verified',
-            download_count: Math.max((stored as any).download_count || 0, (freshItem as any).download_count || 0),
+            correction_type: (freshItem as any).correction_type ?? (stored as any).correction_type,
+            correction_notes: (freshItem as any).correction_notes ?? (stored as any).correction_notes,
+            has_correction: (freshItem as any).has_correction ?? (stored as any).has_correction,
+            title: (freshItem as any).title ?? (stored as any).title,
+            description: (freshItem as any).description ?? (stored as any).description,
+            seo_title: (freshItem as any).seo_title ?? (stored as any).seo_title,
+            seo_description: (freshItem as any).seo_description ?? (stored as any).seo_description,
+            tags: (freshItem as any).tags ?? (stored as any).tags,
           };
         }
         return freshItem;
@@ -275,8 +282,8 @@ export class StorageService {
       }
     }
 
-    // Sort by year desc, then download_count desc
-    exams.sort((a, b) => (b.year || 0) - (a.year || 0) || (b.download_count || 0) - (a.download_count || 0));
+    // Sort by year desc, then correction availability
+    exams.sort((a, b) => (b.year || 0) - (a.year || 0) || (b.has_correction ? 1 : 0) - (a.has_correction ? 1 : 0));
 
     if (filters?.offset) {
       exams = exams.slice(filters.offset);

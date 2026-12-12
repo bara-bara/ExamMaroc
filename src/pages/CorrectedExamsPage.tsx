@@ -79,7 +79,7 @@ export default function CorrectedExamsPage() {
   const correctedCollectionSchema = {
     '@type': 'CollectionPage',
     name: 'نماذج الامتحانات الجامعية المصححة بالمغرب',
-    description: `أرشيف يضم ${allCorrectedExams.length} نموذج امتحان جامعي مرفق بالتصحيح الرسمي أو الحل المقترح.`,
+    description: `أرشيف يضم ${allCorrectedExams.length} نموذج امتحان جامعي مرفق بعناصر الإجابة والحلول المقترحة.`,
     url: 'https://www.exammaroc.online/examens-corriges',
     mainEntity: {
       '@type': 'ItemList',
@@ -117,8 +117,8 @@ export default function CorrectedExamsPage() {
         jsonLd={correctedCollectionSchema}
         faqs={[
           {
-            question: 'ما الفرق بين التصحيح الرسمي والحل المقترح في المنصة؟',
-            answer: 'التصحيح الرسمي هو سلم التنقيط وعناصر الإجابة المعتمدة مباشرة من أستاذ المادة أو الكلية، بينما الحل المقترح هو حل نموذجي مفصل ومراجع يوضح خطوات الإجابة النموذجية بالتفصيل.',
+            question: 'ما الفرق بين التصحيح الرسمي الموثق والحل المقترح في المنصة؟',
+            answer: 'التصحيح الرسمي الموثق هو سلم التنقيط وعناصر الإجابة المعتمدة الصادرة عن أستاذ المادة أو الكلية، بينما الحل المقترح هو حل نموذجي وعناصر إجابة للمساعدة على التحضير والمراجعة.',
           },
           {
             question: 'هل يمكن تحميل الامتحانات المصححة مباشرة؟',
@@ -153,7 +153,7 @@ export default function CorrectedExamsPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 leading-[1.7]">
-              ابحث عن نماذج الامتحانات الجامعية السابقة المرفقة بعناصر الإجابة الرسمية (Corrigé Officiel) أو الحلول النموذجية المقترحة لمساعدتك على التفوق في الدورة العادية والاستدراكية.
+              ابحث عن نماذج الامتحانات الجامعية السابقة المرفقة بالحلول المقترحة وعناصر الإجابة أو التصحيح الموثق لمساعدتك على التحضير للدورة العادية والاستدراكية.
             </p>
 
             {/* Quick Stats Pills */}
@@ -239,7 +239,7 @@ export default function CorrectedExamsPage() {
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  رسمي ({officialCount})
+                  رسمي موثق ({officialCount})
                 </button>
                 <button
                   onClick={() => {

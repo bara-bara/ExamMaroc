@@ -65,12 +65,21 @@ export default function ExamsPage() {
     setAllUnis(unis);
     setAllSubjects(subs);
 
+    const uniQuery = searchParams.get('uni');
     let uniObj: University | null = null;
     if (uniSlug) {
       uniObj = StorageService.getUniversityBySlug(uniSlug) || null;
       setCurrentUni(uniObj);
       if (uniObj) {
         setAllFaculties(StorageService.getFaculties(uniObj.id));
+      }
+    } else if (uniQuery) {
+      uniObj = StorageService.getUniversityBySlug(uniQuery) || unis.find((u) => u.id === uniQuery) || null;
+      setCurrentUni(uniObj);
+      if (uniObj) {
+        setAllFaculties(StorageService.getFaculties(uniObj.id));
+      } else {
+        setAllFaculties(StorageService.getFaculties());
       }
     } else {
       setCurrentUni(null);
@@ -90,7 +99,7 @@ export default function ExamsPage() {
     } else {
       setCurrentSub(null);
     }
-  }, [uniSlug, progSlug, subSlug]);
+  }, [uniSlug, progSlug, subSlug, searchParams]);
 
   const updateParam = (key: string, val: string) => {
     const next = new URLSearchParams(searchParams);
@@ -117,7 +126,11 @@ export default function ExamsPage() {
       semester: selectedSemester || undefined,
       year: selectedYear || undefined,
       session: selectedSession || undefined,
-      correction_type: (selectedCorrType as any) || undefined,
+      has_correction: selectedCorrType === 'with_corr' ? true : undefined,
+      correction_type:
+        selectedCorrType && selectedCorrType !== 'with_corr'
+          ? (selectedCorrType as any)
+          : undefined,
       search: searchQuery || undefined,
     });
   }, [
@@ -196,10 +209,10 @@ export default function ExamsPage() {
     : selectedSemester && currentProg && currentUni
     ? `امتحانات ${selectedSemester} ${currentProg.name_fr ? `شعبة ${currentProg.name_fr}` : formatProgramName(currentProg.name_ar)} – ${currentUni.name_ar} مع عناصر الإجابة [PDF] | ExamMaroc`
     : selectedSemester
-    ? `امتحانات الفصل ${selectedSemester} لجميع كليات المغرب مع التصحيح النموذجي [PDF] | ExamMaroc`
+    ? `امتحانات الفصل ${selectedSemester} بكليات المغرب مع عناصر الإجابة [PDF] | ExamMaroc`
     : currentUni
-    ? `نماذج امتحانات ${currentUni.name_ar} مع التصحيح الرسمي لجميع الكليات [PDF مجاناً] | ExamMaroc`
-    : 'نماذج امتحانات الجامعات المغربية مع عناصر الإجابة والتصحيح الرسمي [PDF مجاناً] | ExamMaroc';
+    ? `نماذج امتحانات ${currentUni.name_ar} مع الحلول وعناصر الإجابة [PDF مجاناً] | ExamMaroc`
+    : 'نماذج امتحانات الجامعات المغربية مع عناصر الإجابة والحلول [PDF مجاناً] | ExamMaroc';
 
   const seoDescription = `بنك امتحانات جامعية سابقة بصيغة PDF ${
     currentUni ? `لجامعة ${currentUni.name_ar}` : 'لكافة الجامعات المغربية الـ 12'
@@ -224,6 +237,7 @@ export default function ExamsPage() {
 
   const hasActiveFilters = Boolean(
     (!routeSemester && selectedSemester) ||
+    (!uniSlug && searchParams.get('uni')) ||
     selectedYear ||
     selectedSession ||
     selectedSubjectId ||
@@ -321,14 +335,14 @@ export default function ExamsPage() {
           ))}
           <button
             type="button"
-            onClick={() => updateParam('correction', selectedCorrType === 'officiel' ? 'all' : 'officiel')}
+            onClick={() => updateParam('correction', selectedCorrType === 'with_corr' ? 'all' : 'with_corr')}
             className={`shrink-0 min-h-[44px] rounded-xl px-4 py-2 text-sm font-bold transition-all cursor-pointer ${
-              selectedCorrType === 'officiel'
+              selectedCorrType === 'with_corr'
                 ? 'bg-emerald-600 text-white shadow-xs'
                 : 'border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
             }`}
           >
-            المصححة رسمياً
+            المرفقة بالحل والتصحيح
           </button>
         </div>
 
@@ -409,9 +423,7 @@ export default function ExamsPage() {
                   value={searchParams.get('uni') || ''}
                   onChange={(e) => {
                     const uSlug = e.target.value;
-                    if (uSlug) {
-                      navigate(`/examens/${uSlug}`);
-                    }
+                    updateParam('uni', uSlug);
                   }}
                   className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
                 >
@@ -457,9 +469,10 @@ export default function ExamsPage() {
                 className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm sm:text-base text-slate-800 outline-none focus:border-blue-500 focus:bg-white font-medium"
               >
                 <option value="all">الكل (مع وبدون تصحيح)</option>
-                <option value="officiel">مع التصحيح الرسمي فقط</option>
-                <option value="propose">مع الحل المقترح</option>
-                <option value="sans_corrige">بدون تصحيح (الموضوع فقط)</option>
+                <option value="with_corr">نماذج مرفقة بالتصحيح أو الحل فقط</option>
+                <option value="officiel">تصحيح رسمي موثق فقط</option>
+                <option value="propose">حل مقترح وعناصر إجابة فقط</option>
+                <option value="sans_corrige">موضوع الامتحان فقط</option>
               </select>
             </div>
 

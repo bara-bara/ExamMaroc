@@ -70,7 +70,6 @@ export default function ExamDetailPage() {
 
   const [exam, setExam] = useState<EnrichedExam | null>(null);
   const [relatedExams, setRelatedExams] = useState<EnrichedExam[]>([]);
-  const [downloadCount, setDownloadCount] = useState<number>(0);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -90,7 +89,6 @@ export default function ExamDetailPage() {
     const found = StorageService.getExamBySlug(slug);
     if (found) {
       setExam(found);
-      setDownloadCount(found.download_count || 0);
       setRelatedExams(StorageService.getRelatedExams(found, 6));
     } else {
       setExam(null);
@@ -156,8 +154,6 @@ export default function ExamDetailPage() {
   }
 
   const handleDownload = () => {
-    const newCount = StorageService.incrementDownloadCount(exam.id);
-    setDownloadCount(newCount);
     setDownloadSuccess(true);
 
     const openSafely = (url: string) => {
@@ -183,54 +179,8 @@ export default function ExamDetailPage() {
   };
 
   const handlePrintablePaper = () => {
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.write(`
-        <!DOCTYPE html>
-        <html dir="rtl" lang="ar">
-        <head>
-          <meta charset="utf-8">
-          <title>${exam.title}</title>
-          <style>
-            body { font-family: system-ui, -apple-system, sans-serif; padding: 40px; color: #0f172a; max-width: 800px; margin: 0 auto; line-height: 1.6; }
-            .header { border-bottom: 3px double #0284c7; padding-bottom: 20px; margin-bottom: 25px; text-align: center; }
-            .title { font-size: 20px; font-weight: bold; color: #0f172a; margin: 12px 0; }
-            .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 4px 12px; border-radius: 9999px; font-size: 13px; font-weight: bold; margin: 2px; }
-            .content { border: 1px solid #e2e8f0; border-radius: 8px; padding: 24px; background: #ffffff; }
-            .corr-box { background: #ecfdf5; border: 1px solid #a7f3d0; padding: 16px; border-radius: 6px; margin: 20px 0; }
-            .btn-print { background: #059669; color: white; border: none; padding: 10px 24px; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 20px; }
-            @media print { .btn-print { display: none; } }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <h3>المملكة المغربية — وزارة التعليم العالي والبحث العلمي</h3>
-            <h4>${uni ? uni.name_ar : 'الجامعة المغربية'} ${fac ? `— ${fac.name_ar}` : ''}</h4>
-            <div class="title">${exam.title}</div>
-            <div>
-              <span class="badge">${exam.semester}</span>
-              <span class="badge">${exam.session === 'normale' ? 'الدورة العادية' : 'الدورة الاستدراكية'}</span>
-              <span class="badge">السنة: ${exam.year}</span>
-              ${exam.correction_type !== 'sans_corrige' ? '<span class="badge" style="background:#dcfce7;color:#15803d;">يتوفر على عناصر الإجابة</span>' : ''}
-            </div>
-          </div>
-          <div class="content">
-            <h4>📄 موضوع أسئلة الامتحان:</h4>
-            <p>${exam.description || 'نموذج امتحان رسمي موثق.'}</p>
-            ${exam.correction_notes ? `<div class="corr-box"><strong>📌 عناصر الإجابة والملاحظات:</strong><p>${exam.correction_notes}</p></div>` : ''}
-            <hr style="margin: 20px 0; border: none; border-top: 1px dashed #cbd5e1;" />
-            <p><strong>توجيهات للطلبة:</strong></p>
-            <ul>
-              <li>التأكد من ملء البيانات الشخصية ورقم الامتحان بدقة.</li>
-              <li>الإجابة بخط مقروء ومنظم مع تعليل الأجوبة القانونية أو الرياضية.</li>
-              <li>مدة الإنجاز: ساعتان (2h00).</li>
-            </ul>
-            <button class="btn-print" onclick="window.print()">طباعة / حفظ كـ PDF</button>
-          </div>
-        </body>
-        </html>
-      `);
-      printWindow.document.close();
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
     }
   };
 
@@ -417,7 +367,7 @@ export default function ExamDetailPage() {
           `امتحانات ${exam.semester}`,
           uni ? uni.name_ar : 'امتحانات جامعية',
           fileInfo.isImages ? 'أوراق امتحانات مصورة' : fileInfo.isFolder ? 'مجلد امتحانات Drive' : fileInfo.isDoc ? 'امتحانات Word DOCX' : 'امتحانات مصححة PDF',
-          'عناصر الإجابة الرسمية',
+          'عناصر الإجابة والحلول',
           'الدورة العادية والاستدراكية'
         ]}
         breadcrumbs={breadcrumbs.map((b) => ({
@@ -438,16 +388,16 @@ export default function ExamDetailPage() {
             {exam.correction_type === 'officiel' ? (
               <span className="chip bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                تصحيح رسمي معتمد
+                تصحيح رسمي موثق
               </span>
             ) : exam.correction_type === 'propose' ? (
               <span className="chip bg-amber-100 text-amber-900 border border-amber-300 font-bold gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[11px] sm:text-xs">
                 <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                حل مقترح
+                حل مقترح وعناصر إجابة
               </span>
             ) : (
               <span className="chip bg-slate-100 text-slate-700 font-medium px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs">
-                موضوع الامتحان (بدون تصحيح)
+                موضوع الامتحان فقط
               </span>
             )}
 
@@ -486,10 +436,10 @@ export default function ExamDetailPage() {
                 </div>
                 <div>
                   <h3 className="font-heading font-bold text-sm text-emerald-900">
-                    نموذج يتوفر على التصحيح الرسمي وسلم التنقيط
+                    نموذج يتوفر على تصحيح رسمي موثق وسلم التنقيط
                   </h3>
                   <p className="mt-1 text-xs text-emerald-800 leading-relaxed">
-                    {exam.correction_notes || 'هذا الامتحان مرفق بعناصر الإجابة الرسمية المعتمدة من أستاذ المادة، مما يتيح لك فهم معايير التصحيح وطريقة صياغة الأجوبة النموذجية.'}
+                    {exam.correction_notes || 'هذا الامتحان مرفق بتصحيح رسمي موثق وسلم تنقيط، مما يتيح لك فهم معايير التصحيح وطريقة صياغة الأجوبة النموذجية.'}
                   </p>
                 </div>
               </div>
@@ -500,10 +450,10 @@ export default function ExamDetailPage() {
                 </div>
                 <div>
                   <h3 className="font-heading font-bold text-sm text-amber-900">
-                    يتوفر حل مقترح ومراجع
+                    يتوفر على حل مقترح وعناصر إجابة
                   </h3>
                   <p className="mt-1 text-xs text-amber-800 leading-relaxed">
-                    {exam.correction_notes || 'يحتوي الملف على حل نموذجي مقترح ومفصل لأسئلة الامتحان لمساعدتك على المقارنة والتحضير الجيد.'}
+                    {exam.correction_notes || 'يحتوي الملف على حل مقترح وعناصر إجابة للمساعدة على المراجعة والتحضير.'}
                   </p>
                 </div>
               </div>
@@ -515,7 +465,7 @@ export default function ExamDetailPage() {
                   </div>
                   <div>
                     <h3 className="font-heading font-bold text-sm text-slate-800">
-                      موضوع الامتحان (بدون عناصر إجابة رسمية)
+                      موضوع الامتحان فقط (بدون تصحيح)
                     </h3>
                     <p className="mt-1 text-xs text-slate-500 leading-relaxed">
                       هذا النموذج يتضمن نص الأسئلة فقط. إذا كان لديك حل نموذجي أو اقتراح تصحيح، يمكنك إرساله لنا لمساعدة زملائك الطلبة.
@@ -542,7 +492,7 @@ export default function ExamDetailPage() {
                   <FileText className="h-4 w-4 text-red-600 shrink-0" />
                   <span>معاينة نموذج الامتحان ({fileInfo.badgeLabel})</span>
                 </h2>
-                <div className="flex items-center gap-2">
+                <div className="no-print flex items-center gap-2">
                   <button
                     onClick={handlePrintablePaper}
                     className="inline-flex items-center gap-1.5 min-h-[44px] text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
@@ -669,8 +619,8 @@ export default function ExamDetailPage() {
               )}
 
               {/* Action Toolbar underneath Viewer */}
-              <div className="p-4 sm:p-5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+              <div className="no-print p-4 sm:p-5 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-3 w-full">
                   <button
                     onClick={handleDownload}
                     disabled={!fileInfo.isAvailable}
@@ -707,12 +657,8 @@ export default function ExamDetailPage() {
                     className="inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                   >
                     <Printer className="h-4 w-4 shrink-0" />
-                    <span>عرض ورقة قابلة للطباعة</span>
+                    <span>طباعة / حفظ PDF</span>
                   </button>
-                </div>
-
-                <div className="text-sm text-slate-500 font-medium tabular-nums">
-                  تم تحميله <strong className="text-slate-900 font-bold">{downloadCount}</strong> مرة
                 </div>
               </div>
             </div>
@@ -840,10 +786,16 @@ export default function ExamDetailPage() {
 
                 <div className="flex items-start justify-between gap-2">
                   <dt className="text-slate-500 font-medium flex items-center gap-1.5 shrink-0">
-                    <Download className="h-4 w-4 text-emerald-600" />
-                    التحميلات:
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    نوع التصحيح:
                   </dt>
-                  <dd className="font-bold text-emerald-600">{downloadCount}</dd>
+                  <dd className="font-bold text-slate-900">
+                    {exam.correction_type === 'officiel'
+                      ? 'تصحيح رسمي موثق'
+                      : exam.correction_type === 'propose'
+                      ? 'حل مقترح وعناصر إجابة'
+                      : 'موضوع الامتحان فقط'}
+                  </dd>
                 </div>
               </dl>
 
@@ -868,15 +820,15 @@ export default function ExamDetailPage() {
                   </p>
                   {isOfficial ? (
                     <p className="text-emerald-800 font-semibold bg-emerald-50/80 p-1.5 rounded border border-emerald-200/60">
-                      ✓ عناصر إجابة وسلّم تنقيط معتمد ومسجل
+                      ✓ تصحيح رسمي موثق وسلم تنقيط مسجل
                     </p>
                   ) : hasCorrection ? (
                     <p className="text-amber-800 font-medium bg-amber-50/80 p-1.5 rounded border border-amber-200/60">
-                      • حل مقترح ومراجع للمراجعة والتحضير
+                      • حل مقترح وعناصر إجابة للمراجعة والتحضير
                     </p>
                   ) : (
                     <p className="text-slate-500 bg-slate-100 p-1.5 rounded">
-                      • موضوع الامتحان فقط (بدون عناصر إجابة رسمية)
+                      • موضوع الامتحان فقط (بدون تصحيح)
                     </p>
                   )}
                   <p className="text-slate-400">
@@ -958,7 +910,7 @@ export default function ExamDetailPage() {
         </div>
 
         {/* Smart Internal Linking Block (شبكة الروابط الأكاديمية الذكية) */}
-        <section className="mt-12 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/40 via-white to-slate-50 p-6 shadow-xs space-y-4">
+        <section className="no-print mt-12 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50/40 via-white to-slate-50 p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2">
             <Compass className="h-5 w-5 text-blue-600" />
             <h2 className="font-heading font-bold text-base sm:text-lg text-slate-900">
@@ -1090,7 +1042,7 @@ export default function ExamDetailPage() {
 
       {/* Mobile Sticky Quick Action Bar (Single Dedicated Clean Bar) */}
       <div
-        className="fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200/90 p-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
+        className="no-print fixed bottom-0 left-0 right-0 z-40 block md:hidden bg-white/95 backdrop-blur-md border-t border-slate-200/90 p-2 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]"
         style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 8px)' }}
       >
         <div className="flex items-center gap-1.5 px-0.5">

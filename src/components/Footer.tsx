@@ -10,7 +10,6 @@ const QUICK_LINKS = [
   { to: '/resumes-cours', label: 'ملخصات الدروس الجامعية' },
   { to: '/concours-recrutement-maroc', label: 'مباريات التوظيف' },
   { to: '/favoris', label: 'الامتحانات المحفوظة' },
-  { to: '/studocu-maroc', label: 'بديل Studocu المجاني' },
   { to: '/examens-corriges', label: 'الامتحانات المصححة' },
   { to: '/examens-master-maroc', label: 'مباريات الماستر بالمغرب' },
   { to: '/examens/droit-arabe', label: 'امتحانات القانون بالعربية' },
@@ -57,7 +56,7 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-sm">
-              أكبر بنك رقمي لنماذج امتحانات الجامعات المغربية والموارد الأكاديمية المصححة بصيغة PDF مجاناً. منصة مستقلة لخدمة الطلبة والباحثين.
+              أرشيف أكاديمي منظم لنماذج امتحانات الجامعات المغربية والموارد الدراسية بصيغة PDF مجاناً. منصة مستقلة لخدمة الطلبة والباحثين.
             </p>
             <div className="flex items-center gap-2 text-sm text-slate-600">
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />

@@ -1,5 +1,5 @@
-import React, { useState, useMemo } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useLocation, useSearchParams, Link } from 'react-router-dom';
 import {
   BookOpen,
   FileText,
@@ -14,17 +14,28 @@ import {
   GraduationCap,
   Calculator,
   Award,
+  Clock,
+  MessageSquarePlus,
+  Send,
 } from 'lucide-react';
 import { StorageService } from '../services/storageService';
 import { DISCIPLINE_CONFIGS, matchDisciplineExam } from '../data/disciplines';
+import {
+  getSubjectsByDisciplineAndSemester,
+  matchSubjectExams,
+  getSubjectSummary,
+  getSubjectQcms,
+} from '../data/subjectGuides';
 import Breadcrumbs, { BreadcrumbItem } from '../components/Breadcrumbs';
 import ExamCard from '../components/ExamCard';
+import StudentContributionModal from '../components/StudentContributionModal';
 import SEO from '../components/SEO';
 
 const SEMESTER_ORDER = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'] as const;
 
 export default function DisciplineLandingPage() {
   const { pathname } = useLocation();
+  const [searchParams] = useSearchParams();
 
   const currentKey =
     Object.keys(DISCIPLINE_CONFIGS).find((key) => pathname.includes(key)) || 'droit-arabe';
@@ -36,9 +47,30 @@ export default function DisciplineLandingPage() {
   const [selectedUni, setSelectedUni] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const [contributeModal, setContributeModal] = useState<{
+    isOpen: boolean;
+    subject: string;
+    semester: string;
+  }>({ isOpen: false, subject: '', semester: 'S1' });
 
   const allExams = useMemo(() => StorageService.getExams(), []);
   const universities = useMemo(() => StorageService.getUniversities(), []);
+
+  useEffect(() => {
+    const semParam = searchParams.get('semester');
+    const qParam = searchParams.get('q');
+    const uniParam = searchParams.get('uni');
+    setSelectedSemester(semParam || 'all');
+    setSearchQuery(qParam || '');
+    if (uniParam) {
+      const matchedUni = universities.find(
+        (u) => u.slug === uniParam || u.id === uniParam
+      );
+      setSelectedUni(matchedUni ? matchedUni.id : '');
+    } else {
+      setSelectedUni('');
+    }
+  }, [searchParams, universities, pathname]);
   const allPrograms = useMemo(() => StorageService.getPrograms(), []);
 
   const disciplineExams = useMemo(() => {
@@ -260,8 +292,8 @@ export default function DisciplineLandingPage() {
                 className="w-full min-h-[44px] rounded-xl border border-slate-200 bg-slate-50/70 py-2.5 px-3 text-base text-slate-700 focus:border-blue-500 focus:bg-white focus:outline-none"
               >
                 <option value="all">كافة النماذج (مصححة وبدون تصحيح)</option>
-                <option value="with_corr">نماذج مرفقة بالتصحيح فقط</option>
-                <option value="officiel">تصحيح رسمي معتمد فقط</option>
+                <option value="with_corr">نماذج مرفقة بالحل والتصحيح فقط</option>
+                <option value="officiel">تصحيح رسمي موثق فقط</option>
               </select>
             </div>
           </div>
@@ -325,6 +357,12 @@ export default function DisciplineLandingPage() {
             {visibleSemesters.map((sem) => {
               const semExams = disciplineExams.filter((ex) => ex.semester === sem);
               const modules = config.modulesBySemester[sem] || [];
+              const coreGuides =
+                (config.slug === 'droit-arabe' || config.slug === 'economie-gestion') &&
+                (sem === 'S1' || sem === 'S2' || sem === 'S3')
+                  ? getSubjectsByDisciplineAndSemester(config.slug, sem)
+                  : [];
+
               return (
                 <section
                   key={sem}
@@ -341,9 +379,100 @@ export default function DisciplineLandingPage() {
                       </p>
                     </div>
                     <span className="text-xs sm:text-sm font-bold text-blue-700 tabular-nums">
-                      {semExams.length > 0 ? `${semExams.length} نموذج متوفر` : 'قيد الإضافة'}
+                      {semExams.length > 0 ? `${semExams.length} نموذج متوفر` : 'النماذج قيد الإضافة'}
                     </span>
                   </div>
+
+                  {/* Core Subjects Directory for S1-S3 Droit Arabe & Économie-Gestion */}
+                  {coreGuides.length > 0 && (
+                    <div className="mt-5 space-y-3">
+                      <h3 className="font-heading text-sm sm:text-base font-bold text-slate-800">
+                        المواد الأساسية للفصل {sem} (صفحات الامتحانات، الملخصات، وQCM):
+                      </h3>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {coreGuides.map((mod) => {
+                          const modExams = matchSubjectExams(mod, disciplineExams);
+                          const hasSum = Boolean(getSubjectSummary(mod));
+                          const qcmCount = getSubjectQcms(mod).length;
+
+                          return (
+                            <div
+                              key={mod.slug}
+                              className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-3 hover:border-blue-300 transition-colors"
+                            >
+                              <div className="space-y-1.5">
+                                <div className="flex items-start justify-between gap-2">
+                                  <Link
+                                    to={`/examens/${mod.disciplineSlug}/${mod.slug}`}
+                                    className="font-heading font-bold text-sm sm:text-base text-slate-900 hover:text-blue-700 leading-snug"
+                                  >
+                                    {mod.name_ar}
+                                  </Link>
+                                  <span
+                                    className={`shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+                                      modExams.length > 0
+                                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                        : 'bg-amber-50 text-amber-800 border border-amber-200'
+                                    }`}
+                                  >
+                                    {modExams.length > 0 ? `${modExams.length} نموذج` : 'قيد الإضافة'}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-slate-500 font-medium">{mod.name_fr}</p>
+                                <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1">
+                                  {hasSum && (
+                                    <span className="rounded bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 font-semibold">
+                                      ملخص متوفر
+                                    </span>
+                                  )}
+                                  {qcmCount > 0 && (
+                                    <span className="rounded bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 font-semibold tabular-nums">
+                                      {qcmCount} QCM
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">
+                                <Link
+                                  to={`/examens/${mod.disciplineSlug}/${mod.slug}`}
+                                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 rounded-xl bg-white border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-800 hover:border-blue-500 hover:text-blue-700"
+                                >
+                                  <span>صفحة المادة</span>
+                                  <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                                </Link>
+                                {modExams.length === 0 && (
+                                  <>
+                                    <Link
+                                      to={`/contact?subject=${encodeURIComponent(`${mod.name_ar} ${sem}`)}`}
+                                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-blue-50 border border-blue-200 px-2.5 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100"
+                                    >
+                                      <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" />
+                                      <span>اطلب</span>
+                                    </Link>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setContributeModal({
+                                          isOpen: true,
+                                          subject: `${mod.name_ar} (${sem})`,
+                                          semester: sem,
+                                        })
+                                      }
+                                      className="inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
+                                    >
+                                      <Send className="h-3.5 w-3.5 shrink-0" />
+                                      <span>أرسل</span>
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {semExams.length > 0 ? (
                     <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
@@ -354,23 +483,30 @@ export default function DisciplineLandingPage() {
                   ) : (
                     <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <p className="text-sm text-slate-600 leading-relaxed">
-                        نماذج PDF للفصل <strong className="text-slate-900">{sem}</strong> في طور الفحص والرفع لضمان روابط مباشرة 100%. يمكنك في هذه الأثناء مراجعة الوحدات عبر بنك QCM وحساب معدلك الفصلي.
+                        نماذج امتحانات PDF للفصل <strong className="text-slate-900">{sem}</strong> قيد الإضافة والمراجعة حالياً. يمكنك تصفح صفحات المواد أعلاه للاطلاع على المحاور والملخصات المتوفرة أو طلب/إرسال نموذج.
                       </p>
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <Link
-                          to="/qcm-entrainement"
+                          to={`/contact?subject=${encodeURIComponent(`${config.name_ar} ${sem}`)}`}
                           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-bold text-white hover:bg-blue-700"
                         >
-                          <Award className="h-4 w-4 shrink-0" />
-                          <span>تدريبات QCM</span>
+                          <MessageSquarePlus className="h-4 w-4 shrink-0" />
+                          <span>اطلب نماذج {sem}</span>
                         </Link>
-                        <Link
-                          to="/calcul-moyenne-lmd"
-                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 hover:bg-slate-50"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setContributeModal({
+                              isOpen: true,
+                              subject: `${config.name_ar} (${sem})`,
+                              semester: sem,
+                            })
+                          }
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-800 hover:bg-emerald-50 cursor-pointer"
                         >
-                          <Calculator className="h-4 w-4 shrink-0" />
-                          <span>حاسبة المعدل</span>
-                        </Link>
+                          <Send className="h-4 w-4 shrink-0" />
+                          <span>أرسل نموذجاً</span>
+                        </button>
                       </div>
                     </div>
                   )}
@@ -459,6 +595,13 @@ export default function DisciplineLandingPage() {
           </section>
         )}
       </div>
+
+      <StudentContributionModal
+        isOpen={contributeModal.isOpen}
+        onClose={() => setContributeModal((prev) => ({ ...prev, isOpen: false }))}
+        defaultSubject={contributeModal.subject}
+        defaultSemester={contributeModal.semester}
+      />
     </>
   );
 }

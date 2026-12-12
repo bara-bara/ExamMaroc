@@ -1,32 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UploadCloud, CheckCircle2, MessageCircle, X, School, BookOpen, Sparkles, Send } from 'lucide-react';
 
 interface StudentContributionModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultSubject?: string;
+  defaultSemester?: string;
 }
 
-export default function StudentContributionModal({ isOpen, onClose }: StudentContributionModalProps) {
+export default function StudentContributionModal({
+  isOpen,
+  onClose,
+  defaultSubject = '',
+  defaultSemester = 'S1',
+}: StudentContributionModalProps) {
   const [university, setUniversity] = useState('');
   const [faculty, setFaculty] = useState('');
-  const [subject, setSubject] = useState('');
-  const [semester, setSemester] = useState('S1');
+  const [subject, setSubject] = useState(defaultSubject);
+  const [semester, setSemester] = useState(defaultSemester);
   const [year, setYear] = useState('2024');
   const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      if (defaultSubject) setSubject(defaultSubject);
+      if (defaultSemester) setSemester(defaultSemester);
+    }
+  }, [isOpen, defaultSubject, defaultSemester]);
 
   if (!isOpen) return null;
 
   const handleWhatsAppShare = () => {
     const text = encodeURIComponent(
-      `سلام عليكم، أريد المساهمة بنموذج امتحان جديد لمنصة ExamMaroc 🇲🇦:\n\n` +
-      `🏛️ الجامعة: ${university || 'غير محدد'}\n` +
-      `🏢 الكلية: ${faculty || 'غير محدد'}\n` +
-      `📚 المادة: ${subject || 'غير محدد'}\n` +
-      `📅 الفصل والسنة: ${semester} - ${year}\n` +
-      `${notes ? `📌 ملاحظات: ${notes}\n` : ''}\n` +
-      `سأرسل صور/ملف الامتحان الآن 📄.`
+      `سلام عليكم، أريد المساهمة بنموذج امتحان جديد لمنصة ExamMaroc:\n\n` +
+      `الجامعة: ${university || 'غير محدد'}\n` +
+      `الكلية: ${faculty || 'غير محدد'}\n` +
+      `المادة: ${subject || 'غير محدد'}\n` +
+      `الفصل والسنة: ${semester} - ${year}\n` +
+      `${notes ? `ملاحظات: ${notes}\n` : ''}\n` +
+      `سأرسل صور/ملف الامتحان الآن.`
     );
-    window.open(`https://wa.me/212626551379?text=${text}`, '_blank');
+    const link = document.createElement('a');
+    link.href = `https://wa.me/212626551379?text=${text}`;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
     onClose();
   };
 

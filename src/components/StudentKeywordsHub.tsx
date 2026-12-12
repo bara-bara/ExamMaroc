@@ -30,7 +30,7 @@ export const KEYWORD_CLUSTERS: KeywordGroup[] = [
     icon: Scale,
     color: 'emerald',
     badge: 'الأكثر طلباً بالمغرب',
-    description: 'جميع نماذج امتحانات كليات العلوم القانونية والاقتصادية والاجتماعية (FSJES) مع عناصر الإجابة والتصحيح النموذجي PDF:',
+    description: 'نماذج امتحانات كليات العلوم القانونية والاقتصادية والاجتماعية (FSJES) مع عناصر الإجابة والحلول المقترحة PDF:',
     items: [
       { label: 'المدخل لدراسة القانون S1', query: 'المدخل لدراسة القانون', semester: 'S1' },
       { label: 'المدخل للشريعة الإسلامية S1', query: 'المدخل للشريعة الإسلامية', semester: 'S1' },
@@ -151,7 +151,7 @@ export const KEYWORD_CLUSTERS: KeywordGroup[] = [
     icon: School,
     color: 'rose',
     badge: 'البحث حسب الجامعة',
-    description: 'تصفح النماذج الرسمية بحسب الجامعة والمدينة والكلية:',
+    description: 'تصفح النماذج المتوفرة والموثقة بحسب الجامعة والمدينة والكلية:',
     items: [
       { label: 'جامعة ابن زهر أكادير (UIZ)', query: 'جامعة ابن زهر' },
       { label: 'كلية الحقوق أكادير (FSJES Agadir)', query: 'FSJES Agadir' },

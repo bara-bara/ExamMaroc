@@ -74,11 +74,11 @@ export default function ProgramDetailPage() {
   const programFaqs = [
     {
       question: `أين أجد نماذج امتحانات ${cleanProg} ${uniPhrase} مع التصحيح؟`,
-      answer: `يوفر موقع ExamMaroc أرشيفاً يضم ${exams.length} نموذج امتحان لشعبة ${cleanProg} في ${university.name_ar} للفصول من S1 إلى S6 بصيغة PDF مجانية مع عناصر الإجابة والحلول المعتمدة.`,
+      answer: `يوفر موقع ExamMaroc أرشيفاً يضم ${exams.length} نموذج امتحان لشعبة ${cleanProg} في ${university.name_ar} للفصول من S1 إلى S6 بصيغة PDF مجانية مع عناصر الإجابة والحلول المتوفرة.`,
     },
     {
       question: `هل تتوفر امتحانات الدورة العادية والاستدراكية لشعبة ${cleanProg}؟`,
-      answer: `نعم، تغطي المنصة نماذج امتحانات الدورة العادية (Session Normale) والدورة الاستدراكية (Session Rattrapage) للسنوات الأخيرة مع الحلول المعتمدة.`,
+      answer: `نعم، تغطي المنصة نماذج امتحانات الدورة العادية (Session Normale) والدورة الاستدراكية (Session Rattrapage) للسنوات المتوفرة مع توضيح حالة التصحيح في كل بطاقة.`,
     },
     {
       question: `كيف أحمّل نماذج امتحانات ${cleanProg} بصيغة PDF مجاناً؟`,

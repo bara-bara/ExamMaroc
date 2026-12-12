@@ -176,8 +176,8 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
     : `نماذج امتحانات ${university.name_ar} مع التصحيح [PDF مجاناً] - كليات ${university.city_ar} | ExamMaroc`;
 
   const pageDescription = isIbnZohr
-    ? 'أكبر بنك لنماذج امتحانات جامعة ابن زهر بأكادير وأيت ملول (FSJES, FLSH, FSA) مع عناصر الإجابة والتصحيح الرسمي [PDF مجاناً]. دليل سحب استدعاء الامتحان عبر Apogee وتواريخ الدورة العادية والاستدراكية.'
-    : `تحميل ومشاهدة نماذج امتحانات ${university.name_ar} بـ${university.city_ar} لجميع الكليات (FSJES، العلوم، الآداب) من الفصل S1 إلى S6 بصيغة PDF مع عناصر الإجابة والتصحيح الرسمي للدورة العادية والاستدراكية مجاناً.`;
+    ? 'أرشيف نماذج امتحانات جامعة ابن زهر بأكادير وأيت ملول (FSJES, FLSH, FSA) مع عناصر الإجابة والحلول [PDF مجاناً]. دليل سحب استدعاء الامتحان عبر Apogee وتواريخ الدورة العادية والاستدراكية.'
+    : `تحميل ومشاهدة نماذج امتحانات ${university.name_ar} بـ${university.city_ar} للكليات المتوفرة (FSJES، العلوم، الآداب) بصيغة PDF مع عناصر الإجابة والحلول للدورة العادية والاستدراكية مجاناً.`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -286,7 +286,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
 
               <p className="text-sm sm:text-base text-slate-300 leading-[1.7] pt-1">
                 {isIbnZohr
-                  ? 'دليل وبنك نماذج امتحانات كلية العلوم القانونية والاقتصادية والاجتماعية بأكادير وأيت ملول (FSJES / FSJESAM)، كلية الآداب والعلوم الإنسانية (FLSH)، وكلية العلوم (FSA) للفصول S1 إلى S6 بصيغة PDF مع عناصر الإجابة الرسمية وطريقة سحب استدعاء الامتحان عبر Apogee.'
+                  ? 'دليل وأرشيف نماذج امتحانات كلية العلوم القانونية والاقتصادية والاجتماعية بأكادير وأيت ملول (FSJES / FSJESAM)، كلية الآداب والعلوم الإنسانية (FLSH)، وكلية العلوم (FSA) للفصول S1 إلى S6 بصيغة PDF مع عناصر الإجابة والحلول وطريقة سحب استدعاء الامتحان عبر Apogee.'
                   : university.description}
               </p>
             </div>
@@ -384,14 +384,14 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
               <div className="space-y-1 text-right">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-xs font-black">
-                    ميزة حصرية
+                    مزايا المنصة
                   </span>
                   <h3 className="font-heading text-sm sm:text-base font-bold text-slate-900">
-                    لماذا يتفوق ExamMaroc على AlloExam والمواقع الطلابية الأخرى؟
+                    لماذا يعتمد طلبة جامعة ابن زهر على ExamMaroc؟
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  تحميل فوري ومباشر دون عد تنازلي أو إعلانات منبثقة مزعجة، عناصر الإجابة والتصحيح الرسمي معتمدة، تصنيف حسب الفصل والدورة، وسرعة فائقة على الهواتف الذكية.
+                  روابط مباشرة مجانية للمعاينة والتحميل، توضيح صريح بين التصحيح الموثق والحل المقترح، تصنيف حسب الفصل والدورة، وتصفح مريح على الهواتف الذكية.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -550,7 +550,7 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
                 </span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                تصفية ذكية حسب الفصل (S1 إلى S6)، الشعبة، الدورة، ونماذج التصحيح الرسمي.
+                تصفية ذكية حسب الفصل (S1 إلى S6)، الشعبة، الدورة، والنماذج المرفقة بالحل.
               </p>
             </div>
 

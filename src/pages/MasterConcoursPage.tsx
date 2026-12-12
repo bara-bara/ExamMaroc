@@ -178,7 +178,7 @@ export default function MasterConcoursPage() {
               نماذج امتحانات ولوج <span className="text-blue-400">الماستر بالجامعات المغربية</span> مع عناصر الإجابة
             </h1>
             <p className="mt-4 text-sm sm:text-base text-slate-300 leading-[1.7] max-w-2xl">
-              تجميعة رسمية ومحدثة لمواضيع الاختبارات الكتابية لمباريات سلك الماستر بكليات العلوم القانونية والاقتصادية والآداب والعلوم (FSJES, FLSH, FS) بصيغة PDF جاهزة للتحميل والطباعة.
+              تجميعة منظمة ومحدثة لمواضيع الاختبارات الكتابية لمباريات سلك الماستر بكليات العلوم القانونية والاقتصادية والآداب والعلوم (FSJES, FLSH, FS) بصيغة PDF جاهزة للتحميل والطباعة.
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3 text-xs sm:text-sm text-slate-200">
