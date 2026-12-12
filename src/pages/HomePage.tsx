@@ -229,7 +229,7 @@ export default function HomePage() {
           </div>
 
           <h1 className="font-heading font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto">
-            نماذج امتحانات الجامعات المغربية بصيغة PDF (S1 - S6)
+            نماذج امتحانات الجامعات المغربية PDF (S1 - S6)
           </h1>
 
           <p className="mt-3 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-[1.7]">
