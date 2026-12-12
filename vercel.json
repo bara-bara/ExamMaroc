@@ -3,6 +3,34 @@
   "outputDirectory": "dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/exams/droit/:semester",
+      "destination": "/examens/droit-arabe",
+      "permanent": true
+    },
+    {
+      "source": "/exams/economie/:semester",
+      "destination": "/examens/economie-gestion",
+      "permanent": true
+    },
+    {
+      "source": "/exams/:path*",
+      "destination": "/examens",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "exammaroc.online"
+        }
+      ],
+      "destination": "https://www.exammaroc.online/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

@@ -53,6 +53,10 @@ export default function App() {
           <Route path="/universites/:uniSlug/:progSlug" element={<ProgramDetailPage />} />
           
           <Route path="/examens" element={<ExamsPage />} />
+          {/* Legacy /exams/* fallback redirects matching vercel.json */}
+          <Route path="/exams/droit/:semester" element={<Navigate to="/examens/droit-arabe" replace />} />
+          <Route path="/exams/economie/:semester" element={<Navigate to="/examens/economie-gestion" replace />} />
+          <Route path="/exams/*" element={<Navigate to="/examens" replace />} />
           {/* Canonical 301/permanent-style client redirects for duplicate URLs */}
           <Route path="/examens-ibn-zohr" element={<Navigate to="/universites/ibn-zohr" replace />} />
           <Route path="/guide-examens-ibn-zohr" element={<Navigate to="/universites/ibn-zohr" replace />} />

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { StorageService, EnrichedExam } from '../services/storageService';
 import { University, Subject } from '../data/initialData';
+import { matchDisciplineExam } from '../data/disciplines';
 import ExamCard from '../components/ExamCard';
 import StudentKeywordsHub from '../components/StudentKeywordsHub';
 import AdSlot from '../components/AdSlot';
@@ -72,6 +73,8 @@ export default function HomePage() {
   const [correctedSample, setCorrectedSample] = useState<EnrichedExam[]>([]);
   const [englishExams, setEnglishExams] = useState<EnrichedExam[]>([]);
   const [englishCount, setEnglishCount] = useState<number>(12);
+  const [droitExams, setDroitExams] = useState<EnrichedExam[]>([]);
+  const [droitCount, setDroitCount] = useState<number>(17);
   const [ibnZohrCount, setIbnZohrCount] = useState<number>(13);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [stats, setStats] = useState({
@@ -86,14 +89,28 @@ export default function HomePage() {
 
   useEffect(() => {
     setUniversities(StorageService.getUniversities());
-    setLatestExams(StorageService.getExams({ limit: 6 }));
+    const allLoadedExams = StorageService.getExams();
+    setLatestExams(allLoadedExams.slice(0, 6));
     setCorrectedSample(StorageService.getCorrectedExams({ limit: 6 }));
 
-    const allEng = StorageService.getExams({ semester: 'S1' }).filter((e) =>
-      e.tags?.some((t) => t.toLowerCase().includes('english') || t.toLowerCase().includes('reading') || t.toLowerCase().includes('grammar') || t.toLowerCase().includes('writing')) ||
-      e.title.toLowerCase().includes('english') ||
-      e.title.toLowerCase().includes('reading') ||
-      e.title.toLowerCase().includes('grammar')
+    const allDroit = allLoadedExams.filter((e) =>
+      matchDisciplineExam('droit-arabe', e, e._program)
+    );
+    setDroitCount(allDroit.length);
+    setDroitExams(allDroit.slice(0, 6));
+
+    const allEng = allLoadedExams.filter(
+      (e) =>
+        e.semester === 'S1' &&
+        (e.tags?.some((t) =>
+          t.toLowerCase().includes('english') ||
+          t.toLowerCase().includes('reading') ||
+          t.toLowerCase().includes('grammar') ||
+          t.toLowerCase().includes('writing')
+        ) ||
+          e.title.toLowerCase().includes('english') ||
+          e.title.toLowerCase().includes('reading') ||
+          e.title.toLowerCase().includes('grammar'))
     );
     setEnglishCount(allEng.length);
     setEnglishExams(allEng.slice(0, 6));
@@ -419,6 +436,49 @@ export default function HomePage() {
 
         {/* Moroccan Student Keywords & Fast Directory Hub */}
         <StudentKeywordsHub />
+
+        {/* Featured High-Demand Hubs: Droit Arabe & Économie-Gestion (FSJES) */}
+        <section className="rounded-2xl sm:rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50/70 via-white to-blue-50/40 p-5 sm:p-8 shadow-xs space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-3 py-1 text-xs sm:text-sm mb-2">
+                <BookOpen className="h-4 w-4 text-emerald-700 shrink-0" />
+                <span>كليات الحقوق والاقتصاد المغربية · FSJES (S1 - S6)</span>
+              </span>
+              <h2 className="font-heading font-black text-slate-900">
+                نماذج امتحانات شعبة القانون S1 S2 S3 والاقتصاد والتدبير مع التصحيح PDF
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 mt-1.5 max-w-3xl leading-relaxed">
+                بوابات مخصصة لطلبة القانون باللغة العربية ({droitCount} نموذج متوفر) وطلبة الاقتصاد والتدبير مع تصنيفات الفصول S1 وS2 وS3 وS4 وروابط الجامعات الـ 12.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link
+                to="/examens/droit-arabe"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white transition-colors"
+              >
+                <span>بوابة القانون مع التصحيح</span>
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+              </Link>
+              <Link
+                to="/examens/economie-gestion"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white hover:bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700 transition-colors"
+              >
+                <span>بوابة الاقتصاد والتدبير S1</span>
+                <ArrowLeft className="h-4 w-4 shrink-0" />
+              </Link>
+            </div>
+          </div>
+
+          {droitExams.length > 0 && (
+            <div className="grid gap-4 sm:gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+              {droitExams.map((exam) => (
+                <ExamCard key={exam.id} exam={exam} />
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* Dedicated High-Traffic Niche: English Studies S1 Section */}
         {englishExams.length > 0 && (

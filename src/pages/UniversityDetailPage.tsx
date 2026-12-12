@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { StorageService, EnrichedExam } from '../services/storageService';
 import { University, Faculty, Program } from '../data/initialData';
+import { DISCIPLINE_LIST, matchDisciplineExam } from '../data/disciplines';
 import Breadcrumbs from '../components/Breadcrumbs';
 import ExamCard from '../components/ExamCard';
 import AdSlot from '../components/AdSlot';
@@ -109,6 +110,18 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
   }, [uniSlug]);
 
   const isIbnZohr = university?.slug === 'ibn-zohr';
+
+  const relevantDisciplines = useMemo(() => {
+    return DISCIPLINE_LIST.filter((disc) => {
+      const hasMatchingProg = programs.some((p) =>
+        disc.programSlugHints.some((hint) => p.slug.toLowerCase().includes(hint))
+      );
+      const hasMatchingExam = allExams.some((ex) =>
+        matchDisciplineExam(disc.slug, ex, ex._program)
+      );
+      return hasMatchingProg || hasMatchingExam;
+    });
+  }, [programs, allExams]);
 
   // Filtered exams
   const filteredExams = useMemo(() => {
@@ -500,6 +513,27 @@ export default function UniversityDetailPage({ defaultUniSlug }: UniversityDetai
             })}
           </div>
         </section>
+
+        {relevantDisciplines.length > 0 && (
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs">
+            <h2 className="font-heading text-base sm:text-lg font-bold text-slate-900 mb-3 flex items-center gap-2">
+              <Layers className="h-5 w-5 text-blue-600 shrink-0" />
+              <span>بوابات الشعب والتخصصات المتوفرة بـ {university.name_ar}</span>
+            </h2>
+            <div className="flex flex-wrap gap-2.5">
+              {relevantDisciplines.map((disc) => (
+                <Link
+                  key={disc.slug}
+                  to={`/examens/${disc.slug}`}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/60 px-4 py-2 text-xs sm:text-sm font-bold text-blue-800 hover:bg-blue-600 hover:text-white transition-colors"
+                >
+                  <span>{disc.anchorText}</span>
+                  <ArrowLeft className="h-4 w-4 shrink-0" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <AdSlot />
 
